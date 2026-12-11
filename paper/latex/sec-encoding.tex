@@ -1,0 +1,255 @@
+\section{Encoding conventions}\label{sec:encoding}
+
+We fix conventional explicit binary encodings of circuit gate lists,
+connection indices, input/output lists and rational parameters; integers are
+written in binary with delimiters. All size bounds refer to these
+\emph{complete} encodings, including every index and every bit of every
+rational parameter. Switching between the usual explicit encodings changes
+sizes by at most constant or logarithmic factors.
+
+\begin{example}[Encoding a small circuit]\label{ex:encoding}
+Figure~\ref{fig:encoding} encodes the circuit with nodes $0,1,2$ and gates
+\[
+ \mathrm{Constant}(\tfrac34;\,0),\qquad \mathrm{Add}(0,2;\,1),\qquad \mathrm{Not}(1;\,2).
+\]
+This is the circuit of Example~\ref{ex:small}. Gate types use a fixed 4-bit code
+(Constant \texttt{0000}, Add \texttt{0011}, Not \texttt{1000}, and so on for the
+other six types), and every integer is written self-delimiting: each binary
+digit doubled, then the end marker \texttt{01}. The description is $|V|=3$
+(6 bits), then Constant with $z=0$ and $\alpha=3/4$ (22 bits), Add with
+$a=0,b=2,z=1$ (18 bits), and Not with $a=1,z=2$ (14 bits), so $M=60$.
+
+The assignment $x=(\tfrac34,\tfrac34,0)$ of Example~\ref{ex:small} is a separate
+input, not counted in $M$. In the format of Lemma~\ref{lem:totality} with
+$\eps=\tfrac1{20}$, so $q=400$, it is written as the common denominator followed
+by the numerators in node order: $q=400;\ 300,300,0$, that is
+$\texttt{111100001100000000\,01}$ ($400=\texttt{110010000}_2$) followed by the
+three numerators, $20+20+20+4=64$ bits in the same self-delimiting code.
+\end{example}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+ nd/.style={circle,draw,thick,minimum size=0.7cm,font=\small},
+ gt/.style={draw,rounded corners=2pt,fill=orange!15,font=\scriptsize,minimum height=0.55cm,inner sep=3pt},
+ arr/.style={-{Stealth[length=1.6mm]},semithick}]
+\node[gt] (g1) at (0,0) {Constant$(\tfrac34)$};
+\node[nd] (v0) at (2.2,0) {$0$};
+\node[gt] (g2) at (4.0,0) {Add};
+\node[nd] (v1) at (5.8,0) {$1$};
+\node[gt] (g3) at (7.4,0) {Not};
+\node[nd] (v2) at (9.0,0) {$2$};
+\draw[arr] (g1)--(v0); \draw[arr] (v0)--(g2); \draw[arr] (g2)--(v1);
+\draw[arr] (v1)--(g3); \draw[arr] (g3)--(v2);
+\draw[arr] (v2.south) to[out=-120,in=-60] node[font=\scriptsize,below]{second input $b$ of Add (a cycle)} (g2.south);
+\node[font=\scriptsize,align=left,anchor=west] at (9.6,0) {assignment\\$x=(\tfrac34,\tfrac34,0)$};
+\end{tikzpicture}
+
+\vspace{4mm}
+\begin{tikzpicture}[bit/.style={font=\ttfamily\footnotesize,inner sep=0pt},
+ seg/.style={font=\scriptsize,inner sep=1pt}]
+\fill[gray!20] (0.00,0) rectangle (1.62,0.45);
+\draw (0.00,0) rectangle (1.62,0.45);
+\node[bit] at (0.135,0.225) {1};
+\node[bit] at (0.405,0.225) {1};
+\node[bit] at (0.675,0.225) {1};
+\node[bit] at (0.945,0.225) {1};
+\node[bit] at (1.215,0.225) {0};
+\node[bit] at (1.485,0.225) {1};
+\node[seg] at (0.81,-0.2) {$\abs V{=}3$};
+\fill[orange!30] (1.62,0) rectangle (2.70,0.45);
+\draw (1.62,0) rectangle (2.70,0.45);
+\node[bit] at (1.755,0.225) {0};
+\node[bit] at (2.025,0.225) {0};
+\node[bit] at (2.295,0.225) {0};
+\node[bit] at (2.565,0.225) {0};
+\node[seg] at (2.16,0.65) {Constant};
+\fill[blue!15] (2.70,0) rectangle (3.78,0.45);
+\draw (2.70,0) rectangle (3.78,0.45);
+\node[bit] at (2.835,0.225) {0};
+\node[bit] at (3.105,0.225) {0};
+\node[bit] at (3.375,0.225) {0};
+\node[bit] at (3.645,0.225) {1};
+\node[seg] at (3.24,-0.2) {$z{=}0$};
+\fill[green!20] (3.78,0) rectangle (5.40,0.45);
+\draw (3.78,0) rectangle (5.40,0.45);
+\node[bit] at (3.915,0.225) {1};
+\node[bit] at (4.185,0.225) {1};
+\node[bit] at (4.455,0.225) {1};
+\node[bit] at (4.725,0.225) {1};
+\node[bit] at (4.995,0.225) {0};
+\node[bit] at (5.265,0.225) {1};
+\node[seg] at (4.59,-0.2) {$\alpha$ num.\ $3$};
+\fill[green!20] (5.40,0) rectangle (7.56,0.45);
+\draw (5.40,0) rectangle (7.56,0.45);
+\node[bit] at (5.535,0.225) {1};
+\node[bit] at (5.805,0.225) {1};
+\node[bit] at (6.075,0.225) {0};
+\node[bit] at (6.345,0.225) {0};
+\node[bit] at (6.615,0.225) {0};
+\node[bit] at (6.885,0.225) {0};
+\node[bit] at (7.155,0.225) {0};
+\node[bit] at (7.425,0.225) {1};
+\node[seg] at (6.48,-0.2) {den.\ $4$};
+\node[seg,anchor=west] at (7.71,0.225) {28 bits (header and gate 1)};
+\fill[orange!30] (0.00,-1.35) rectangle (1.08,-0.9000000000000001);
+\draw (0.00,-1.35) rectangle (1.08,-0.9000000000000001);
+\node[bit] at (0.135,-1.125) {0};
+\node[bit] at (0.405,-1.125) {0};
+\node[bit] at (0.675,-1.125) {1};
+\node[bit] at (0.945,-1.125) {1};
+\node[seg] at (0.54,-0.7000000000000001) {Add};
+\fill[blue!15] (1.08,-1.35) rectangle (2.16,-0.9000000000000001);
+\draw (1.08,-1.35) rectangle (2.16,-0.9000000000000001);
+\node[bit] at (1.215,-1.125) {0};
+\node[bit] at (1.485,-1.125) {0};
+\node[bit] at (1.755,-1.125) {0};
+\node[bit] at (2.025,-1.125) {1};
+\node[seg] at (1.62,-1.55) {$a{=}0$};
+\fill[blue!15] (2.16,-1.35) rectangle (3.78,-0.9000000000000001);
+\draw (2.16,-1.35) rectangle (3.78,-0.9000000000000001);
+\node[bit] at (2.295,-1.125) {1};
+\node[bit] at (2.565,-1.125) {1};
+\node[bit] at (2.835,-1.125) {0};
+\node[bit] at (3.105,-1.125) {0};
+\node[bit] at (3.375,-1.125) {0};
+\node[bit] at (3.645,-1.125) {1};
+\node[seg] at (2.97,-1.55) {$b{=}2$};
+\fill[blue!15] (3.78,-1.35) rectangle (4.86,-0.9000000000000001);
+\draw (3.78,-1.35) rectangle (4.86,-0.9000000000000001);
+\node[bit] at (3.915,-1.125) {1};
+\node[bit] at (4.185,-1.125) {1};
+\node[bit] at (4.455,-1.125) {0};
+\node[bit] at (4.725,-1.125) {1};
+\node[seg] at (4.32,-1.55) {$z{=}1$};
+\node[seg,anchor=west] at (5.01,-1.125) {18 bits (gate 2)};
+\fill[orange!30] (0.00,-2.7) rectangle (1.08,-2.25);
+\draw (0.00,-2.7) rectangle (1.08,-2.25);
+\node[bit] at (0.135,-2.475) {1};
+\node[bit] at (0.405,-2.475) {0};
+\node[bit] at (0.675,-2.475) {0};
+\node[bit] at (0.945,-2.475) {0};
+\node[seg] at (0.54,-2.0500000000000003) {Not};
+\fill[blue!15] (1.08,-2.7) rectangle (2.16,-2.25);
+\draw (1.08,-2.7) rectangle (2.16,-2.25);
+\node[bit] at (1.215,-2.475) {1};
+\node[bit] at (1.485,-2.475) {1};
+\node[bit] at (1.755,-2.475) {0};
+\node[bit] at (2.025,-2.475) {1};
+\node[seg] at (1.62,-2.9000000000000004) {$a{=}1$};
+\fill[blue!15] (2.16,-2.7) rectangle (3.78,-2.25);
+\draw (2.16,-2.7) rectangle (3.78,-2.25);
+\node[bit] at (2.295,-2.475) {1};
+\node[bit] at (2.565,-2.475) {1};
+\node[bit] at (2.835,-2.475) {0};
+\node[bit] at (3.105,-2.475) {0};
+\node[bit] at (3.375,-2.475) {0};
+\node[bit] at (3.645,-2.475) {1};
+\node[seg] at (2.97,-2.9000000000000004) {$z{=}2$};
+\node[seg,anchor=west] at (3.93,-2.475) {14 bits (gate 3)};
+\end{tikzpicture}
+
+
+
+\vspace{3mm}
+\begin{tikzpicture}[bit/.style={font=\ttfamily\footnotesize,inner sep=0pt},
+ seg/.style={font=\scriptsize,inner sep=1pt}]
+\draw[dashed,gray] (-0.3,0.95) -- (15.2,0.95);
+\node[seg,anchor=west,font=\scriptsize\bfseries] at (-0.3,0.72) {Assignment, a separate input (not counted in $M$): $x=(\tfrac34,\tfrac34,0)$ with common denominator $q=400$};
+\fill[violet!15] (0.00,0) rectangle (5.40,0.45);
+\draw (0.00,0) rectangle (5.40,0.45);
+\node[bit] at (0.135,0.225) {1};
+\node[bit] at (0.405,0.225) {1};
+\node[bit] at (0.675,0.225) {1};
+\node[bit] at (0.945,0.225) {1};
+\node[bit] at (1.215,0.225) {0};
+\node[bit] at (1.485,0.225) {0};
+\node[bit] at (1.755,0.225) {0};
+\node[bit] at (2.025,0.225) {0};
+\node[bit] at (2.295,0.225) {1};
+\node[bit] at (2.565,0.225) {1};
+\node[bit] at (2.835,0.225) {0};
+\node[bit] at (3.105,0.225) {0};
+\node[bit] at (3.375,0.225) {0};
+\node[bit] at (3.645,0.225) {0};
+\node[bit] at (3.915,0.225) {0};
+\node[bit] at (4.185,0.225) {0};
+\node[bit] at (4.455,0.225) {0};
+\node[bit] at (4.725,0.225) {0};
+\node[bit] at (4.995,0.225) {0};
+\node[bit] at (5.265,0.225) {1};
+\node[seg] at (2.70,-0.2) {$q{=}400$};
+\fill[violet!15] (5.40,0) rectangle (10.80,0.45);
+\draw (5.40,0) rectangle (10.80,0.45);
+\node[bit] at (5.535,0.225) {1};
+\node[bit] at (5.805,0.225) {1};
+\node[bit] at (6.075,0.225) {0};
+\node[bit] at (6.345,0.225) {0};
+\node[bit] at (6.615,0.225) {0};
+\node[bit] at (6.885,0.225) {0};
+\node[bit] at (7.155,0.225) {1};
+\node[bit] at (7.425,0.225) {1};
+\node[bit] at (7.695,0.225) {0};
+\node[bit] at (7.965,0.225) {0};
+\node[bit] at (8.235,0.225) {1};
+\node[bit] at (8.505,0.225) {1};
+\node[bit] at (8.775,0.225) {1};
+\node[bit] at (9.045,0.225) {1};
+\node[bit] at (9.315,0.225) {0};
+\node[bit] at (9.585,0.225) {0};
+\node[bit] at (9.855,0.225) {0};
+\node[bit] at (10.125,0.225) {0};
+\node[bit] at (10.395,0.225) {0};
+\node[bit] at (10.665,0.225) {1};
+\node[seg] at (8.10,-0.2) {$x_0$: $300$};
+\node[seg,anchor=west] at (10.95,0.225) {40 bits (common denominator, $x_0$)};
+\fill[violet!15] (0.00,-0.95) rectangle (5.40,-0.49999999999999994);
+\draw (0.00,-0.95) rectangle (5.40,-0.49999999999999994);
+\node[bit] at (0.135,-0.725) {1};
+\node[bit] at (0.405,-0.725) {1};
+\node[bit] at (0.675,-0.725) {0};
+\node[bit] at (0.945,-0.725) {0};
+\node[bit] at (1.215,-0.725) {0};
+\node[bit] at (1.485,-0.725) {0};
+\node[bit] at (1.755,-0.725) {1};
+\node[bit] at (2.025,-0.725) {1};
+\node[bit] at (2.295,-0.725) {0};
+\node[bit] at (2.565,-0.725) {0};
+\node[bit] at (2.835,-0.725) {1};
+\node[bit] at (3.105,-0.725) {1};
+\node[bit] at (3.375,-0.725) {1};
+\node[bit] at (3.645,-0.725) {1};
+\node[bit] at (3.915,-0.725) {0};
+\node[bit] at (4.185,-0.725) {0};
+\node[bit] at (4.455,-0.725) {0};
+\node[bit] at (4.725,-0.725) {0};
+\node[bit] at (4.995,-0.725) {0};
+\node[bit] at (5.265,-0.725) {1};
+\node[seg] at (2.70,-1.15) {$x_1$: $300$};
+\fill[violet!15] (5.40,-0.95) rectangle (6.48,-0.49999999999999994);
+\draw (5.40,-0.95) rectangle (6.48,-0.49999999999999994);
+\node[bit] at (5.535,-0.725) {0};
+\node[bit] at (5.805,-0.725) {0};
+\node[bit] at (6.075,-0.725) {0};
+\node[bit] at (6.345,-0.725) {1};
+\node[seg] at (5.94,-1.15) {$x_2$: $0$};
+\node[seg,anchor=west] at (6.63,-0.725) {24 bits ($x_1$, $x_2$)};
+\end{tikzpicture}
+
+\vspace{2mm}
+{\scriptsize
+\fcolorbox{black}{gray!20}{\strut}~header\quad
+\fcolorbox{black}{orange!30}{\strut}~gate type (4 bits)\quad
+\fcolorbox{black}{blue!15}{\strut}~node index\quad
+\fcolorbox{black}{green!20}{\strut}~parameter $\alpha$ (numerator, denominator)\quad
+\fcolorbox{black}{violet!15}{\strut}~assignment value}
+\caption{A three-node generalized circuit, its complete encoding ($M=60$
+bits, top three rows), and below the dashed line a separate input: an
+assignment in the format of Lemma~\ref{lem:totality}, the common denominator
+$q$ once and then one numerator per node in node order (64 bits). Integers are self-delimiting: each binary digit is written twice and the
+number ends with \texttt{01} (so $2=\texttt{10}_2$ becomes \texttt{1100\,01}).
+Every index and every parameter bit is counted; this is the length $M$ that all
+size bounds refer to. The assignment is not part of $M$: it is a separate list
+of values, one per node in node order.}
+\label{fig:encoding}
+\end{figure}

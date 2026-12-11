@@ -23,6 +23,28 @@ $\eps,\delta$ & gate tolerance; allowed fraction of failed gates & Thm.~\ref{thm
 $A,b,p$ & size constant and exponent; polynomial bounding assignment length & Thm.~\ref{thm:main}\\
 $q$ (totality) & mesh denominator $\lceil20/\eps\rceil$ & Lem.~\ref{lem:totality}\\
 \midrule
+\multicolumn{3}{@{}l}{\textit{geometry}}\\
+$m,\ d_*$ & block length of vertex encodings; their separation & \S\ref{sec:geometry}\\
+$\nb\cdot,\ \dist$ & $\nb U^2=\frac1m\sum_jU_j^2$; distance to a set in this norm & \S\ref{sec:geometry}\\
+$\mathcal B,\ \mathcal L,\ \mathcal E$ & cube $[-1,2]^{4m}$, union of curves, desired endpoints & \S\ref{sec:geometry}\\
+$a_0$, $H_*$ & fillet radius; start of the path, end of the special vertical & \S\ref{sec:geometry}\\
+$\tau$ & tube radius; endpoints are found within $10\tau$ & Thm.~\ref{thm:geometry}\\
+$B_1,c_*,\beta_0$ & field bound, displacement constant, maximal step & Thm.~\ref{thm:geometry}\\
+$\beta$ & step size of the update $X\mapsto X+\beta v(X)$ & Thm.~\ref{thm:geometry}\\
+$\Phi,\ Z,\ T,\ \mathbf e,\ \mu$ & radial field; closest curve point; tangent; default direction; mean of block 4 & \S\ref{sec:geometry}\\
+$\xi$, seeds & rounding threshold in $[2/5,3/5]$; rounded blocks $y_1,y_2$ & \S\ref{sec:geometry}\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{robust circuit}}\\
+$X_{ir},\ \bar X,\ Y^\perp$ & physical replica values; replica means (original: $JX$); $Y-\bar Y$ & \S\ref{sec:robust}\\
+$R,\ q_R,\ K_c,\ T_{\rm tap}$ & replicas per coordinate; $\sqrt R$; cohort size; tapes & \S\ref{sec:robust}\\
+$A_{\rm rep},\ \kappa$ & replica averaging operator; its gap $1/100$ & \eqref{eq:replica-gap}\\
+$\nrep\cdot$ & replica norm, $\nrep Y^2=\frac1{mR}\sum_{i,r}Y_{ir}^2$ & \S\ref{sec:robust}\\
+$H_{\rm out},B_{\rm out}$ & direct read slots; hypothetical gadget invocations & \S\ref{sec:robust}\\
+$p^*,n^*$ & positive and negative parts of $\widehat v/B_1$ & \S\ref{sec:robust}\\
+$C_{\rm ar},C_{\rm tot}$ & direct-cone error constant; cones per gate & Lem.~\ref{lem:direct-cone},~\ref{lem:charges}\\
+$d_{\rm sync},\ q_0$ & synchronization radius; budget for the unstable fraction & \S\ref{sec:soundness}\\
+$\eta_0,\ D_{\rm grid}$ & tape tolerance; lower bound on grid sizes & \S\ref{sec:soundness}, \S\ref{sec:assembly}\\
+\midrule
 \multicolumn{3}{@{}l}{\textit{macrograph}}\\
 $h=2^\ell$, $[h]$ & padded number of tape positions; $\{0,\ldots,h-1\}$ & \S\ref{sec:macrograph}\\
 $b=(A,E^A,B,E^B)$ & logical tape: two contents, two occupations & \S\ref{sec:macrograph}\\
@@ -46,59 +68,62 @@ $c_{\rm raw},\ Q,\ C_t$ & exponent of raw circuits; corrector neighbourhood boun
 $d_2$, primary & degree bound; slot whose payload is a product of factor occurrences & Lem.~\ref{lem:outer-wiring}\\
 $\widehat D,\ L_j$ & Walsh transform of array $D$; Lagrange polynomial at position $j$ & \S\ref{sec:outer}\\
 \midrule
-\multicolumn{3}{@{}l}{\textit{geometry}}\\
-$m,\ d_*$ & block length of vertex encodings; their separation & \S\ref{sec:geometry}\\
-$\nb\cdot,\ \dist$ & $\nb U^2=\frac1m\sum_jU_j^2$; distance to a set in this norm & \S\ref{sec:geometry}\\
-$\mathcal B,\ \mathcal L,\ \mathcal E$ & cube $[-1,2]^{4m}$, union of curves, desired endpoints & \S\ref{sec:geometry}\\
-$a_0$, $H_*$ & fillet radius; start of the path, end of the special vertical & \S\ref{sec:geometry}\\
-$\tau$ & tube radius; endpoints are found within $10\tau$ & Thm.~\ref{thm:geometry}\\
-$B_1,c_*,\beta_0$ & field bound, displacement constant, maximal step & Thm.~\ref{thm:geometry}\\
-$\beta$ & step size of the update $X\mapsto X+\beta v(X)$ & \S\ref{sec:assembly}\\
-$\Phi,\ Z,\ T,\ \mathbf e,\ \mu$ & radial field; closest curve point; tangent; default direction; mean of block 4 & \S\ref{sec:geometry}\\
-$\xi$, seeds & rounding threshold in $[2/5,3/5]$; rounded blocks $y_1,y_2$ & \S\ref{sec:geometry}\\
-\midrule
 \multicolumn{3}{@{}l}{\textit{inner}}\\
 $\Enc,\ S_0$ & port encoding and its length $\poly(L)$ & Thm.~\ref{thm:port}\\
 $d_B,\ \nu_B$ & port distance; port radius (fixed before arity) & Thm.~\ref{thm:port}\\
-$G_0,\ W$ & gadget size scale $\poly(L)$; number of designated outputs & Thm.~\ref{thm:port}\\
+$G_0,\ W$ & gadget size scale $\poly(L)$; number of designated outputs & Thm.~\ref{thm:port}, \S\ref{sec:ingredients}\\
 $c_{\rm allow},k,C_f,\upsilon$ & exponent allowance; arity; size factor; output loss & Thm.~\ref{thm:port}\\
-$\delta_g,\gamma_g,\eps_g,\omega$ & gadget failure fraction, spoiled-read fraction, tolerance; physical margin & Thm.~\ref{thm:port}\\
-near-bit & value in $[0,\eps]$ (for $0$) or $[1-\eps,1]$ (for $1$) & Thm.~\ref{thm:port}\\
+$\delta_g,\gamma_g,\eps_g,\omega$ & gadget failure fraction, spoiled-read fraction, tolerance; physical margin & Thm.~\ref{thm:port}, \S\ref{sec:ingredients}\\
+near-bit & value in $[0,\eps]$ (for $0$) or $[1-\eps,1]$ (for $1$) & Thm.~\ref{thm:port}, \S\ref{sec:ingredients}\\
 $h,H,q,\ell,K,C,M,D$ & \emph{reset}: inner field and grid parameters, degree bound $D$ & \S\ref{sec:inner}\\
 $(c,b,\eta,t)$ & inner extended label (frame, tape, mode, progress) & \S\ref{sec:inner}\\
 \midrule
 \multicolumn{3}{@{}l}{\textit{assembly}}\\
-$X_{ir},\ \bar X,\ Y^\perp$ & physical replica values; replica means (original: $JX$); $Y-\bar Y$ & \S\ref{sec:assembly}\\
-$R,\ q_R,\ K_c,\ T_{\rm tap}$ & replicas per coordinate; $\sqrt R$; cohort size; tapes & \S\ref{sec:assembly}\\
-$A_{\rm rep},\ \kappa$ & replica averaging operator; its gap $1/100$ & \eqref{eq:replica-gap}\\
-$\nrep\cdot$ & replica norm, $\nrep Y^2=\frac1{mR}\sum_{i,r}Y_{ir}^2$ & \S\ref{sec:assembly}\\
 $r_B,\ \rho_{\rm dec}$ & port decoding radius; global decoding radius $r_B\rho_{\rm raw}/2$ & \S\ref{sec:assembly}\\
-$H_{\rm out},B_{\rm out}$ & direct read slots; hypothetical gadget invocations & \S\ref{sec:assembly}\\
-$p^*,n^*$ & positive and negative parts of $\widehat v/B_1$ & \S\ref{sec:assembly}\\
-$C_{\rm ar},C_{\rm tot}$ & direct-cone error constant; cones per gate & Lem.~\ref{lem:direct-cone},~\ref{lem:charges}\\
-$\eta_0,\ D_{\rm grid}$ & tape tolerance; lower bound on grid sizes & \S\ref{sec:assembly}\\
-$d_{\rm sync},\ q_0$ & synchronization radius; budget for the unstable fraction & \S\ref{sec:assembly}\\
 \bottomrule
 \end{longtable}
 
 \subsection{Map to the original preprint}\label{sec:map}
 
 \begin{center}\small
-\begin{tabular}{@{}lll@{}}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 This document & Original~\cite{OAI} & Treatment here\\
 \midrule
 \S\ref{sec:intro} Introduction & \S1 (opening) & rewritten\\
-\S\ref{sec:prelim} Problems, main theorem & \S1.1--1.2; totality from \S6 & full, with proofs\\
-\S\ref{sec:overview} Proof in one sitting & \S1.3 & rewritten and expanded\\
-\S\ref{sec:constructions} Key constructions & all & new: catalogue of C1--C12\\
+\S\ref{sec:prelim} Problems, main theorem & \S1.1--1.2 & full\\
+\S\ref{sec:overview} Idea of the proof & \S1.3 & rewritten; map of C1--C12 is new\\
+\S\ref{sec:geometry} Encoded paths and the field & \S10 & interfaces + sketches\\
+\S\ref{sec:robust} The robust circuit & \S6 (cohorts, routing, tapes) & interfaces stated as ingredients\\
+\S\ref{sec:soundness} Soundness & \S6 (charges, parameters, contradiction) & full; two lemmas merged\\
 \S\ref{sec:macrograph} Macrograph & \S2 & full, with proofs\\
-\S\ref{sec:outer} Outer representation & \S\S3--5 & interfaces + sketches\\
-\S\ref{sec:geometry} Geometry & \S10 & interfaces + sketches\\
-\S\ref{sec:inner} Inner port and gadget & \S\S7--9 & interfaces + sketches\\
-\S\ref{sec:assembly} Assembly and decoding & \S6 & main argument in full; two lemmas merged\\
+\S\ref{sec:outer} Constant-gap checking & \S\S3--4 & interfaces + sketches\\
+\S\ref{sec:evolve} Local evolution & \S5 & interfaces + sketches\\
+\S\ref{sec:inner} Port and gadget & \S\S7--9 & interfaces + sketches\\
+\S\ref{sec:totality} Totality & end of \S6 & full\\
+\S\ref{sec:assembly} Assembly and main proof & \S6 (ports, parameters, size) & full, from the interfaces\\
 \S\ref{sec:consequences} Consequences & \S11, Appendix A & statements, summarized\\
 \S\ref{sec:lean} Machine-checked lemmas & (none) & new: Lean~4 index\\
+App.~\ref{sec:encoding} Encoding conventions & \S1.1 & worked example is new\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
+
+\begin{remark}[Changes relative to the original]
+The original presents the construction bottom up: codes, programs,
+representations, composition, the inner gadget, and finally the geometry. Here
+the order is top down. The geometry and the soundness argument come first, with
+the outer representation, the port and the gadget treated as black boxes whose
+exact statements are given in Section~\ref{sec:ingredients}; Parts~III and~IV then
+build the black boxes. The original's \S6 is therefore split into three places:
+the circuit (Section~\ref{sec:robust}), its soundness
+(Section~\ref{sec:soundness}), and the assembly from the interfaces
+(Section~\ref{sec:assembly}). The original reuses symbols such as $h$, $H$, $J$,
+$L$, $M$, $q$, $\ell$ with different meanings in different sections; every
+reused symbol is flagged in the glossary (Section~\ref{sec:glossary}). In the
+soundness argument, the original's two lemmas ``coarse synchronization'' and
+``clipping and replica means'' are special cases of one replica contraction
+lemma (Lemma~\ref{lem:replica-contraction}), and the root-mean-square charging
+step is isolated as Lemma~\ref{lem:rms}. Constants keep their original names so
+that statements can be checked against the source.
+\end{remark}

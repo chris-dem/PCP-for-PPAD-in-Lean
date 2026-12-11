@@ -1,0 +1,212 @@
+\section{Updating the certificates: local evolution}\label{sec:evolve}
+
+Section~\ref{sec:outer} stores a macrograph vertex so that it can be checked
+locally. But a macrograph edge edits one tape bit, and one tape edit can change
+every stored certificate. This section makes the stored word \emph{evolve}
+locally. Before each edit, the representation prepares the \emph{finite
+difference} of every stored array (its value after the edit minus its value
+before), together with certificates for those differences, and so on. Each new
+difference has lower degree in the tape, so the recursion stops after boundedly
+many levels. Preparing the differences requires long linear computations; they
+are done one small orbit of Fourier frequencies at a time (construction~C9), with
+a clock recording progress and scratch space reused. The preparation time
+therefore makes the path longer instead of making each vertex bigger. The
+section ends with the exact interface that Part~III delivers
+(Theorem~\ref{thm:outer-rep}).
+
+\begin{construction}{C10. Finite-difference closure: certificates that update locally}
+\textbf{Input:} the stored arrays, each a polynomial of bounded degree in the
+logical tape $b$; an additive edit $b\mapsto b+h_\sigma(c)$.
+\textbf{Output:} before the edit, also store the increment
+$\Delta_\sigma F=F(b+h_\sigma)-F(b)$ of each array, the increments of the
+verification arrays of those increments, and so on.
+\textbf{Guarantee:} each increment has strictly smaller degree
+(Lemma~\ref{lem:diff-closure}), so the closure is finite, and after the edit every
+stored array is correct by one addition.
+\end{construction}
+\emph{Reusable for:} any ``locally evolving'' encoding of a computation, where one
+small edit of the input changes every bit of a certificate.
+
+\subsection{Finite differences lower the degree}
+
+Fix a start frame $c$. For an edit $\sigma$ and any field-valued function $F$
+of the tape, put $\Delta_\sigma F(b)=F(b+h_\sigma(c))-F(b)$. Let $F_S$ be the
+product of a list $S$ of factor occurrences, and $S_{\rm var}\subseteq S$ the
+occurrences that read the tape (the others are public). The edit changes the
+factor $a\in S_{\rm var}$ by $\epsilon_{a,\sigma}L_{j_{a,\sigma}}$, where
+$\epsilon_{a,\sigma}\in\{-1,0,1\}$ is the edit coefficient $\sigma_D$ of its array,
+$j_{a,\sigma}$ is the edited position, and $L_j$ is the Lagrange polynomial that
+equals $1$ at position $j$ and $0$ at the other positions of the grid (unrelated
+to the symbol length $L$). Distributivity gives
+\[
+ \Delta_\sigma F_S=\sum_{\emptyset\ne T\subseteq S_{\rm var}}
+ F_{S\setminus T}(b)\prod_{a\in T}\epsilon_{a,\sigma}L_{j_{a,\sigma}},
+\]
+and every term has strictly lower degree in $b$.
+
+\begin{lemma}[Closure under finite differences; degree drop\leanmark]\label{lem:diff-closure}
+For every positive-degree persistent full slot $D$ and edit $\sigma$, a finite
+certified full program computes the increment of $D$ under
+$b\mapsto b+h_\sigma(c)$. This can be done simultaneously for every
+positive-degree intermediate introduced by these programs (including their
+verification intermediates). The list has $\poly(r)$ slots, and every new slot
+is a linear recipe in primaries of strictly smaller degree than its parent.
+All identities hold for arbitrary field arrays $b$.
+\end{lemma}
+
+\noindent The engine of the lemma is the distributive identity displayed
+above: an additive edit shifts each affine factor $\ell_a$ by a quantity $c_a$ that does
+not depend on the tape $b$, and
+\[
+ \prod_{a\in S}(\ell_a+c_a)-\prod_{a\in S}\ell_a
+ =\sum_{\emptyset\neq T\subseteq S}\Bigl(\prod_{a\in S\setminus T}\ell_a\Bigr)\prod_{a\in T}c_a ,
+\]
+where every term has lost at least one variable factor. So the increment of a
+degree-$d$ product has degree $\le d-1$, and after at most $d_2$ rounds of
+differencing only constants (public data) remain.
+
+\lean{prod_add_sub_prod,totalDegree_increment_le}
+
+\subsection{Preparation and the extended graph}
+
+Preparation runs the increment programs of Lemma~\ref{lem:diff-closure} as a
+sequence of small reversible steps, numbered by a preparation clock.
+
+\begin{lemma}[Preparation and local evolution]\label{lem:preparation}
+There is a canonical preparation indexed by $j=0,\ldots,J_{\max}$,
+$J_{\max}=O(M_o\poly(r))$, such that at $j=0$ all transient slots are zero; at
+$j=J_{\max}$ all increment programs are complete and all buffers zero; each
+snapshot is uniquely specified and moves to the next or previous one by a
+local transition on a fixed neighbour list; and at full preparation, adding the
+stored increments changes the \emph{entire} retained tuple to its canonical
+value on $b+h_\sigma(c)$.
+\end{lemma}
+
+The macrograph edge and its preparation are combined into one longer path.
+An extended label is $v=(c,b,\eta,j)$ with frame $c$, logical tape $b$, mode
+$\eta\in\{0,1\}$ (pre/post) and preparation clock $j$; $b$ is valid at stage $c$
+(pre) or $c+1$ (post). In pre mode $j$ increases to the top; there the prepared
+critical reads decide the macrograph's forward choice and flag, and if the edge
+exists the edit is applied and the mode becomes post. In post mode $j$ decreases
+to $0$, and then $(c,b,1,0)\mapsto(c+1,b,0,0)$. The raw word $R_v$ stores at each
+$k\in\Gamma$ all four parts of the persistent slots $P(b)$ of
+Lemma~\ref{lem:outer-wiring}, the current snapshot's transient data,
+and a repeated copy of $(c,\eta,j)$.
+
+\subsection{Testing valid words}
+
+\begin{lemma}[Soundness of the valid-word tester]\label{lem:valid-testing}
+The tester reads $W|_{\Pi(k)}$ at a uniform center $k$ and rejects if
+\emph{any} applicable check fails (parsing and clock; full-slot codes,
+agreements and duplication; A-only codes; persistent relations and the
+macro-validity conditions for $(c,\eta)$; current-snapshot relations). There
+are constants $C_{\rm rep},g_{\rm rep}>0$ such that $\rej(W)<g_{\rm rep}$
+implies $\dist(W,R_v)\le C_{\rm rep}\rej(W)$ for some valid $v$. It has
+perfect completeness, $\rej(W)\le \abs\Pi\dist(W,R_v)$, and distinct valid labels
+have distance $\ge\delta_{\rm raw}>0$.
+\end{lemma}
+
+\begin{intuition}
+Note that the tester checks \emph{all} conditions at its center, not one
+condition chosen at random. Adding more certificates therefore makes each
+symbol longer but does not dilute the rejection gap.
+\end{intuition}
+
+\paragraph{Size.} One-bit alignment costs $O(r)$ rotations, a conjunction of bit
+conditions $O(r^2)$ stages, a carry $O(r^3)$, a Lagrange window product $O(r^4)$;
+there are $O(r)$ factor families, hence $O(r^5)$ persistent stages and
+$O(r^{20})$ description bits. Since differentiation lowers degree and the
+degree is bounded by $d_2$, the closure has bounded depth and polynomial size.
+This yields the symbol length $L=(\ell_N+C_{\rm base})^{C_L}$ and
+$\abs\Gamma=N\poly(\ell_N)$ of Theorem~\ref{thm:outer-rep} below.
+
+\subsection{The outer representation interface}
+
+Everything in Part~III is summarized by the following theorem; it is all that the
+rest of the proof uses from Sections~\ref{sec:macrograph}--\ref{sec:evolve}. It
+uses the vocabulary (distance, tester, $\rej$) fixed at the start of
+Section~\ref{sec:outer}.
+
+\begin{theorem}[Outer representation interface]\label{thm:outer-rep}
+There are fixed constants $\delta_{\rm raw},\rho_{\rm raw}>0$, fixed integers
+$C_L,c_{\rm raw}$, and uniform deterministic algorithms which, for every \EOL{}
+input of length $N$, construct a directed graph of \emph{valid extended
+labels} $v$ with canonical words
+\[
+ R_v\in(\{0,1\}^L)^\Gamma,\qquad \abs{\Gamma}=N\poly(\ell_N),\qquad
+ L=(\ell_N+C_{\rm base})^{C_L},
+\]
+for any sufficiently large fixed integer $C_{\rm base}$, such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textbf{Graph and endpoints.} In/out-degree $\le1$, no self-loops, no
+ isolated vertices; a public source $v_*$ with successor $v_*^+$, both of
+ whose words are computable in $\poly(N)$ time. Every other endpoint maps in
+ $\poly(N)$ time to a nonzero \EOL{} solution. Each $R_v$ is computable from
+ $v$ in polynomial time.
+\item \textbf{Distance and testing.} Distinct canonical words have distance
+ $\ge\delta_{\rm raw}$. A uniform-center test with perfect completeness reads
+ only the fixed neighbour list $\Pi$ ($\abs\Pi$ independent of $N$). For every fixed $\alpha>0$ there is a fixed $\theta_\alpha>0$ with
+ $\rej(W)<\theta_\alpha\Rightarrow\dist(W,R_v)<\alpha$ for some valid $v$.
+ Also $\rej(W)\le \abs\Pi\dist(W,R_v)$ for every valid $v$.
+\item \textbf{Local proposals and flags.} Total deterministic routines on
+ $\Pi(k)$ compute, at each center $k$, a proposed next (or previous) symbol
+ and an existence bit. On $R_v$ the bit is the same at every center and
+ equals the true edge-existence flag; if it is $1$ the proposed symbols form
+ exactly the neighbouring canonical word, and if it is $0$ the default
+ proposal is $R_v$ itself.
+\item \textbf{Correction with value-independent uncertainty.} There is a total
+ one-round local corrector with bounded neighbourhood. If
+ $\abs{U}/\abs{\Gamma}\le\rho_{\rm raw}$, it maps every word that agrees with
+ $R_v$ outside $U$ to a word agreeing with $R_v$ outside a set $U^+$ that
+ depends only on $U$, with $\abs{U^+}\le\abs{U}/2$. Hence $t$ rounds leave
+ uncertainty of density $\le2^{-t}\abs{U}/\abs{\Gamma}$, whatever the values on
+ $U$. (Different simulated centers may use different values on $U$, provided
+ each cone is internally consistent.)
+\item \textbf{Global recovery.} From any word within $\rho_{\rm raw}$ of a
+ valid word, a polynomial-time algorithm recovers the exact label and raw
+ word, and hence the logical bits, and extracts an \EOL{} solution if the label
+ is a non-exceptional endpoint.
+\item \textbf{Uniform cost and order of choices.} Total raw data and public
+ descriptions have $N\poly(\ell_N)$ bits, built in $\poly(N)$ time. Every raw
+ local test, proposal, flag and one-round corrector is a Boolean circuit of
+ size $\le CL^{c_{\rm raw}}$ on a fixed number of symbols. For each fixed $t$,
+ $t$ correction rounds followed by a raw routine have size $\le C_tL^{c_{\rm
+ raw}}$ ($C_t$ depends only on $t$) and $O(Q^t)$ symbol ports, where $Q\ge2$
+ is a fixed bound on the corrector's neighbourhood size. The exponents $C_L,c_{\rm raw}$ are fixed
+ before $t$ and before any port arity.
+\end{enumerate}
+\end{theorem}
+
+\begin{intuition}
+Parts (ii)--(iv) are exactly what a local field estimator needs: recognize a
+vertex from a noisy word, compute bits of its neighbour, and clean up noise.
+Part (vi) is what keeps the total size quasilinear: everything local is
+$\poly(L)=\polylog N$, and the \emph{exponent} of that polynomial is fixed
+before we decide how many correction rounds to use.
+\end{intuition}
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Part of Theorem~\ref{thm:outer-rep} & Mainly from\\
+\midrule
+(i) graph and endpoints & Lemma~\ref{lem:macrograph}; the extended graph above\\
+(ii) distance and testing & Theorem~\ref{thm:outer-codes}, Lemma~\ref{lem:valid-testing}\\
+(iii) proposals and flags & Lemma~\ref{lem:macrograph}(ii), Lemma~\ref{lem:preparation}\\
+(iv) correction & Lemma~\ref{lem:outer-uncertainty}\\
+(v) global recovery & \S5 of~\cite{OAI}, ``Correction and the complete outer interface''\\
+(vi) uniform cost & the size count above\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{takeaway}
+A graph of in/out-degree $\le1$ with a public source, whose other endpoints give
+\EOL{} solutions, and whose vertices are stored as words of $N\poly(\ell_N)$
+symbols of $L=\polylog N$ bits that can be tested, evolved and corrected by
+Boolean circuits of size $\poly(L)$ reading boundedly many symbols. Part~IV turns
+each such local circuit into a robust generalized circuit.
+\end{takeaway}
+
+\orig{\S5 of~\cite{OAI}. Theorem~\ref{thm:outer-rep} is ``Outer representation
+interface'' at the end of \S5.}

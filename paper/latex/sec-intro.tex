@@ -74,45 +74,41 @@ bundles, stationary equilibria in discounted stochastic games (including
 single-controller and triangular zero-sum families), and approximate
 Hylland--Zeckhauser equilibria.
 
-\subsection{Roadmap of this document}
+\subsection{How this document is organized}
+
+The proof is told top down: first why the final circuit works, assuming two
+black boxes, then how the black boxes are built. Each Part answers one question.
 
 \begin{itemize}
-\item Section~\ref{sec:prelim} fixes the two problems precisely and states
- the main theorem. It also proves the ``totality'' part (good assignments
- always exist), which is a short Brouwer argument.
-\item Section~\ref{sec:overview} is a non-technical tour of the proof, with a
- dependency diagram and the order in which all constants are chosen.
-\item Section~\ref{sec:constructions} is the heart of this rewrite: a catalogue
- of the twelve constructions the proof is made of, each with its input, output,
- guarantee and possible uses elsewhere, and figures for the important ones.
-\item Sections~\ref{sec:macrograph}--\ref{sec:assembly} follow the
- construction module by module, in the order the reader needs them:
- \begin{itemize}
- \item the sparse macrograph (Section~\ref{sec:macrograph}, full proofs);
- \item the quasilinear outer representation (Section~\ref{sec:outer});
- \item the geometric displacement field (Section~\ref{sec:geometry});
- \item the inner port and robust decision gadget (Section~\ref{sec:inner});
- \item assembly of the robust circuit and decoding
- (Section~\ref{sec:assembly}, full proofs of the final argument).
- \end{itemize}
-\item Section~\ref{sec:consequences} states the applications.
-\item Section~\ref{sec:lean} lists the lemmas checked in Lean~4, with what each
- check assumes.
-\item Section~\ref{sec:reference} collects a notation glossary and a map from
- this document to the original sections.
+\item \textbf{Part I, the problem and the idea.} Section~\ref{sec:prelim} fixes
+ the two problems and states the main theorem. Section~\ref{sec:overview}
+ explains the proof in words and gives a map of the twelve constructions it is
+ made of (Section~\ref{sec:constructions}).
+\item \textbf{Part II: why does a circuit with failed gates still find an
+ endpoint?} Section~\ref{sec:geometry} turns a graph with well-separated vertex
+ encodings into a displacement field whose clipped steps move every point that is
+ not near an endpoint. Section~\ref{sec:robust} builds the robust circuit: many
+ replicas of each coordinate, averaged over an expander, each updated by its own
+ small circuit. Section~\ref{sec:soundness} proves that every assignment with few
+ failed gates is near an endpoint, and that rounding it reveals that endpoint.
+ Part~II assumes two black boxes, a local oracle for the field and a robust
+ decision gadget, stated exactly in Section~\ref{sec:robust}.
+\item \textbf{Part III: how can one coordinate of the field be computed by
+ reading only a few symbols?} Section~\ref{sec:macrograph} replaces each step of
+ \EOL{} by many one-bit steps. Section~\ref{sec:outer} stores a tape as a word in
+ which a single false equation is visible at a constant fraction of positions.
+ Section~\ref{sec:evolve} keeps all stored certificates correct after each
+ one-bit step, by local updates.
+\item \textbf{Part IV: how do all these local computations stay small and
+ robust?} Section~\ref{sec:inner} builds one fixed binary code for symbols and
+ the robust decision gadget, by running the argument of Part~II again at a
+ polylogarithmic scale.
+\item \textbf{Part V, putting it together.} Section~\ref{sec:totality} proves
+ totality, the one part of the theorem unrelated to the reduction.
+ Section~\ref{sec:assembly} connects the black boxes to the circuit, lists the
+ order in which all constants are chosen, counts the size, and proves the main
+ theorem.
+\item \textbf{Part VI.} Consequences (Section~\ref{sec:consequences}), the list
+ of what is checked in Lean (Section~\ref{sec:lean}), and a notation glossary
+ with a map to the original (Section~\ref{sec:reference}).
 \end{itemize}
-
-\begin{remark}[Changes relative to the original]
-The original paper presents the construction ``bottom up'' (codes, then
-programs, then representations, then composition, then the inner gadget, then
-geometry) and reuses symbols such as $h$, $H$, $J$, $L$, $M$, $q$, $\ell$
-with different meanings in different sections. Here the geometry is
-presented \emph{before} the inner gadget, because both scales use it, and
-every reused symbol is flagged in the glossary
-(Section~\ref{sec:glossary}). In the soundness argument, the original's two
-lemmas ``coarse synchronization'' and ``clipping and replica means'' are
-special cases of one replica contraction lemma
-(Lemma~\ref{lem:replica-contraction}), and the root-mean-square charging step is
-isolated as Lemma~\ref{lem:rms}. Constants keep their original names so that
-statements can be checked against the source.
-\end{remark}

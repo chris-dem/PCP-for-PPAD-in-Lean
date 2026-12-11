@@ -1,0 +1,338 @@
+\section{Why the circuit is sound}\label{sec:soundness}
+
+This section proves that every assignment of the circuit with at most
+$\delta\abs T$ failed gates has replica means close to a desired endpoint
+(Theorem~\ref{thm:proximity}), and that rounding them gives a word close to that
+endpoint's encoding. It uses only the three ingredients of
+Section~\ref{sec:ingredients} and the two direct-cone bounds of
+Lemma~\ref{lem:direct-cone}. Figure~\ref{fig:soundness} shows the order of the
+argument: first the replicas are forced to agree, whatever the decisions are;
+then the decisions that can still go wrong are counted; then averaging turns the
+mean into an approximate fixed point, which the field forbids away from the
+endpoints.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+ b/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,minimum height=0.95cm,text width=2.45cm,fill=#1},
+ b/.default=white,
+ arr/.style={-{Stealth[length=1.6mm]},semithick}]
+\node[b=gray!10] (a) at (0,0) {any assignment\\with $\le\delta\abs T$\\failed gates};
+\node[b=teal!8] (b) at (3.2,0) {coarse sync\\$\nrep{X-\bar X}<d_{\rm sync}$\\(L.\ref{lem:coarse-sync})};
+\node[b=gray!10] (c) at (6.4,0) {charges small:\\unstable fraction\\$\le q_0$ (L.\ref{lem:charges})};
+\node[b=teal!8] (d) at (9.6,0) {fine residual\\$<\beta c_*\kappa/2$\\(L.\ref{lem:fine-residual})};
+\node[b=teal!8] (e) at (9.6,-1.7) {mean is an approx.\\fixed point of the\\clipped step};
+\node[b=green!8] (f) at (6.4,-1.7) {contradicts the\\field (Thm.~\ref{thm:geometry})\\unless near $\mathcal E$};
+\node[b=teal!8] (g) at (3.2,-1.7) {round first block:\\Hamming $\le4(10\tau)^2$};
+\node[b=gray!10] (h) at (0,-1.7) {outer decoder\\$\Rightarrow$ \EOL{}\\solution};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+\draw[arr] (e)--(f); \draw[arr] (f)--(g); \draw[arr] (g)--(h);
+\end{tikzpicture}
+\caption{The soundness argument of this section. Teal steps are machine-checked,
+in the abstract form described in Section~\ref{sec:lean}. Green is the
+displacement property of the field (Section~\ref{sec:geometry}). Grey steps are
+counting (Lemma~\ref{lem:charges}) and the decoders built in Parts~III--IV
+(Section~\ref{sec:assembly}).}
+\label{fig:soundness}
+\end{figure}
+
+\subsection{Two tools: replica contraction and charging}
+
+The whole soundness argument uses only two analytic facts, both short and both
+checked in Lean. The first is the guarantee of construction~C2, the second that of
+construction~C3. The original proves the first one twice (as ``coarse
+synchronization'' and as ``clipping and replica means''); here it is one lemma.
+
+\begin{lemma}[Replica contraction\leanmark]\label{lem:replica-contraction}
+Let $A$ be a linear operator satisfying~\eqref{eq:replica-gap} for some
+$0<\kappa\le1$, let $\mathrm{cl}$ be any nonexpansive map
+that sends repeated vectors to repeated vectors, and let $c$ be repeated. For a
+replica vector $X$ put $F=\mathrm{cl}(AX+c)$ and $e=\nrep{X-F}$. Then
+\[
+ \text{(a)}\ \ \nrep{X-\bar X}\le e/\kappa,\qquad
+ \text{(b)}\ \ \nrep{\bar X-\mathrm{cl}(\bar X+c)}\le e/\kappa .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $g=\mathrm{cl}(\bar X+c)$; it is repeated. Since $\bar F$ is the closest
+repeated vector to $F$, and $\mathrm{cl}$ is nonexpansive and $A\bar X=\bar X$,
+\[
+ \nrep{F^\perp}\le\nrep{F-g}\le\nrep{AX-\bar X}=\nrep{AX^\perp}\le(1-\kappa)\nrep{X^\perp}.
+\]
+(a) Write $X^\perp=(X-F)^\perp+F^\perp$. Projections do not increase norms, so
+$\nrep{X^\perp}\le e+(1-\kappa)\nrep{X^\perp}$.
+(b) Write $\bar X-g=\overline{X-F}+\overline{F-g}$ (using $\bar g=g$). Then
+$\nrep{\bar X-g}\le e+(1-\kappa)\nrep{X^\perp}\le e+(1-\kappa)e/\kappa=e/\kappa$.
+Averaging and clipping are never exchanged.
+\end{proof}
+
+\lean{replica_contraction,coarse_sync,clipE_nonexpansive,clipE_mem_replicaConst,replicaMean,starProjection_replicaConst,replica_contraction_clip}
+\noindent In Lean the statement is first proved in any real inner product space,
+for any closed subspace $K$ (the repeated vectors) with its orthogonal
+projection (\ld{replica_contraction}). \ld{starProjection_replicaConst} checks
+that in the replica space this projection is exactly the replica mean $\bar Y$,
+and \ld{clipE_nonexpansive}, \ld{clipE_mem_replicaConst} check that coordinatewise
+clipping to $[-1,2]$ has the two properties required of $\mathrm{cl}$.
+\ld{replica_contraction_clip} combines them into the lemma as stated here, with
+$\mathrm{cl}=\clip_{[-1,2]}$. Lean uses the plain Euclidean norm, which differs from
+$\nrep\cdot$ by the constant factor $1/\sqrt{mR}$; both sides of every inequality
+scale the same way.
+
+Two special cases are used. With $\mathrm{cl}=\mathrm{id}$ and $c=0$, part~(a)
+reads $\kappa\nrep{X-\bar X}\le\nrep{X-AX}$: replicas are synchronized as soon as
+each replica is close to the average of its neighbours, \emph{whatever} the
+reason. With $\mathrm{cl}=\clip_{\mathcal B}$ and $c=\beta v(\bar X)$, part~(b)
+says that a small update residual makes the mean an approximate fixed point of
+the clipped field step.
+
+\begin{lemma}[Charging in root mean square\leanmark]\label{lem:rms}
+Let $f$ be a vector on a finite index set, with $\abs{f_i}\le a$ outside a set $S$
+and $\abs{f_i}\le B$ on $S$, where $S$ is at most a $\theta$ fraction of the
+indices. Then the root mean square of $f$ is at most $a+B\sqrt\theta$.
+\end{lemma}
+
+\begin{proof}
+The mean of $f_i^2$ is at most $a^2+\theta B^2\le(a+B\sqrt\theta)^2$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/mgg_gap.pdf}
+\caption{Left: the true contraction factor of $A_{\rm rep}$ on mean-zero vectors,
+computed numerically for $q\le40$, is below $0.9$, far better than the $0.99$
+the proof uses. Right: a simulation of $X\gets\clip(A_{\rm rep}X+d)$ with an
+arbitrary drift $|d_{ir}|\le b=0.05$ at every replica (every ``decision''
+may be wrong). The disagreement $\nrep{X-\bar X}$ drops to a level below
+$b/\kappa$ and stays there, as Lemma~\ref{lem:replica-contraction} predicts
+(script \texttt{paper/figures/mgg\_gap.py}).}
+\label{fig:mgg}
+\end{figure}
+
+\lean{sum_sq_le_of_few_bad,rms_le_of_few_bad}
+
+\noindent Since $\nrep\cdot$ sums over $4m$ coordinates but normalizes by $m$,
+$\nrep{f}=2\cdot\mathrm{rms}(f)\le 2a+2B\sqrt\theta$. This is the source of the
+factors $2$ and $6=2\cdot3$ below ($3$ is the diameter of $[-1,2]$).
+
+\subsection{Charging all failures}
+
+Threshold and quantization offsets are drawn from fine uniform rational grids;
+$D_{\rm grid}$ denotes a lower bound on the number of points of these grids.
+Here $\omega>0$ is the physical margin of ingredient~(C). A routed
+comparison is \emph{spoiled} if its mean value is within $4\omega$ of
+its boundary or its replica differs from its mean by more than $\omega$. In the
+lemma below $C$ is a fixed constant and $C_{\rm tot}$ a fixed bound on the number
+of direct cones that contain any one gate.
+
+\begin{lemma}[Deterministic charges]\label{lem:charges}
+For any assignment with at most $\delta\abs T$ failed gates:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item at most a $C_{\rm tot}\delta$ fraction of direct cones contain a failed
+ gate;
+\item cohorts containing an invocation with more than $\delta_gG_0$ failed gates
+ hold at most a $C\delta/\delta_g$ fraction of outputs;
+\item the number of excessive-deviation comparison occurrences, normalized by
+ the number of outputs, is at most $C\nrep{X-\bar X}^2/\omega^2$;
+\item the averaged normalized number of ambiguous comparisons (near a
+ threshold) is at most $C(D_{\rm grid}^{-1}+\omega+\eta_0)$, and so is the
+ fraction of direct cones with an ambiguous comparison;
+\item cohorts with an invocation having more than $\gamma_gG_0$ spoiled
+ external reads hold at most $C/\gamma_g$ times the normalized spoil count.
+\end{enumerate}
+\end{lemma}
+
+\begin{proofsketch}
+(i), (ii) and (v) are counting: each gate lies in boundedly many cones, and an
+invocation is shared by a cohort of $\Theta(G_0)$ outputs. (iii) is Markov's
+inequality applied to $\nrep{X-\bar X}^2$, using bounded read loads. (iv) holds
+because offsets are averaged over a fine grid, so only an
+$O(\omega+D_{\rm grid}^{-1})$ fraction of offsets put a given mean value within
+$4\omega$ of a threshold.
+\end{proofsketch}
+
+\paragraph{Stable outputs and the budgets.} Call an output replica (and its direct cone)
+\emph{unstable} if it is charged by any event of Lemma~\ref{lem:charges}: it lies
+in a cohort with an over-budget invocation, it reads a spoiled or ambiguous
+comparison, it receives a wrong designated wire, or the ideal outer computation
+on its tape fails (the \emph{ideal failure probability} is the probability of
+this last event over a uniform coordinate and tape). All other satisfied cones
+are \emph{stable}. The number $q_0$ is the budget for the total unstable
+fraction. The proof needs the constants to satisfy the following budgets, chosen
+in this order. (Section~\ref{sec:assembly} places them in the order of all
+choices of the proof; nothing chosen here feeds back into an earlier choice.)
+Choose $q_0>0$ with
+$20(B_1+1)\sqrt{q_0}<c_*\kappa/20$. Choose estimator accuracy, correction
+rounds and flags to make the ideal failure probability $<q_0/20$; then $\upsilon$
+with $2B_{\rm out}\upsilon<q_0/20$; then fine grids, $\omega$, $\eta_0$, and a
+synchronization radius $d_{\rm sync}$ so that, whenever
+$\nrep{X-\bar X}\le d_{\rm sync}$, the unstable fractions in
+Lemma~\ref{lem:charges} sum to $<q_0/2$. Choose a rational
+$\beta\le\beta_0$ with $\beta B_1/3\le1$ and $4\beta B_1/\kappa<d_{\rm sync}/2$.
+Finally choose rational $\eps<1/10$ and $\delta<1$ with
+\begin{gather}
+ \eps\le\eps_g,\qquad\eps<\omega/1000,\qquad C\delta/\delta_g<q_0/20,
+ \label{eq:eps-delta}\\
+ \frac{4\beta B_1+2C_{\rm ar}\eps+6\sqrt{C_{\rm tot}\delta}}{\kappa}<d_{\rm sync},
+ \label{eq:coarse-budget}\\
+ 2C_{\rm ar}\eps+6\sqrt{C_{\rm tot}\delta}<\beta c_*\kappa/20 .
+ \label{eq:fine-budget}
+\end{gather}
+Each inequality has slack at $\eps=\delta=0$, so such choices exist; for the two
+budgets~\eqref{eq:coarse-budget}--\eqref{eq:fine-budget} this is checked
+explicitly (with explicit $\eps,\delta$) in Lean. Rational choices exist
+because the inequalities are strict.
+
+\lean{budgets_satisfiable}
+
+\subsection{The soundness argument}
+
+\begin{lemma}[Coarse synchronization]\label{lem:coarse-sync}
+Every assignment satisfying all but $\delta\abs T$ gates has
+$\nrep{X-\bar X}<d_{\rm sync}$, with no assumption that any decision is
+correct.
+\end{lemma}
+
+\begin{proof}
+On non-failed direct cones the coarse bound of Lemma~\ref{lem:direct-cone} gives
+$\abs{X_{ir}-(A_{\rm rep}X)_{ir}}\le2\beta B_1+C_{\rm ar}\eps$. On failed ones,
+both values lie in $[-1,2]$, so they differ by at most $3$, and by
+Lemma~\ref{lem:charges}(i) failed cones are at most a $C_{\rm tot}\delta$
+fraction. Lemma~\ref{lem:rms} gives
+$\nrep{X-A_{\rm rep}X}\le4\beta B_1+2C_{\rm ar}\eps+6\sqrt{C_{\rm tot}\delta}$, and
+Lemma~\ref{lem:replica-contraction}(a) with $\mathrm{cl}=\mathrm{id}$, $c=0$ gives
+$\kappa\nrep{X-\bar X}\le\nrep{X-A_{\rm rep}X}$. Now use~\eqref{eq:coarse-budget}.
+\end{proof}
+
+\begin{lemma}[Fine residual]\label{lem:fine-residual}
+If an assignment meets the failure budget and $\dist(\bar X,\mathcal E)>10\tau$,
+then
+\[
+ E_{\rm res}:=\nrep{X-\clip_{\mathcal B}(A_{\rm rep}X+\beta v(\bar X))}
+ <\beta c_*\kappa/2,
+\]
+where $v(\bar X)$ is repeated identically over the replicas.
+\end{lemma}
+
+\begin{proof}
+Fix the actual mean $\bar X$ in all ideal tape experiments. By
+Lemma~\ref{lem:coarse-sync}, all spoilage charges budgeted above apply.
+Discard cohorts with a high-failure or high-spoil invocation. In every
+remaining invocation whose inputs are near ports (or public substitutions),
+ingredient~(C) applies; mark the cohort outputs receiving a wrong
+designated wire, at most a $2B_{\rm out}\upsilon$ fraction (by the lower bound
+$W\ge c_gG_0$ and round robin). Do this for every hypothetical invocation
+\emph{before} following the selected path.
+
+Outside the marks and the other unstable events, every direct comparison has the
+needed margin and every selected invocation returns its correct near-bit. By
+induction along the ideal answer sequence, earlier reliable bits select the
+correct branch, the selected gadget is reliable, and the Boolean multiplexer
+shields unused outputs. So the whole direct computation equals its ideal run, and
+the fine bound of Lemma~\ref{lem:direct-cone} holds.
+
+Now bound the error vector
+$f=X-\clip_{\mathcal B}(A_{\rm rep}X+\beta v(\bar X))$ entrywise. On a stable,
+satisfied cone, the fine bound and nonexpansiveness of clipping give
+$\abs{f_{ir}}\le C_{\rm ar}\eps+\beta\abs{\widehat v_{ir}-v_i(\bar X)}$. On an unstable
+but satisfied cone, the coarse bound, $(A_{\rm rep}X)_{ir}\in[-1,2]$ and
+$\abs{v_i}\le B_1$ give $\abs{f_{ir}}\le C_{\rm ar}\eps+3\beta B_1$. On a failed cone
+$\abs{f_{ir}}\le3$. So
+\[
+ \abs{f_{ir}}\le C_{\rm ar}\eps+\beta\abs{\widehat v_{ir}-v_i(\bar X)}
+ +3\beta B_1\,\mathbf 1[\text{unstable}]+3\,\mathbf 1[\text{failed}],
+\]
+with unstable cones a fraction $\le q_0$ and failed ones a fraction
+$\le C_{\rm tot}\delta$. The triangle inequality, Lemma~\ref{lem:rms} for each
+indicator term, and~\eqref{eq:ideal-accuracy} for the estimator term give
+\begin{align*}
+ E_{\rm res}&\le 2C_{\rm ar}\eps+\beta c_*\kappa/100+6\beta B_1\sqrt{q_0}
+ +6\sqrt{C_{\rm tot}\delta}\\
+ &\le\beta\bigl(c_*\kappa/20+6B_1\sqrt{q_0}\bigr)
+ +2C_{\rm ar}\eps+6\sqrt{C_{\rm tot}\delta}<\beta c_*\kappa/2,
+\end{align*}
+where the last step uses the choice of $q_0$ and~\eqref{eq:fine-budget}. This
+handles even failures concentrated on extraction gates: an over-budget invocation
+loses its whole cohort, an under-budget one loses only its guaranteed fraction of
+designated wires.
+\end{proof}
+
+\lean{fine_budget_closes}
+\noindent (This checks the final inequality, with
+$c_*\kappa/20$ for the estimator term as in the original; the bound
+$c_*\kappa/100$ above leaves extra room.)
+
+\begin{theorem}[Endpoint proximity\leanmark]\label{thm:proximity}
+Every assignment meeting the gate-failure budget satisfies
+$\dist(\bar X,\mathcal E)\le10\tau$.
+\end{theorem}
+
+\begin{proof}
+Otherwise Lemma~\ref{lem:fine-residual} and
+Lemma~\ref{lem:replica-contraction}(b) with $\mathrm{cl}=\clip_{\mathcal B}$ and
+$c=\beta v(\bar X)$ give
+$\nb{\bar X-\clip_{\mathcal B}(\bar X+\beta v(\bar X))}<\beta c_*/2$,
+contradicting~\eqref{eq:geo-out}.
+\end{proof}
+
+\lean{endpoint_proximity}
+\noindent The Lean theorem takes as hypotheses the displacement
+property~\eqref{eq:geo-out} of the field, that the field maps repeated vectors to
+repeated vectors, and the conclusion of Lemma~\ref{lem:fine-residual}; it
+derives the conclusion of Theorem~\ref{thm:proximity}.
+
+\subsection{From the mean to a word}
+
+Pick an endpoint witnessing Theorem~\ref{thm:proximity}. By
+Theorem~\ref{thm:geometry} its first block is exactly $E_w$ for a desired endpoint
+$w$. Rounding the first block of $\bar X$ at $1/2$ gives a word $y$ with
+$\dist(y,E_w)\le4(10\tau)^2$, by the following lemma.
+
+\begin{construction}{C4. Decoding by rounding: from a point to a word}
+\textbf{Input:} a point $x\in\R^m$ within normalized distance $r$ of a binary
+word $e$.
+\textbf{Output:} $x$ rounded coordinatewise at $1/2$.
+\textbf{Guarantee:} the result is within relative Hamming distance $4r^2$ of $e$
+(Lemma~\ref{lem:round}).
+\end{construction}
+
+\begin{lemma}[Rounding\leanmark]\label{lem:round}
+If $x\in\R^m$ and $e\in\{0,1\}^m$ satisfy $\frac1m\sum_j(x_j-e_j)^2\le r^2$, then
+rounding $x$ at $1/2$ gives a word that differs from $e$ in at most $4r^2m$
+positions.
+\end{lemma}
+
+\begin{proof}
+A wrongly rounded position has $\abs{x_j-e_j}\ge1/2$, so it contributes at
+least $1/4$ to the sum.
+\end{proof}
+
+\lean{card_round_ne_le,rel_hamming_round_le}
+
+The tube radius $\tau$ is chosen so small that $4(10\tau)^2$ is below the radius
+$\rho_{\rm dec}$ from which the vertex encodings can be decoded
+(Section~\ref{sec:assembly}). Then $y$ determines $w$, and $w$ determines an
+\EOL{} solution; Section~\ref{sec:assembly} gives these two decoders.
+
+\paragraph{The same argument at the inner scale.} Nothing in this section used how
+the graph, the encodings or the oracle were built. Section~\ref{sec:inner} runs
+the same synchronization, charging and clipped-mean argument inside the decision
+gadget, with two simplifications: the graph is the computation path of one fixed
+tuple of inputs, and every output has its own estimator circuit, so there are no
+cohorts and no shared gadgets. The replicas of one coordinate are averaged by the
+same Margulis--Gabber--Galil operator, with the same gap $\kappa=1/100$.
+
+\begin{takeaway}
+Every assignment of the circuit with at most $\delta\abs T$ failed gates has
+replica means $\bar X$ within $10\tau$ of a desired endpoint
+(Theorem~\ref{thm:proximity}), and rounding the first block of $\bar X$ gives a
+word within relative Hamming distance $4(10\tau)^2$ of that endpoint's encoding.
+No knowledge of which gates failed is needed. What remains is to build the graph,
+the encodings and the oracle (Parts~III--IV), and to check that the budgets can
+be met (Section~\ref{sec:assembly}).
+\end{takeaway}
+
+\orig{\S6 of~\cite{OAI}: ``All failure and spoilage charges'', ``Parameter order
+and synchronization before decisions'', ``The clipped mean contradiction and
+universal decoding''. The original proves Lemma~\ref{lem:replica-contraction}
+twice, as ``coarse synchronization'' and as ``clipping and replica means''.}

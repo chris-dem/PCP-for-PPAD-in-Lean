@@ -1,11 +1,28 @@
-\section{Step 3: encoded paths and the displacement field}\label{sec:geometry}
+\section{Encoded paths and the displacement field}\label{sec:geometry}
 
-This module is independent of both circuit realizations. Its input is any
-graph whose vertices have well-separated binary encodings; its output is a
-bounded continuous field whose clipped steps move every point far from the
-desired endpoints, together with a recipe for estimating that field
-\emph{locally}. It is used twice: at the outer scale (Section~\ref{sec:assembly})
-and inside the decision gadget (Section~\ref{sec:inner}).
+This section carries out the first two steps of the classical template, in a
+form that survives failed gates. It assumes only a graph of in/out-degree at most
+one whose vertices have well-separated binary encodings. It delivers a bounded
+field whose clipped steps move every point that is not near a desired endpoint,
+together with a recipe for estimating that field \emph{locally}, from a few bits
+of a few vertex encodings. Nothing here depends on how the encodings are built.
+The field is used twice: by the robust circuit of
+Sections~\ref{sec:robust}--\ref{sec:soundness}, and again inside the decision
+gadget (Section~\ref{sec:inner}).
+
+\begin{construction}{C1. The encoded-path field: a field with no stray fixed points}
+\textbf{Input:} a graph with in/out-degree $\le1$ and binary vertex encodings
+at pairwise distance $\ge d_*$.
+\textbf{Output:} rounded polygonal paths in $[-1,2]^{4m}$, one short polygon per
+edge (Figure~\ref{fig:edge-polygon}), and the radial field $\Phi$ around them
+(Figure~\ref{fig:field}).
+\textbf{Guarantee:} the clipped step $X\mapsto\clip(X+\beta v(X))$ moves $X$ by at
+least $c_*\beta$ unless $X$ is within $10\tau$ of a desired endpoint
+(Theorem~\ref{thm:geometry}); the field can be estimated locally with
+\emph{average-case} bit accuracy (Lemma~\ref{lem:geo-procedures}).
+\end{construction}
+\emph{Reusable for:} any $\PPAD$-hardness proof by Brouwer embedding in which the
+field is computed by unreliable local procedures.
 
 \subsection{Setting}
 
@@ -133,7 +150,11 @@ near the curve ($\dist(X,\mathcal L)\le3\tau$) and $\mathbf e$ elsewhere, when
 $\mu\le1/2$; when $\mu\ge1/2$ a correction term pulling toward the special
 vertical is added,
 $v(X)=\Phi(X;Z_\mu,-\mathbf e)+h_\mu(Z_\mu-X)$ with $Z_\mu=(H_*,\mu)$,
-$h_\mu=\min\{1,2(\mu-\tfrac12)\}$. The two prescriptions agree at $\mu=1/2$.
+$h_\mu=\min\{1,2(\mu-\tfrac12)\}$. The two prescriptions agree at $\mu=1/2$. The second prescription is needed because of the default
+direction: far from the curve the field points along $\mathbf e$, which raises
+the fourth block, and at the upper face of the cube clipping would cancel that
+motion. Once the fourth block is high, the field instead steers toward the
+special vertical, which leads back down to the start of the path.
 
 \begin{theorem}[Encoded-path geometry]\label{thm:geometry}
 Under these hypotheses there is a union $\mathcal L\subset\mathcal B$ of
@@ -179,6 +200,15 @@ coordinate whose bit is requested; it has \emph{density} $O(1/m)$ if every
 coordinate is requested with probability $O(1/m)$. A \emph{word role} is one of
 the words the estimator may need (a reference vertex, its predecessor or
 successor, the source or its successor).
+
+\begin{intuition}
+Think of the oracle as a \emph{noisy dictionary}. Given a rounded block, it says
+whether the block is near the encoding of some vertex, and if so which one; it
+then hands out bits of that vertex's encoding and of its neighbours' encodings.
+Each individual answer may be wrong, but only a small fraction of them, on
+average over the requested positions. Parts~III and~IV build such an oracle; the
+definition below is the exact contract.
+\end{intuition}
 
 \begin{definition}[Admissible local access, summary]\label{def:access}
 An oracle access implementation provides, with bounded Boolean answer trees
@@ -234,5 +264,17 @@ over a call list whose length was fixed \emph{before} the bit-error budgets.
 This order is what makes \emph{average} bit accuracy sufficient even though
 the selected piece may depend on the output coordinate.
 \end{proofsketch}
+
+\begin{takeaway}
+Given (1) a graph of in/out-degree $\le1$ with a public source, whose other
+endpoints are the desired ones, and (2) binary vertex encodings at distance
+$\ge d_*$, Theorem~\ref{thm:geometry} gives a bounded field with displacement
+$\ge c_*\beta$ away from the desired endpoints, and Lemma~\ref{lem:geo-procedures}
+estimates it locally from (3) any admissible access implementation
+(Definition~\ref{def:access}). The rest of the proof supplies (1)--(3) and a
+circuit that carries out the clipped step robustly: the circuit in
+Sections~\ref{sec:robust}--\ref{sec:soundness}, the graph and encodings in
+Parts~III--IV, and the access in Section~\ref{sec:assembly}.
+\end{takeaway}
 
 \orig{\S10 of~\cite{OAI}. The field follows~\cite[\S3.1--3.2]{Rubinstein2016}.}

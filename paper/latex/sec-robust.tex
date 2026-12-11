@@ -1,0 +1,181 @@
+\section{The robust circuit}\label{sec:robust}
+
+This section describes the generalized circuit $R(I)$. It assumes three
+ingredients, stated exactly in Section~\ref{sec:ingredients}, which later
+sections supply: a field with the displacement property, a local computation
+that estimates the field, and a robust decision gadget. The next section proves
+that the circuit is sound. Nothing here depends on how the ingredients are built,
+and the same design is used again, at a smaller scale, inside the gadget itself
+(Section~\ref{sec:inner}).
+
+\subsection{The three ingredients}\label{sec:ingredients}
+
+\paragraph{(A) A field with the displacement property.}
+Parts~III and~IV produce a graph of in/out-degree at most one with a public
+source, whose other endpoints yield \EOL{} solutions, together with binary vertex
+encodings $E_w\in\{0,1\}^m$ at pairwise distance at least $d_*$
+(Section~\ref{sec:assembly}). Theorem~\ref{thm:geometry} applied to them fixes
+$\tau$, $B_1$, $c_*$, $\beta_0$ and a field $v$ on $\mathcal B=[-1,2]^{4m}$ with
+\begin{equation}\label{eq:geo-out}
+ \norm{v(Y)}_\infty\le B_1-1,\qquad
+ \nb{\clip_{\mathcal B}(Y+\beta v(Y))-Y}\ge c_*\beta
+ \quad\text{if }\dist(Y,\mathcal E)>10\tau,\ 0<\beta\le\beta_0 .
+\end{equation}
+
+\paragraph{(B) An ideal local computation of the field.}
+The estimator of Lemma~\ref{lem:geo-procedures} is randomized. The circuit
+replaces its randomness by a fixed list of $T_{\rm tap}=\poly(L)$ \emph{tapes}
+per output coordinate, where a tape is one fixed outcome of all the estimator's
+coin flips. On each tape, the \emph{ideal} computation is the one carried out on
+the exact replica mean $\bar X$ with every comparison and every Boolean call
+answered correctly. It reads physical values through comparisons with
+thresholds, calls Boolean functions of encoded symbols, and outputs a dyadic
+value $\widehat v=B_1(p^*-n^*)\in[-B_1,B_1]$, where $p^*,n^*\in[0,1]$ are dyadic
+rationals with $p^*n^*=0$ (the positive and negative parts, computed bit by bit).
+It is accurate on average:
+\begin{equation}\label{eq:ideal-accuracy}
+ 4\,\E_{i,\mathrm{tape}}\abs{\widehat v_i-v_i(Y)}^2<(c_*\kappa/100)^2
+ \qquad\text{for every } Y \text{ with } \dist(Y,\mathcal E)>10\tau,
+\end{equation}
+the expectation being over a uniform coordinate $i$ and a uniform tape; here
+$\kappa=1/100$ is the replica gap of~\eqref{eq:replica-gap} below. Unfolded over
+every branch it might take, the ideal computation has a fixed number $H_{\rm out}$
+of \emph{direct read slots} (comparisons of a physical value with a threshold)
+and a fixed number $B_{\rm out}$ of \emph{hypothetical functional invocations}
+(calls to decision gadgets, one per branch it might take). Both are independent
+of $N$. The \emph{ideal failure probability}, the probability over a uniform
+coordinate and tape that the ideal computation hits one of its failure events
+(a wrong validation, a failed correction), can be made smaller than any fixed
+bound, and every physical coordinate is read $O(T_{\rm tap})$ times over all
+tapes. Section~\ref{sec:assembly} builds this computation from Parts~III--IV.
+
+\paragraph{(C) A robust decision gadget.}
+Every one-bit Boolean function $f$ of a bounded number $k$ of $L$-bit symbols,
+computed by a circuit of size $\poly(L)$ with a fixed exponent, is realized by a
+generalized subcircuit with at most $C_gG_0$ gates and $W$ \emph{designated
+output wires}, $c_gG_0\le W\le C_gG_0$, where $G_0=\poly(L)$ is a common size
+scale. The gadget reads its $j$-th input from a block of physical values, each
+compared with a public threshold $\xi\in[2/5,3/5]$; let $y_j$ be the binary
+word, close to $\Enc(s_j)$, that these comparisons should reveal. A wire carries a \emph{near-bit} for $b\in\{0,1\}$ if its
+value lies in $[0,\eps]$ when $b=0$ and in $[1-\eps,1]$ when $b=1$: exactly the
+values that Boolean gates read as $b$. A comparison is \emph{spoiled} if it does
+not clear $\xi$, by more than the \emph{physical margin} $\omega>0$, on the side
+given by $y_j$. The soundness guarantee is:
+\begin{quote}
+there are fixed $\delta_g,\gamma_g,\eps_g>0$ such that, if each $y_j$ is within
+$\nu_B$ of $\Enc(s_j)$, $\eps\le\eps_g$, $\eps<\omega/1000$, and at most
+$\gamma_gG_0$ of the gadget's external comparisons are spoiled, then
+\emph{every} assignment of the gadget with at most $\delta_gG_0$ failed gates
+makes all but $\upsilon W$ of its designated wires correct near-bits for
+$f(s_1,\ldots,s_k)$.
+\end{quote}
+The output loss $\upsilon>0$ may be chosen as small as we like. This is
+Theorem~\ref{thm:port}(iii), proved in Section~\ref{sec:inner}.
+
+\subsection{Replicas and the expander}
+
+Every base coordinate $i\in[4m]$ gets $R=T_{\rm tap}K_c$ physical replicas
+($K_c=\Theta(G_0)$ is the cohort size below)
+$x_{ir}\in[0,1]$, read as $X_{ir}=3x_{ir}-1\in[-1,2]$. For a replica vector $Y$
+write
+\[
+ \bar Y_i=\frac1R\sum_rY_{ir}\ \ (\text{repeated over } r),\qquad
+ Y^\perp=Y-\bar Y,\qquad
+ \nrep{Y}^2=\frac1{mR}\sum_{i=1}^{4m}\sum_{r=1}^RY_{ir}^2 .
+\]
+So $Y\mapsto\bar Y$ is the orthogonal projection onto \emph{repeated} vectors
+(constant across replicas), and on repeated vectors $\nrep\cdot$ is the
+geometric norm $\nb\cdot$. (The original writes $J$ for this projection; we
+avoid the letter because $J$ also names the outer field.) For each $i$, the
+replica labels are identified with $(\mathbb Z/q_R\mathbb Z)^2$, $q_R=\sqrt R$
+($T_{\rm tap}$ and $K_c$ are chosen to be squares), and $A_{\rm rep}$ averages
+over the eight Margulis--Gabber--Galil moves
+$(a\pm2b,b),(a\pm(2b+1),b),(a,b\pm2a),(a,b\pm(2a+1))$ plus eight identity labels.
+The all-modulus Margulis--Gabber--Galil bound gives
+\begin{equation}\label{eq:replica-gap}
+ A_{\rm rep}\bar Y=\bar Y,\qquad
+ \nrep{A_{\rm rep}Y^\perp}\le(1-\kappa)\nrep{Y^\perp},\qquad\kappa=\frac1{100}.
+\end{equation}
+
+\begin{construction}{C2. Replica contraction: expander averaging of replicas}
+\textbf{Input:} each coordinate stored as $R$ replicas; an averaging operator $A$
+over a fixed-degree expander on the replicas, with
+$\norm{A(Y-\bar Y)}\le(1-\kappa)\norm{Y-\bar Y}$.
+\textbf{Output:} each replica is updated as
+$X_{ir}\approx\clip((AX)_{ir}+\beta\widehat v_{ir})$.
+\textbf{Guarantee:} (a) replicas stay within $O(\beta+\eps+\sqrt\delta)/\kappa$ of
+their mean \emph{even if every decision is wrong}; (b) if the update residual is
+$e$, then the mean is an $(e/\kappa)$-approximate fixed point of the clipped step
+(Lemma~\ref{lem:replica-contraction} in the next section).
+\end{construction}
+\emph{Reusable for:} any fixed-point circuit that must tolerate adversarial gate
+failures: synchronize first, decide later.
+
+\subsection{Direct cones and cohorts}
+
+\input{fig-cone}
+
+Each output replica $x_{ir}$ is computed by gates of two kinds
+(Figure~\ref{fig:cone}): cheap gates that belong to this output alone, and
+expensive decision gadgets that are shared.
+
+\paragraph{Direct cones.} The gates that belong to one output replica form its
+\emph{direct cone}: physical comparisons (a Constant gate for the threshold plus
+a Less gate on a physical replica node), Boolean table look-ups, a Boolean
+multiplexer selecting among hypothetical invocations, dyadic reconstruction of
+$\widehat v$, the 16-term average, and the clipped update. Each physical
+comparison occurrence is routed to its own replica with bounded load (Lemma
+``Bounded physical read multiplicity'' of~\cite{OAI}), so one corrupted wire is
+never broadcast to many cones.
+
+\paragraph{Cohorts.} At each coordinate, one \emph{cohort} of $K_c=\Theta(G_0)$
+output replicas is allocated per tape. All outputs of a cohort run the same ideal
+computation, so they need the same gadget calls. A cohort therefore shares its
+bounded list of functional invocations (decision gadgets) among its $K_c$
+outputs, assigning the $W$ designated wires of each gadget round robin, so each
+wire is used by at most $2K_c/W$ outputs. Thus a fraction $\upsilon$ of wrong
+designated wires spoils at most $2\upsilon$ of the cohort.
+
+\begin{construction}{C3. Cohorts and charging: failures cost only their share}
+\textbf{Output:} every output replica has its own small direct cone; the
+expensive decision gadgets are shared within a cohort of outputs that use the
+same tape, and their output wires are dealt out round robin.
+\textbf{Guarantee:} a failed gate, an ambiguous comparison or a bad gadget spoils
+only the outputs charged to it (Lemma~\ref{lem:charges}), and a small fraction
+$\theta$ of spoiled outputs with bounded error raises the root-mean-square error
+by at most $B\sqrt\theta$ (Lemma~\ref{lem:rms}).
+\end{construction}
+\emph{Reusable for:} any robust circuit that must share an expensive
+subcomputation: give the shared part many output wires, so that failures
+concentrated on its outputs cost only their share.
+
+The only property of a direct cone that the soundness proof uses is the
+following pair of bounds. The first needs nothing but the cone's own gates; the
+second also needs the cone's Boolean inputs to be right.
+
+\begin{lemma}[Coarse and fine direct-cone bounds]\label{lem:direct-cone}
+There is a fixed $C_{\rm ar}$ such that every entirely $\eps$-satisfied direct
+cone obeys
+\[
+ \abs{X_{ir}-(A_{\rm rep}X)_{ir}}\le2\beta B_1+C_{\rm ar}\eps,
+\]
+with no assumption on its Boolean inputs. If moreover its comparisons and
+selected invocation answers are correct near-bits for the ideal run on $\bar X$,
+then
+\[
+ \bigl|X_{ir}-\clip_{[-1,2]}\bigl((A_{\rm rep}X)_{ir}+\beta\widehat v_{ir}(\bar X)\bigr)\bigr|
+ \le C_{\rm ar}\eps .
+\]
+\end{lemma}
+
+\begin{takeaway}
+A circuit in which every output replica obeys the coarse bound of
+Lemma~\ref{lem:direct-cone} whenever its own cone is satisfied, and the fine bound
+whenever, in addition, its comparisons and gadget answers are correct. Gadgets
+are shared within cohorts, but no single wire feeds more than a bounded number
+of outputs. Section~\ref{sec:soundness} turns these local bounds into a global
+statement about every assignment with few failed gates.
+\end{takeaway}
+
+\orig{\S6 of~\cite{OAI}: ``Small-support ideal tapes and complete branch
+counts'', ``Cohorts, individual read routing, and gate realization''.}

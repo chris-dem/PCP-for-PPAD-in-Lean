@@ -1,0 +1,82 @@
+\section{Totality: good assignments always exist}\label{sec:totality}
+
+This section proves part~(i) of Theorem~\ref{thm:main}. It is independent of
+the reduction: it holds for every generalized circuit, by a standard Brouwer
+argument followed by rounding. We give the full proof because it is short, and
+because it shows how the implication semantics of Table~\ref{tab:gates} behave.
+
+\begin{construction}{C12. The Brouwer mesh: a continuous map whose fixed points satisfy every gate}
+\textbf{Input:} a generalized circuit, and $0<\eps<1/10$.
+\textbf{Output:} a map $F:[0,1]^V\to[0,1]^V$ that computes each arithmetic gate
+exactly, replaces \textsc{Less} by a clipped ramp of width $\eps$, and replaces
+the Boolean gates by a step that is flat on $[0,2\eps]$ and on $[1-2\eps,1]$.
+\textbf{Guarantee:} rounding any fixed point to the mesh $\frac1q\mathbb Z$,
+$q=\lceil 20/\eps\rceil$, gives an assignment that $\eps$-satisfies every gate
+(Lemma~\ref{lem:totality}).
+\end{construction}
+The flat parts of the step are the whole trick: they make the output exactly $0$
+or $1$ whenever a Boolean antecedent holds, and rounding cannot move $0$ or $1$.
+\emph{Reusable for:} any circuit model whose gate conditions are implications.
+There the tolerance is non-monotone, so one cannot simply round and hope.
+
+\begin{lemma}[A fixed rational mesh satisfies every gate; rounding step\leanmark]\label{lem:totality}
+For every fixed rational $0<\eps<1/10$, every generalized circuit has a
+rational assignment that $\eps$-satisfies \emph{all} its gates, with every
+coordinate having denominator $q=\lceil 20/\eps\rceil$. If $M$ is the encoding
+length of the circuit (Definition~\ref{def:gcircuit}), the assignment has at
+most $C(M+1)$ bits, for a constant $C$ depending only on $\eps$, both when each
+value is written as its own fraction $k_v/q$ and when the common denominator
+$q$ is written once followed by the numerators $k_v$ in node order.
+\end{lemma}
+
+\begin{proof}
+\emph{A continuous map.} Define $F:[0,1]^V\to[0,1]^V$ gate by gate, at each
+gate's (unique) output node:
+\begin{itemize}
+\item arithmetic gates: the exact operation (e.g.\ $\min\{x_a+x_b,1\}$);
+\item $\mathrm{Less}(a,b;z)$: the clipped linear ramp in $x_b-x_a$ which is
+ $0$ for $x_b-x_a\le-\eps/2$ and $1$ for $x_b-x_a\ge\eps/2$;
+\item Boolean gates: let $h:[0,1]\to[0,1]$ be $0$ on $[0,2\eps]$, $1$ on
+ $[1-2\eps,1]$ and linear in between, and use $\max\{h(x_a),h(x_b)\}$,
+ $\min\{h(x_a),h(x_b)\}$, $1-h(x_a)$ for Or, And, Not.
+\end{itemize}
+Nodes that are no gate's output are set to $0$. Unique output ownership makes
+$F$ well defined and continuous, so Brouwer's theorem gives a fixed point
+$x^*$. (No efficient way of finding it is claimed.)
+
+\emph{Rounding.} Round each coordinate to the nearest multiple of $1/q$,
+obtaining $\tilde x$ with $\abs{\tilde x_v-x^*_v}\le 1/(2q)\le\eps/40$.
+\begin{itemize}
+\item Arithmetic gates: Constant errors are at most $\eps/40$, Scale and Copy
+ at most $2\eps/40$, Add and Subtract at most $3\eps/40$ (parameters lie in
+ $[0,1]$ and clipping is nonexpansive).
+\item Less: if a strict antecedent holds after rounding, the signed gap before
+ rounding has the same sign and magnitude $>\eps-2\eps/40>\eps/2$, so the
+ fixed-point output is exactly the required $0$ or $1$, and rounding keeps it.
+\item Boolean gates: if $\tilde x_a\le\eps$ then $x^*_a<2\eps$, so
+ $h(x^*_a)=0$; if $\tilde x_a\ge 1-\eps$ then $h(x^*_a)=1$. Hence every
+ applicable Or/And/Not conclusion follows from its exact formula, and the
+ corresponding output is exactly $0$ or $1$, unchanged by rounding.
+\end{itemize}
+\emph{Size.} There are $\abs V\le M$ nodes, listed in node order, so no node
+indices need to be written. Each value is $k_v/q$ with $k_v\in\{0,\ldots,q\}$,
+and $q$ depends only on $\eps$, so each value takes a fixed number of bits (with
+or without its own copy of the denominator). The whole assignment therefore
+has $O(M)\le C(M+1)$ bits, so the fixed polynomial $p(M)=C(M+1)$ works in
+Theorem~\ref{thm:main}(i). (The original only asserts \emph{some} fixed
+polynomial; this linear bound is what the construction gives.)
+\end{proof}
+
+\lean{Gate,Gate.Sat,Gate.eval,Gate.sat_of_round,roundMesh_close,totality_of_fixed_point}
+\noindent The Lean file defines the nine gate types with the semantics of
+Table~\ref{tab:gates} and the map $F$ of the proof, and proves: for every fixed
+point $x^*$ of $F$, rounding to $\frac1q\mathbb Z$ with $q=\lceil20/\eps\rceil$
+$\eps$-satisfies every gate whose parameter lies in $[0,1]$. Brouwer's theorem
+(existence of $x^*$), which is not yet in Mathlib, and the size count are not
+formalized. Two differences from the statement here, both making the Lean
+version more general: Lean allows any real parameter $\alpha$ (only Scale
+parameters must lie in $[0,1]$), and it needs only the fixed-point equation at
+each gate's output node, not that $x^*$ lies in $[0,1]$.
+
+\orig{Lemma ``A fixed rational mesh satisfies every gate'' at the end of \S6
+of~\cite{OAI}.}

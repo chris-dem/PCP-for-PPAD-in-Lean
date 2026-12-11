@@ -9,6 +9,7 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usepackage{graphicx}
+\usepackage[section]{placeins}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,decorations.pathreplacing}
 \usepackage[most]{tcolorbox}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
@@ -34,7 +35,7 @@
   fonttitle=\bfseries\small,title={Intuition},boxrule=0.5pt,arc=2pt,
   left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
 \newtcolorbox{takeaway}[1][]{colback=green!3,colframe=green!35!black,
-  fonttitle=\bfseries\small,title={What this step delivers},boxrule=0.5pt,arc=2pt,
+  fonttitle=\bfseries\small,title={What this section delivers},boxrule=0.5pt,arc=2pt,
   left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
 \newtcolorbox{origref}{colback=gray!6,colframe=gray!50,boxrule=0.4pt,arc=1pt,
   left=5pt,right=5pt,top=2pt,bottom=2pt,fontupper=\small}
@@ -120,57 +121,70 @@
 The \emph{PCP-for-PPAD conjecture} of Babichenko, Papadimitriou and
 Rubinstein asks for a reduction from \EOL{} to generalized circuits that is
 robust in two ways at once: every gate may be computed with a constant
-numerical error $\eps$, and a constant fraction $\delta$ of the gates may be
-violated arbitrarily, while the circuit is only quasilinearly larger than the
-input. The OpenAI preprint proves this conjecture. This document is a
-restructured, human-oriented presentation of that proof, organized around
-its \emph{reusable constructions}. Section~\ref{sec:constructions} lists the
-twelve constructions the proof is built from, each with what it takes, what it
-guarantees, and why it may be useful elsewhere. The rest of the document
-states the problem and the main theorem, explains the proof strategy, walks
-through the construction module by module, and gives complete proofs of the
-parts that fit on a page (totality, the sparse macrograph, the soundness
-core and the final decoding). Several of these proofs are machine-checked in
-Lean~4 with Mathlib (Section~\ref{sec:lean}). For the long technical modules
-(the outer code, certified programs, the inner algebraic and binary
-constructions, and the geometric estimator) it gives exact interface
-statements with proof outlines and points to the original.
+numerical error $\eps$, and a constant fraction $\delta$ of the gates may fail
+arbitrarily, while the circuit is only quasilinearly larger than the input.
+The OpenAI preprint~\cite{OAI} proves this conjecture. This document presents
+that proof for a human reader, \emph{top down}. Part~I states the problem and
+the idea. Part~II proves the core: given a displacement field and a local
+oracle for it, a circuit of replicas tied together by an expander forces every
+assignment with few failed gates close to an endpoint of the encoded graph.
+Parts~III and~IV build the oracle, as locally testable, locally evolving vertex
+words at two scales, and Part~V puts the pieces together. The short arguments
+(soundness, decoding, the sparse macrograph, totality) are proved in full, and
+their key steps are checked in Lean~4 with Mathlib. The long technical modules
+are given as exact interface statements with proof sketches and pointers to the
+original. Twelve reusable constructions are highlighted along the way; their map
+is in Section~\ref{sec:constructions}.
 \end{abstract}
 
 \begin{origref}
 \textbf{How to read this document.}
 Statements labelled \emph{Theorem}, \emph{Lemma}, \emph{Definition} are faithful
-restatements of results in the original preprint (with notation unified).
-A ``Proof'' is a complete argument; a ``Proof sketch'' explains the idea and
-the order of choices, and the full argument lives in the original section
-named in the grey \emph{Source} box. Blue \emph{Intuition} boxes are
-commentary and carry no mathematical weight. Orange boxes describe a
-\emph{construction}. A teal box, or a superscript \leanmark{} in a statement's
-title, means the statement (or the stated part of it) has been checked in
-Lean~4; Section~\ref{sec:lean} lists exactly what was checked and what was
-assumed. \emph{Every Lean name printed in teal is a link}: clicking it
-opens the Lean file at that declaration in VS Code. Appendix~\ref{sec:lean-index}
-lists every Lean declaration with its line number and the statement of this
-document it belongs to; in the Lean files, each such declaration's docstring
-ends with \texttt{Paper:} followed by the \LaTeX{} label of that statement.
-Section~\ref{sec:map} maps every part of this document to the original.
+restatements of results in the original preprint, with notation unified.
+A ``Proof'' is a complete argument; a ``Proof sketch'' gives the idea and the
+order of choices, and the full argument is in the original section named in the
+grey \emph{Source} box. Blue \emph{Intuition} boxes are commentary and carry no
+mathematical weight. Orange boxes introduce one of the twelve constructions
+C1--C12. A teal box, or a superscript \leanmark{} in a statement's title, means
+that the statement (or the stated part of it) is checked in Lean~4, and every
+Lean name printed in teal is a link to its declaration
+(Section~\ref{sec:lean}). The order follows the logic, not the data: we first
+show why the final circuit works, assuming two black boxes, and then build the
+black boxes. Forward references point only to statements of such black boxes.
 \end{origref}
 
 \tableofcontents
 \newpage
 
+\part{The problem and the idea}
 \input{sec-intro}
 \input{sec-prelim}
 \input{sec-overview}
-\input{sec-constructions}
+
+\part{Robust fixed points, given a field and an oracle}
+\input{sec-geometry}
+\input{sec-robust}
+\input{sec-soundness}
+
+\part{Vertex words that can be tested and updated locally}
 \input{sec-macrograph}
 \input{sec-outer}
-\input{sec-geometry}
+\input{sec-evolve}
+
+\part{The inner scale}
 \input{sec-inner}
+
+\part{Putting it together}
+\input{sec-totality}
 \input{sec-assembly}
+
+\part{Consequences and reference material}
 \input{sec-consequences}
 \input{sec-lean}
 \input{sec-reference}
+
+\appendix
+\input{sec-encoding}
 \input{sec-lean-index}
 
 \begin{thebibliography}{99}\small

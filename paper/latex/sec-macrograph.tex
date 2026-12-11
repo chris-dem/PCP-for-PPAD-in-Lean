@@ -1,16 +1,53 @@
-\section{Step 1: a sparse macrograph for \EOL{}}\label{sec:macrograph}
+\section{A sparse macrograph for \EOL{}}\label{sec:macrograph}
+
+Part~III builds the vertex words behind the oracle of Part~II: words in which a
+few symbols suffice to test validity, to propose a symbol of the next vertex,
+and to correct noise. The first obstacle is that a single step $u\mapsto S(u)$
+of \EOL{} can change every bit, so no local rule can compute the next vertex.
+This section replaces each step by a long sequence of tiny steps, each of which
+changes one tape bit and one ``occupied'' bit, while keeping the endpoints
+meaningful. The tapes record full transcripts of the computations of $S$ and
+$P$; Sections~\ref{sec:outer} and~\ref{sec:evolve} then store them so that they
+can be checked and updated locally.
+
+\begin{construction}{C5. The transcript macrograph: sparse edits for \EOL{}}
+\textbf{Input:} an \EOL{} instance $(S,P)$ of size $N$.
+\textbf{Output:} a graph of in/out-degree $\le1$ whose vertices are a stage
+$s\in\mathbb Z/4h$ plus two tapes holding transcripts of $S$ and $P$.
+\textbf{Guarantee:} every edge changes one content bit and one occupation bit
+at public addresses, decided by a bounded rule on boundedly many bits; there is
+one public source; every other endpoint displays an \EOL{} solution
+(Lemma~\ref{lem:macrograph}).
+\end{construction}
+The key idea is that tape $A$ can be erased \emph{without} knowing its contents,
+because $A$ can be recomputed backwards from the new vertex $y$ through $P$; that
+recomputation fails exactly when $S(P(y))\ne y$, which is a solution.
+\emph{Reusable for:} any reduction that needs a ``locally evolving'' version of
+\EOL{}, in which each step is a tiny additive edit.
 
 \begin{intuition}
-We want a graph whose edges make \emph{tiny} changes, so that later the
-encoded vertex can be updated locally. The idea: a vertex is a pair of
-\emph{tapes} $A,B$ holding transcripts of the computation of $S$ and $P$.
-One original edge $x\to y=S(x)$ is simulated by $4h$ tiny steps: fill $B$
-with the transcript for $y$ bit by bit, erase $A$ bit by bit (by
-recomputing it backwards from $y$), copy $B$ into $A$, and erase $B$. Each
-tiny step changes one content bit and its ``occupied'' bit (both terms are explained in the vocabulary box below). Endpoints of the
-new graph appear exactly where some step is impossible, and there the tapes
-display an \EOL{} solution.
+A vertex is a pair of \emph{tapes} $A,B$ holding transcripts of the computation
+of $S$ and $P$. One original edge $x\to y=S(x)$ is simulated by $4h$ tiny steps:
+fill $B$ with the transcript for $y$ bit by bit, erase $A$ bit by bit (by
+recomputing it backwards from $y$), copy $B$ into $A$, and erase $B$
+(Figure~\ref{fig:four-phase}). Each tiny step changes one content bit and its
+``occupied'' bit. Endpoints of the new graph appear exactly where some step is
+impossible, and there the tapes display an \EOL{} solution.
 \end{intuition}
+
+\paragraph{A running example.} The tape, phase and film figures of this section
+(Figures~\ref{fig:tapes}, \ref{fig:phases}, \ref{fig:macro-film}
+and~\ref{fig:macro-walk}) all use one small instance, with $n=2$:
+\[
+ S:\ 00\mapsto01,\ 01\mapsto11,\ 11\mapsto11,\ 10\mapsto10,\qquad
+ P:\ 00\mapsto00,\ 01\mapsto00,\ 11\mapsto01,\ 10\mapsto10 .
+\]
+Its graph is the path $00\to01\to11$, plus an isolated self-consistent vertex
+$10$. The promise holds, and $11$ is the unique solution:
+$P(S(11))=P(11)=01\neq11$, so $11$ has no consistent successor. Each circuit is
+written with two input positions and two output positions, so a transcript has
+$h=8$ positions; in tape order these are the $S$ inputs ($0,1$), the $S$ outputs
+($2,3$), the $P$ inputs ($4,5$) and the $P$ outputs ($6,7$).
 
 Throughout, $n$ is the number of input bits of the \EOL{} instance (as in
 Definition~\ref{def:eol}) and $N$ its encoding length; we assume the
@@ -22,36 +59,26 @@ it means for a tape to hold a correct, possibly partial, computation
 (\emph{transcripts} and \emph{prefixes}) and proves that partial computations are
 unique and get stuck only at a failed check. \S\ref{sec:macro-schedule} uses two
 such tapes to simulate one edge $x\to S(x)$ by $4h$ one-cell steps and defines the
-macrograph. \S\ref{sec:macro-example} runs everything on a 2-bit example, cell by
-cell, and \S\ref{sec:macro-interface} proves that endpoints of the macrograph are
+macrograph. \S\ref{sec:macro-example} runs the macrograph on the example from
+source to sink, and \S\ref{sec:macro-interface} proves that its endpoints are
 \EOL{} solutions.
 
 \begin{origref}
-\textbf{Vocabulary of this section, in one place.} (The pictures in
-Figure~\ref{fig:macro-film} show every one of these objects.)
+\textbf{Vocabulary of this section, with where each term is defined.}
 \begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
-\item \emph{Tape position}: an index $j\in[h]=\{0,\ldots,h-1\}$; there is one per
- input and per gate of the normalized $S$ and $P$, plus padding (\S\ref{sec:macro-tapes}).
-\item \emph{Tape}: $h$ cells, one per position. Each cell has a \emph{content} bit
- (the value written there) and an \emph{occupied} bit (whether anything has been
- written there yet). The $h$ content bits form the \emph{content array}, the $h$
- occupied bits the \emph{occupation array}. Two arrays are needed because an empty
- cell and a filled cell holding $0$ must be told apart. In the figures a white
- cell is unoccupied, and a coloured cell is occupied and shows its content.
-\item \emph{Transcript}: a completely filled tape listing every wire value of $S$
- and then $P$ on one input. $Q_x$ is the transcript for $x$ (it exists when
- $P(S(x))=x$).
-\item \emph{Prefix}: a partly filled tape: the first $k$ positions, in a fixed
- order, are filled correctly and the rest are empty. \emph{Forward} prefixes
- compute $S$ then $P$; \emph{reconstruction} prefixes compute $P$ then $S$.
+\item \emph{Tape position} $j\in[h]=\{0,\ldots,h-1\}$: one per input and per gate
+ of the normalized $S$ and $P$, plus padding (\S\ref{sec:macro-tapes}).
+\item \emph{Tape}, \emph{content} and \emph{occupation} arrays: what is written in
+ each cell, and whether anything is (\S\ref{sec:macro-prefixes}).
+\item \emph{Transcript} $Q_x$ and \emph{prefix}: a completely, respectively
+ partly, filled tape that records a correct computation; \emph{forward} prefixes
+ compute $S$ then $P$, \emph{reconstruction} prefixes $P$ then $S$
+ (\S\ref{sec:macro-prefixes}).
 \item \emph{Designated outputs} and \emph{comparisons}: the positions holding the
- output bits, and the extra checks ``output bit $=$ the bit it should equal''
- made there.
-\item \emph{Logical tape vector} $b=(A,E^A,B,E^B)$: two tapes $A$ and $B$, each as
- content array ($A$, $B$) plus occupation array ($E^A$, $E^B$); $4h$ bits.
-\item \emph{Stage} $s\in\mathbb Z/4h$: a counter saying which of the $4h$ steps of
- the current edge simulation we are at. A \emph{macrograph vertex} is a pair
- $(s,b)$ with $b$ allowed at stage $s$.
+ output bits, and the checks made there (\S\ref{sec:macro-tapes},
+ Definition~\ref{def:prefixes}).
+\item \emph{Logical tape vector} $b=(A,E^A,B,E^B)\in\{0,1\}^{4h}$, \emph{stage}
+ $s\in\mathbb Z/4h$, \emph{macrograph vertex} $(s,b)$ (\S\ref{sec:macro-schedule}).
 \end{itemize}
 \end{origref}
 
@@ -203,7 +230,6 @@ We now use two tapes, $A$ and $B$, to simulate one edge $x\to y=S(x)$ of the
 (Figure~\ref{fig:four-phase} for the overview, Figure~\ref{fig:phases} for each
 phase cell by cell).
 
-
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm,
@@ -350,21 +376,9 @@ predecessor, the definition at most one successor, and every edge moves the
 stage by one modulo $4h\ge4$.
 \end{proof}
 
-\subsection{A worked example}\label{sec:macro-example}
+\subsection{Running the example}\label{sec:macro-example}
 
-To see the transformation concretely, take $n=2$ and the instance
-\[
- S:\ 00\mapsto01,\ 01\mapsto11,\ 11\mapsto11,\ 10\mapsto10,\qquad
- P:\ 00\mapsto00,\ 01\mapsto00,\ 11\mapsto01,\ 10\mapsto10 .
-\]
-Its graph is the path $00\to01\to11$ (plus an isolated self-consistent vertex
-$10$). The promise holds, and $11$ is the unique solution:
-$P(S(11))=P(11)=01\neq11$, so $11$ has no consistent successor. Each circuit is
-written with two input positions and two output positions, so a transcript has
-$h=8$ positions (in tape order: $S$ inputs, $S$ outputs, $P$ inputs, $P$ outputs),
-and $\pi_{\mathrm r}$ visits the $P$ positions first.
-
-Figure~\ref{fig:macro-film} runs the macrograph on this instance, from its
+Figure~\ref{fig:macro-film} runs the macrograph on the running example, from its
 source $v_*$ to its sink, one row per vertex; the script
 \texttt{paper/figures/macrograph\_sim.py} generates it from the definitions of
 this section. Three things are visible.

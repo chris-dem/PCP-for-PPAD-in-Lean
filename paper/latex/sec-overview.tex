@@ -1,10 +1,11 @@
-\section{The proof in one sitting}\label{sec:overview}
+\section{The idea of the proof}\label{sec:overview}
 \input{fig-reduction}
 
-This section explains the whole argument without formulas that the reader
-has to check. Everything here is made precise later.
+This section explains the whole argument in words; everything here is made
+precise later. It ends with a map of the twelve constructions the proof is built
+from (Section~\ref{sec:constructions}).
 
-\subsection{Step zero: from a graph to a fixed-point problem}
+\subsection{The classical template}
 
 Every $\PPAD$-hardness proof for continuous problems follows the same
 template, going back to~\cite{DGP2009,CDT2007}:
@@ -14,29 +15,32 @@ template, going back to~\cite{DGP2009,CDT2007}:
  edge $u\to v$ becomes a short polygon from a point encoding $u$ to a point
  encoding $v$.
 \item Define a continuous \emph{displacement field} $v$ on the cube which
- pushes points along the curves (and pushes points far from any curve in a
- fixed default direction), so that the only places where the field ``stops''
- are the curve endpoints.
-\item Build a circuit whose fixed points are the approximate fixed points of
- $X\mapsto X+\beta v(X)$. A satisfying assignment is then close to an endpoint
- of a curve, and rounding it reveals an endpoint of the \EOL{} graph.
+ pushes points along the curves, and pushes points far from every curve in a
+ fixed default direction, so that the only places where the field ``stops''
+ are the ends of the curves.
+\item Build a circuit whose satisfying assignments are the approximate fixed
+ points of $X\mapsto X+\beta v(X)$. Such an assignment is close to the end of a
+ curve, and rounding it reveals an endpoint of the \EOL{} graph.
 \end{enumerate}
 
-Figure~\ref{fig:reduction} shows how the proof implements this template,
-forwards (the reduction) and backwards (the decoder).
+Figure~\ref{fig:reduction} shows how the proof implements this template:
+forwards, the reduction $R$; backwards, the decoder $D$. The figure follows the
+data from left to right. This document follows the logic instead and starts at
+the right-hand end: Part~II shows why the final circuit works, assuming that
+certain local computations are available, and Parts~III and~IV build those
+computations.
 
-The two new requirements (constant failure fraction, quasilinear size) break
-the usual implementation of step~3 in two different ways. The proof handles
-them by working at \textbf{two scales} and by \textbf{replicating} every
-coordinate.
+The template has to survive two new requirements: a constant fraction of the
+gates may fail, and the circuit must have quasilinear size. Together they create
+three problems, one for each of Parts~II--IV.
 
-\subsection{Obstacle 1: robustness to failed gates}
+\subsection{Problem 1: failed gates (Part II)}
 
 In a classical reduction, one gate computes one bit of $S(u)$. If that gate
 fails, the field is wrong at that coordinate, and nothing prevents a fake fixed
-point. To survive a constant fraction of failures the circuit needs to
-compute the field in a way where \emph{every individual decision is
-checked against many others}. Three ideas achieve this.
+point. To survive a constant fraction of failures, the circuit must compute the
+field so that \emph{every individual decision is checked against many others}.
+Three ideas achieve this.
 
 \paragraph{Replicas tied together by an expander.}
 Each geometric coordinate $i$ is stored as many physical replicas
@@ -45,39 +49,41 @@ own small circuit (a \emph{direct cone}) that approximately computes
 \[
  X_{ir}\ \approx\ \clip\bigl((A X)_{ir}+\beta\,\widehat v_{ir}(\bar X)\bigr),
 \]
-where $A$ averages each replica with its neighbours in a fixed-degree
-expander (Margulis--Gabber--Galil), and $\widehat v$ is a bounded estimate of
-the field. Since $\widehat v$ is bounded and the expander has a spectral gap,
-the replicas are forced to agree with their mean \emph{even if every decision
-is wrong}. This ``synchronization before decisions'' is the first step of
-the soundness proof (Lemma~\ref{lem:coarse-sync}).
+where $A$ averages each replica with its neighbours in a fixed-degree expander
+(Margulis--Gabber--Galil), and $\widehat v$ is a bounded estimate of the field.
+Since $\widehat v$ is bounded and the expander has a spectral gap, the replicas
+are forced to agree with their mean \emph{even if every decision is wrong}. This
+``synchronization before decisions'' is the first step of the soundness proof.
 
 \paragraph{Errors are charged, not prevented.}
-Once replicas are synchronized, a failed gate can only spoil the outputs
-whose circuits contain it, and a comparison can only be wrong if its input is
-near a threshold. Threshold offsets are chosen on fine grids, so only a small
-fraction of comparisons are ambiguous. All these events are charged to a
-small fraction of outputs.
+Once the replicas are synchronized, a failed gate can only spoil the outputs
+whose circuits contain it, and a comparison can only go wrong if its input is
+near a threshold. Thresholds are drawn from fine grids, so only a small fraction
+of comparisons are ambiguous. All these events are charged to a small fraction
+of the outputs.
 
 \paragraph{The clipped-mean contradiction.}
-On the remaining good outputs the update equals the true field step; on the
-bad ones, it is still bounded by $O(\beta)$. Averaging shows that the mean
-$\bar X$ is an approximate fixed point of the clipped step, i.e.
-$\nb{\bar X-\clip(\bar X+\beta v(\bar X))}<c_*\beta$. But the field was built
-so that this quantity is at least $c_*\beta$ away from endpoints, for a fixed
-\emph{displacement constant} $c_*>0$ (Theorem~\ref{thm:geometry}). So $\bar X$
-is near an endpoint, and decoding succeeds.
+On the remaining good outputs the update equals the true field step; on the bad
+ones it is still bounded by $O(\beta)$. Averaging shows that the mean $\bar X$ is
+an approximate fixed point of the clipped step:
+$\nb{\bar X-\clip(\bar X+\beta v(\bar X))}<c_*\beta$. But the field was built so
+that this quantity is at least $c_*\beta$ away from endpoints, for a fixed
+\emph{displacement constant} $c_*>0$. So $\bar X$ is near an endpoint, and
+decoding succeeds.
 
-\subsection{Obstacle 2: computing the field locally, at quasilinear size}
+Part~II makes this precise, treating the computation of $\widehat v$ as a black
+box with a stated guarantee.
 
-To estimate the field at one coordinate, the circuit must know which curve the
-current point lies on, i.e.\ it must recognize a vertex $u$ from a noisy
-encoding of it, and compute the requested bits of $E_u$ and of $E_{S(u)}$.
-In a naive reduction this requires evaluating the whole circuit $S$ (size
-$\approx N$) for \emph{each} of the $\approx N$ coordinates: quadratic size.
+\subsection{Problem 2: computing the field locally (Part III)}
 
-The proof instead makes each vertex encoding \emph{locally testable and
-locally evolving}:
+To estimate the field at one coordinate, a direct cone must know which curve the
+current point lies on. It must recognize a vertex $u$ from a noisy encoding of
+it, and compute the requested bits of $E_u$ and of $E_{S(u)}$. In a naive
+reduction this means evaluating the whole circuit $S$ (size $\approx N$) for
+\emph{each} of the $\approx N$ coordinates: quadratic size.
+
+The proof instead makes each vertex encoding \emph{locally testable and locally
+evolving}:
 \begin{itemize}
 \item one can test whether a word is close to a valid vertex encoding by
  reading a constant number of positions;
@@ -85,137 +91,41 @@ locally evolving}:
  constant number of positions of the current one;
 \item one can correct a lightly corrupted word locally.
 \end{itemize}
-This is a holographic-proof idea in the line of~\cite{Rubinstein2016}. The
-price is that each ``position'' is a \emph{symbol} of $L=(\log N)^{O(1)}$
-bits, and the local computations are Boolean circuits of size $\poly(L)$.
+This is a holographic-proof idea in the line of~\cite{Rubinstein2016}. Each
+``position'' is a \emph{symbol} of $L=(\log N)^{O(1)}$ bits, and the words
+$R_w=(s_k)_{k\in\Gamma}$ have $\abs\Gamma=N(\log N)^{O(1)}$ symbols. Part~III
+builds them in three steps: make each step of $S$ a one-bit edit
+(Section~\ref{sec:macrograph}), check a whole tape with a constant gap
+(Section~\ref{sec:outer}), and keep every stored certificate correct after each
+edit (Section~\ref{sec:evolve}).
 
-\subsection{The two scales}
+\subsection{Problem 3: quasilinear size (Part IV)}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
- box/.style={draw,rounded corners,align=center,font=\small,minimum width=3.6cm,minimum height=0.95cm,fill=#1},
- box/.default=white,
- arr/.style={-{Stealth[length=2mm]},thick},
- lab/.style={font=\scriptsize,align=left}]
-\node[box=orange!10] (eol) at (0,0) {\EOL{} instance\\$(S,P)$, size $N$};
-\node[box=orange!10] (macro) at (0,-1.7) {Sparse macrograph\\\S\ref{sec:macrograph}};
-\node[box=orange!10] (outer) at (0,-3.6) {Outer representation $R_w$\\$\approx N$ symbols of $L$ bits\\\S\ref{sec:outer}};
-\node[box=green!8] (geo) at (5.0,-1.7) {Encoded-path geometry\\and field estimator\\\S\ref{sec:geometry}};
-\node[box=blue!8] (port) at (10.8,-1.7) {Inner port $\Enc$ and\\robust decision gadget\\\S\ref{sec:inner}};
-\node[box=gray!12,minimum width=13cm] (asm) at (5.4,-6.0) {Robust generalized circuit: replicas, cohorts, decoding\quad\S\ref{sec:assembly}};
-\node[box=gray!12] (main) at (5.4,-7.5) {Theorem~\ref{thm:main}};
-\draw[arr] (eol)--(macro);
-\draw[arr] (macro)--(outer);
-\draw[arr] (outer)--(outer|-asm.north) node[lab,midway,right] {local test,\\propose, correct};
-\draw[arr] (geo)--(geo|-asm.north) node[lab,pos=0.55,right] {field estimator};
-\draw[arr] (port)--(port|-asm.north) node[lab,pos=0.55,left] {one Boolean\\decision, robustly};
-\draw[arr,dashed] (geo)--(port) node[lab,midway,below,align=center] {also used\\inside gadget};
-\draw[arr] (asm)--(main);
-\end{tikzpicture}
-\caption{Dependency structure of the proof. Orange: outer scale (size
-$N\,\polylog N$). Blue: inner scale (size $\poly(L)=\polylog N$ per symbol).
-Green: geometry, used at both scales.}
-\label{fig:deps}
-\end{figure}
+A local computation on symbols (``read these $k$ symbols, correct them, output
+one bit of the next vertex'') is a Boolean circuit of size $\poly(L)$. It must
+itself be computed robustly, from noisy physical values. Applying a
+polynomial-size robust construction directly to $N$-bit vertices would cost
+$\poly(N)$. The proof applies it only to $L$-bit symbols:
 
-\paragraph{Outer scale (quasilinear).}
-The \EOL{} instance is converted into a graph whose vertices $w$ are stored as
-words
-\[
- R_w=(s_k)_{k\in\Gamma},\qquad s_k\in\{0,1\}^L,\qquad
- \abs{\Gamma}=N(\log N)^{O(1)},\qquad L=(\log N)^{O(1)} .
-\]
-A bounded number of symbols suffices to test validity, to propose a neighbor
-symbol, or to do one round of correction. Distinct valid words differ in a
-constant fraction of symbols.
+\paragraph{Outer scale (quasilinear).} The words $R_w$ of Part~III, with
+$\abs\Gamma=N(\log N)^{O(1)}$ symbols of $L=(\log N)^{O(1)}$ bits. A bounded
+number of symbols suffices to test validity, to propose a neighbouring symbol, or
+to do one round of correction. Distinct valid words differ in a constant fraction
+of symbols.
 
-\paragraph{Inner scale (polylogarithmic).}
-Each $L$-bit symbol is re-encoded by a single fixed binary code
+\paragraph{Inner scale (polylogarithmic).} Each $L$-bit symbol is re-encoded by
+a single fixed binary code
 \[
  \Enc:\{0,1\}^L\to\{0,1\}^{S_0},\qquad S_0=\poly(L),\qquad
  E_w=(\Enc(s_k))_{k\in\Gamma}.
 \]
-The \emph{robust decision gadget} then computes any small Boolean function $f$
-of a bounded number of such encoded symbols, as a generalized circuit of size
-$\poly(L)$ that tolerates a constant fraction of failed gates. The gadget is
-itself built by the same ``encoded path + displacement field + replicas''
-recipe, applied to the computation of $f$, which is cheap because $L$ is
-small.
+The \emph{robust decision gadget} computes any small Boolean function $f$ of a
+bounded number of encoded symbols, as a generalized circuit of size $\poly(L)$
+that tolerates a constant fraction of failed gates. It is built by the same
+``encoded path, displacement field, replicas'' recipe as Part~II, applied to the
+computation of $f$, which is cheap because $L$ is small.
 
 Composing the two scales gives total size
-$\abs{\Gamma}\cdot\poly(L)=N(\log N)^{O(1)}$. Applying a polynomial-size
-robust construction directly to $N$-bit vertices would not.
+$\abs{\Gamma}\cdot\poly(L)=N(\log N)^{O(1)}$.
 
-\subsection{Why the outer representation is hard to build}
-
-Three problems have to be solved, and they explain the technical length of
-the outer construction.
-
-\begin{enumerate}
-\item \textbf{Make one step of $S$ sparse.} A single step $u\mapsto S(u)$ can
- change every bit. The \emph{macrograph} (Section~\ref{sec:macrograph})
- replaces it by a long sequence of tiny steps, each of which changes one
- tape bit and one ``occupied'' bit. The tape records a full transcript of the
- computation of $S$ and $P$.
-\item \textbf{Check transcript validity with constant soundness.} Validity is
- a conjunction of $\approx N$ local Boolean equations. Sampling one equation
- at random could miss the single false one. Instead the equation residuals
- are packed into a polynomial \emph{remainder}, which is encoded with a code
- of constant distance: one false equation makes the remainder nonzero, and a
- nonzero codeword differs from zero in a constant fraction of positions. The
- intermediate products and linear computations producing the remainder are
- stored as \emph{certificates}, so the check is local.
-\item \textbf{Keep all certificates up to date after each tiny step.} One tape
- edit can change every certificate. Before each edit, the representation
- prepares the \emph{finite difference} of every stored array (its value after
- the edit minus its value before), and certificates for those differences,
- and so on. Each new difference has lower degree in the tape, so the
- recursion stops after boundedly many levels. Preparing differences requires
- long linear computations; these are done one small orbit of Fourier
- frequencies at a time, with a clock recording progress and scratch space
- reused. The preparation time therefore makes the path longer instead of
- making each vertex bigger.
-\end{enumerate}
-
-\subsection{Order of choices}
-
-A recurring subtlety is that many constants depend on each other, and the
-proof must avoid circular dependencies. For example, the inner code $\Enc$
-and its correction radius must be fixed \emph{before} we know how many symbols
-a local computation will read, because the number of correction rounds (and
-hence that number) is chosen later. Table~\ref{tab:order} records the order
-used in the final assembly. Most symbols in the table are only defined in
-later sections; the glossary (Section~\ref{sec:glossary}) says what each one
-is and where it is defined.
-
-\begin{table}[h]
-\centering\small
-\begin{tabular}{@{}rp{11.5cm}@{}}
-\toprule
-\# & Choice \\
-\midrule
-1 & Outer code and outer representation: exponents $C_L,c_{\rm raw}$ and
- distance $\delta_{\rm raw}$ (Theorem~\ref{thm:outer-rep}).\\
-2 & Inner port $\Enc$, its distance $d_B$ and radius $\nu_B$, for an exponent
- allowance $c_{\rm allow}>c_{\rm raw}+12$ (Theorem~\ref{thm:port}).\\
-3 & Geometry: separation $d_*$, tube radius $\tau$, field bound $B_1$,
- displacement $c_*$, step bound $\beta_0$ (Theorem~\ref{thm:geometry}).\\
-4 & Mesh, scalar sample counts, numerical tolerances of the field estimator;
- then validation confidence, number of correction rounds, flag
- amplification. This fixes the arity of every local Boolean call.\\
-5 & Unfold the outer answer tree: $H_{\rm out}$ direct read slots and
- $B_{\rm out}$ hypothetical functional invocations; choose the gadget output
- loss $\upsilon$ and instantiate the gadget.\\
-6 & Threshold and offset grids, physical margin $\omega$, tape tolerance
- $\eta_0$, synchronization radius $d_{\rm sync}$.\\
-7 & Step size $\beta\le\beta_0$; finally the circuit tolerances $\eps$ and
- failure fraction $\delta$.\\
-8 & Lower cutoffs on $L$ (absorbed by enlarging the additive constant
- $C_{\rm base}$ in $L=(\ell_N+C_{\rm base})^{C_L}$).\\
-\bottomrule
-\end{tabular}
-\caption{The acyclic order in which constants are fixed. Nothing chosen
-later feeds back into an earlier choice, and nothing depends on $N$.}
-\label{tab:order}
-\end{table}
+\input{sec-constructions}

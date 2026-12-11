@@ -8,6 +8,13 @@ Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice},
 the main theorem end to end. Each lemma is stated in an abstract form that
 isolates the mathematical content from the bookkeeping of the construction.
 
+\paragraph{Links between this document and the Lean files.} Every Lean name
+printed in teal is a link: clicking it opens the Lean file at that declaration in
+VS Code. Appendix~\ref{sec:lean-index} lists every Lean declaration with its line
+number and the statement of this document it belongs to. In the Lean files, each
+such declaration's docstring ends with \texttt{Paper:} followed by the \LaTeX{}
+label of that statement. The table below follows the order of this document.
+
 {\footnotesize
 \renewcommand{\arraystretch}{1.2}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
@@ -15,27 +22,7 @@ isolates the mathematical content from the bookkeeping of the construction.
 Paper statement & Lean declaration(s) & What is assumed / left out\\
 \midrule
 \endhead
-Lemma~\ref{lem:totality} (totality), rounding step &
-\ld{Gate.sat_of_round}, \ld{totality_of_fixed_point}, \ld{roundMesh_close} &
-Existence of the fixed point (Brouwer, not in Mathlib) and the size count.\\
-Lemma~\ref{lem:prefix} (prefixes) &
-\ld{exists_validPrefix_iff}, \ld{ValidPrefix.eq_trunc}, \ld{validPrefix_mono}, \ld{first_obstruction} &
-Abstract rule/comparison model in which the circuits $S,P$ are parameters. The
-equivalences $k_{\mathrm f}(y)=h\iff P(S(y))=y$ and $k_{\mathrm r}(y)=h\iff S(P(y))=y$
-need the concrete transcript layout and are not formalized.\\
-Lemma~\ref{lem:macrograph}, endpoint analysis &
-\ld{EOLInstance.missing_successor_solution}, \ld{EOLInstance.missing_predecessor_solution}, \ld{EOLInstance.source_is_exception} &
-The tape/stage combinatorics (reciprocity, boundary agreement), and that $v_*$
-is the \emph{only} exceptional endpoint. $S,P$ are arbitrary maps, not circuits.\\
-Lemma~\ref{lem:remainder} (remainder trick) &
-\ld{modByMonic_X_pow_sub_one_eq_zero_iff}, \ld{card_filter_eval_eq_zero_le} &
-Nothing: fully general over fields.\\
-Lemma~\ref{lem:diff-closure}, degree drop &
-\ld{prod_add_sub_prod}, \ld{totalDegree_increment_le} &
-Only products of affine factors; the certified programs themselves are not modelled.\\
-Lemma~\ref{lem:outer-uncertainty}, final inequality &
-\ld{uncertainty_halves} &
-The spectral counting that gives $2\lambda^2u/(\delta_1/2-u)^2$.\\
+\multicolumn{3}{@{}l}{\textit{Part II: robust fixed points (Sections~\ref{sec:robust}--\ref{sec:soundness})}}\\
 Lemma~\ref{lem:replica-contraction} &
 \ld{replica_contraction}, \ld{replica_contraction_clip} &
 Nothing: proved abstractly, then in the concrete replica space with clipping.\\
@@ -61,6 +48,31 @@ The field's displacement property and the fine-residual bound, as hypotheses.\\
 Lemma~\ref{lem:round} (rounding) &
 \ld{card_round_ne_le}, \ld{rel_hamming_round_le} &
 Nothing.\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Part III: outer words (Sections~\ref{sec:macrograph}--\ref{sec:evolve})}}\\
+Lemma~\ref{lem:prefix} (prefixes) &
+\ld{exists_validPrefix_iff}, \ld{ValidPrefix.eq_trunc}, \ld{validPrefix_mono}, \ld{first_obstruction} &
+Abstract rule/comparison model in which the circuits $S,P$ are parameters. The
+equivalences $k_{\mathrm f}(y)=h\iff P(S(y))=y$ and $k_{\mathrm r}(y)=h\iff S(P(y))=y$
+need the concrete transcript layout and are not formalized.\\
+Lemma~\ref{lem:macrograph}, endpoint analysis &
+\ld{EOLInstance.missing_successor_solution}, \ld{EOLInstance.missing_predecessor_solution}, \ld{EOLInstance.source_is_exception} &
+The tape/stage combinatorics (reciprocity, boundary agreement), and that $v_*$
+is the \emph{only} exceptional endpoint. $S,P$ are arbitrary maps, not circuits.\\
+Lemma~\ref{lem:remainder} (remainder trick) &
+\ld{modByMonic_X_pow_sub_one_eq_zero_iff}, \ld{card_filter_eval_eq_zero_le} &
+Nothing: fully general over fields.\\
+Lemma~\ref{lem:outer-uncertainty}, final inequality &
+\ld{uncertainty_halves} &
+The spectral counting that gives $2\lambda^2u/(\delta_1/2-u)^2$.\\
+Lemma~\ref{lem:diff-closure}, degree drop &
+\ld{prod_add_sub_prod}, \ld{totalDegree_increment_le} &
+Only products of affine factors; the certified programs themselves are not modelled.\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Part V: totality (Section~\ref{sec:totality})}}\\
+Lemma~\ref{lem:totality} (totality), rounding step &
+\ld{Gate.sat_of_round}, \ld{totality_of_fixed_point}, \ld{roundMesh_close} &
+Existence of the fixed point (Brouwer, not in Mathlib) and the size count.\\
 \bottomrule
 \end{longtable}}
 

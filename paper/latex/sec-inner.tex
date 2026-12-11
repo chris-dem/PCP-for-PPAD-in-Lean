@@ -1,8 +1,17 @@
-\section{Step 4: the inner port and the robust decision gadget}\label{sec:inner}
+\section{The port and the robust decision gadget}\label{sec:inner}
+
+Part~III reduced every local task of the oracle (test, propose, correct) to a
+Boolean circuit of size $\poly(L)$ that reads boundedly many $L$-bit symbols.
+This section turns each such circuit into a generalized circuit that reads its
+inputs from noisy physical values and tolerates a constant fraction of failed
+gates: ingredient~(C) of Section~\ref{sec:ingredients}. It also fixes the single
+binary code $\Enc$ in which every symbol is written. The construction is a
+miniature copy of the whole proof, at a scale where polynomial size is cheap.
 
 \emph{All notation in this section is local to the inner construction}: the
 fields, groups and path labels below are unrelated to those of
-Section~\ref{sec:outer} (see the glossary, Section~\ref{sec:glossary}).
+Sections~\ref{sec:outer}--\ref{sec:evolve} (see the glossary,
+Section~\ref{sec:glossary}).
 
 \subsection{What the outer construction needs}
 
@@ -68,20 +77,41 @@ This matters because the outer construction chooses its number of correction
 rounds (hence its arity) after the port exists.
 \end{intuition}
 
+\noindent In words: (i) the port code is simple, since each bit is a low-degree
+polynomial of the symbol; (ii) it is locally testable, with queries spread evenly
+over the positions; (iii) any small Boolean function of a few encoded symbols has
+a robust generalized circuit whose many output wires are almost all right, even
+if a constant fraction of its own gates fail and a few of its input reads are
+spoiled. Part~(iii) is ingredient~(C) of Section~\ref{sec:ingredients}.
+
 \subsection{The inner path}
 
 The gadget for $f$ is a miniature copy of the whole PCP-for-PPAD idea, applied
 to the \emph{computation of $f$}.
 
-\paragraph{Parameters.} Choose $c_0>c_{\rm allow}+5$ and put $n'=(L+2)^{c_0}$
-(a bound on the size of the computations the inner path must carry),
-$h=\Theta((\log n')^{1/4})$ a power of two, $H=\F_h$, $q=h^v$ for a fixed large
-$v$; let $\ell$ be the least integer coprime to $v$ with
-$h^\ell\ge(n')^3+3$; then $K_1=\F_{h^\ell}$, $K=\F_{q^\ell}$,
-$C=K_1^\times$ (a cyclic group with generator $\gamma$; its elements are the
-frames), $M=h^\ell-1=\abs C$ (the number of stages), and $D=\ell^2-1$ (the
-degree bound for the polynomial charts below). Then $\ell=\Theta(\log n'/\log\log n')$
-and $\abs K=(n')^{O(1)}$.
+\paragraph{Parameters.} The inner path carries computations of size up to
+$n'$, and all of its algebra lives over small fields. The symbols below are
+\emph{reset} in this section; several of them name different objects elsewhere.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{10.2cm}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$c_0$, $n'$ & an exponent $c_0>c_{\rm allow}+5$, and $n'=(L+2)^{c_0}$, a bound on the
+ size of the computations the inner path must carry\\
+$h$, $H$ & $h=\Theta((\log n')^{1/4})$, a power of two; $H=\F_h$\\
+$q$ & $q=h^v$ for a fixed large $v$\\
+$\ell$ & the least integer coprime to $v$ with $h^\ell\ge(n')^3+3$; then
+ $\ell=\Theta(\log n'/\log\log n')$\\
+$K_1$, $K$ & $K_1=\F_{h^\ell}$ and $K=\F_{q^\ell}$, with $\abs K=(n')^{O(1)}$\\
+$C$, $\gamma$ & $C=K_1^\times$, a cyclic group with generator $\gamma$; its elements
+ are the \emph{frames}\\
+$M$ & $M=h^\ell-1=\abs C$, the number of stages\\
+$D$ & $D=\ell^2-1$, the degree bound for the polynomial charts below\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \paragraph{The graph.} For each tuple $s=(s_1,\ldots,s_k)$ of read-only inputs,
 the graph is a single path whose vertices record a computation of $f(s)$ on a
@@ -108,6 +138,17 @@ differences, and ``projection stacks'' for reading individual tape bits. As in
 the outer construction, there is a perfectly complete test with a constant gap,
 a finite derivative closure (at most three degree drops), and local evolution
 by affine pull-backs.
+
+\begin{construction}{C11. The dummy port and dependency tags: one input code for gadgets of every arity}
+\textbf{Output:} the port code $\Enc(s)$ is the encoded source (and successor) of a
+\emph{one-input} inner path with a trivial computation.
+\textbf{Guarantee:} because every inner certificate carries a tag saying which
+input it depends on, and no equation multiplies two different input tags, the
+source of a $k$-input path is literally assembled from $k$ copies of the port
+code (Theorem~\ref{thm:port}).
+\end{construction}
+\emph{Reusable for:} composing robust gadgets, where the code must be fixed before
+anyone knows how many inputs the gadgets will have.
 
 \paragraph{The key design choice: dependency tags.} Every chart gets a tag in
 $\{0,1,\ldots,k\}$: tag $0$ depends only on public data and work bits; tag $i$
@@ -184,28 +225,33 @@ Möbius inversion from the $O(L^6)$ evaluations on inputs of weight $\le6$.
 \subsection{The decision gadget}
 
 Fix the arity $k$, a function $f$, and port words $y_i$ within $\nu_B$ of
-$\Enc(s_i)$. The gadget is a generalized circuit that runs the
-replica-and-field construction of Section~\ref{sec:assembly} on the inner path
-for the \emph{fixed} tuple $s$:
+$\Enc(s_i)$. The gadget is a generalized circuit that runs the construction of
+Part~II (Sections~\ref{sec:geometry}--\ref{sec:soundness}) on the inner path for
+the \emph{fixed} tuple $s$. The three ingredients of
+Section~\ref{sec:ingredients} are supplied as follows.
 \begin{itemize}
-\item \textbf{Virtual source.} By the tag correspondence, any bit of the true
- source $w_*(s)$ or its successor is available, to any fixed average accuracy,
- from the external ports (Lemma ``Source correspondence and virtual access'').
-\item \textbf{Validation against the true tuple.} The binary tester recognizes
- the union of paths over all tuples; a seed is additionally compared, input
- track by input track, with the external ports, so that accepted seeds lie
- near the path for the actual $s$.
-\item \textbf{Geometry.} Lemma~\ref{lem:geo-procedures} supplies the field
- estimator. The geometric construction forces the replica mean near the unique
- sink, where a positive fraction of the encoded coordinates reveal $f(s)$;
- these are the $W$ designated outputs.
-\item \textbf{Robustness.} Replicas on $(\mathbb Z/q_g\mathbb Z)^2$ (with $q_g^2$ replicas per coordinate) are averaged
- with the half-lazy Margulis--Gabber--Galil operator, giving the replica gap
- $\norm{AD}\le(1-\kappa)\norm D$ with $\kappa=1/100$; every output has its own
- estimator circuit, and every external read is routed to its own replica with
- bounded load. The same synchronization, charging and clipped-mean argument as
- in Section~\ref{sec:assembly} then proves soundness.
+\item \textbf{The graph and the field.} The graph is the single inner path for $s$
+ (Lemma~\ref{lem:inner-path}), with its binary words as encodings.
+ Theorem~\ref{thm:geometry} gives the field. The geometric construction forces
+ the replica mean near the unique sink, where a positive fraction of the encoded
+ coordinates reveal $f(s)$; these are the $W$ designated outputs.
+\item \textbf{The oracle.} By the tag correspondence, any bit of the true source
+ $w_*(s)$ or its successor is available, to any fixed average accuracy, from the
+ external ports (Lemma ``Source correspondence and virtual access''). The binary
+ tester recognizes the union of paths over all tuples, so a seed is additionally
+ compared, input track by input track, with the external ports; accepted seeds
+ then lie near the path for the actual $s$. Lemma~\ref{lem:geo-procedures}
+ supplies the field estimator.
+\item \textbf{No gadget inside the gadget.} Every output has its own estimator
+ circuit, so there are no cohorts and no shared invocations.
 \end{itemize}
+Replicas live on $(\mathbb Z/q_g\mathbb Z)^2$, with $q_g^2$ replicas per
+coordinate, and are averaged with the same half-lazy Margulis--Gabber--Galil
+operator, giving the gap $\norm{AD}\le(1-\kappa)\norm D$ with $\kappa=1/100$.
+Every external read is routed to its own replica with bounded load. The
+synchronization, charging and clipped-mean argument of
+Section~\ref{sec:soundness} then proves the soundness clause of
+Theorem~\ref{thm:port}(iii).
 
 \orig{\S9 of~\cite{OAI}. Theorem~\ref{thm:port} is Theorem ``Standardized
 ports and robust decisions'' in \S6 and is proved in \S\S7--9.}

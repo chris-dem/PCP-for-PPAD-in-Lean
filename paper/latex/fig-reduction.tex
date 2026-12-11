@@ -19,7 +19,7 @@
 \node[ttl,above=1pt] at (P3.north) {outer words \S\ref{sec:outer}};
 \node[ttl,above=1pt] at (P4.north) {binary words \S\ref{sec:inner}};
 \node[ttl,above=1pt] at (P5.north) {field \S\ref{sec:geometry}};
-\node[ttl,above=1pt] at (P6.north) {circuit \S\ref{sec:assembly}};
+\node[ttl,above=1pt] at (P6.north) {circuit \S\ref{sec:robust}};
 % ---------- panel 1: EOL graph ----------
 \begin{scope}[shift={(P1.center)}]
  \node[vtx,fill=blue!70!black,label={[font=\tiny,inner sep=1pt]left:$0^n$}] (a) at (-0.75,0.75) {};
@@ -87,7 +87,7 @@
    \node[text=red!80!black,font=\scriptsize\bfseries] at (\px,\py) {$\times$};}
 \end{scope}
 % ---------- forward arrows ----------
-\foreach \i/\j/\lab in {1/2/\S\ref{sec:macrograph},2/3/\S\ref{sec:outer},3/4/\S\ref{sec:inner},4/5/\S\ref{sec:geometry},5/6/\S\ref{sec:assembly}}{
+\foreach \i/\j/\lab in {1/2/\S\ref{sec:macrograph},2/3/\S\ref{sec:outer},3/4/\S\ref{sec:inner},4/5/\S\ref{sec:geometry},5/6/\S\ref{sec:robust}}{
   \draw[fwd] (P\i.east) -- (P\j.west);}
 % ---------- sizes ----------
 \node[sz,below=2pt] at (P1.south) {circuits $S,P$ on $n$ bits;\\input size $N$};
@@ -122,9 +122,12 @@ code $\Enc$ (\S\ref{sec:inner}); the binary words become rounded paths in a cube
 a displacement field whose only stable points are the desired endpoints
 (\S\ref{sec:geometry}); and the field step is computed by a circuit of replicas,
 cohorts and decision gadgets that tolerates a $\delta$ fraction of failed gates
-(\S\ref{sec:assembly}). \textbf{Bottom, right to left (the decoder $D$):} any
+(\S\ref{sec:robust}). \textbf{Bottom, right to left (the decoder $D$):} any
 acceptable assignment is pulled back through the same stages to an \EOL{}
-solution. Sizes under each stage show why the total stays quasilinear: only the
-outer scale depends on $N$, everything local costs $\poly(L)=\polylog N$.}
+solution (\S\ref{sec:soundness}, \S\ref{sec:assembly}). Sizes under each stage
+show why the total stays quasilinear: only the outer scale depends on $N$,
+everything local costs $\poly(L)=\polylog N$. This document follows the figure
+from right to left: first the field and the circuit (Part~II), then the words
+they need (Parts~III--IV).}
 \label{fig:reduction}
 \end{figure}
