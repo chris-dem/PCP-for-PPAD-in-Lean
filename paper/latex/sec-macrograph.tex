@@ -1,0 +1,515 @@
+\section{Step 1: a sparse macrograph for \EOL{}}\label{sec:macrograph}
+
+\begin{intuition}
+We want a graph whose edges make \emph{tiny} changes, so that later the
+encoded vertex can be updated locally. The idea: a vertex is a pair of
+\emph{tapes} $A,B$ holding transcripts of the computation of $S$ and $P$.
+One original edge $x\to y=S(x)$ is simulated by $4h$ tiny steps: fill $B$
+with the transcript for $y$ bit by bit, erase $A$ bit by bit (by
+recomputing it backwards from $y$), copy $B$ into $A$, and erase $B$. Each
+tiny step changes one content bit and its ``occupied'' bit (both terms are explained in the vocabulary box below). Endpoints of the
+new graph appear exactly where some step is impossible, and there the tapes
+display an \EOL{} solution.
+\end{intuition}
+
+Throughout, $n$ is the number of input bits of the \EOL{} instance (as in
+Definition~\ref{def:eol}) and $N$ its encoding length; we assume the
+promise~\eqref{eq:source-promise}.
+
+\paragraph{Roadmap.} \S\ref{sec:macro-tapes} prepares the circuits and fixes the
+\emph{tape}: one cell per wire of $S$ and $P$. \S\ref{sec:macro-prefixes} says what
+it means for a tape to hold a correct, possibly partial, computation
+(\emph{transcripts} and \emph{prefixes}) and proves that partial computations are
+unique and get stuck only at a failed check. \S\ref{sec:macro-schedule} uses two
+such tapes to simulate one edge $x\to S(x)$ by $4h$ one-cell steps and defines the
+macrograph. \S\ref{sec:macro-example} runs everything on a 2-bit example, cell by
+cell, and \S\ref{sec:macro-interface} proves that endpoints of the macrograph are
+\EOL{} solutions.
+
+\begin{origref}
+\textbf{Vocabulary of this section, in one place.} (The pictures in
+Figure~\ref{fig:macro-film} show every one of these objects.)
+\begin{itemize}[leftmargin=1.2em,itemsep=0.1em]
+\item \emph{Tape position}: an index $j\in[h]=\{0,\ldots,h-1\}$; there is one per
+ input and per gate of the normalized $S$ and $P$, plus padding (\S\ref{sec:macro-tapes}).
+\item \emph{Tape}: $h$ cells, one per position. Each cell has a \emph{content} bit
+ (the value written there) and an \emph{occupied} bit (whether anything has been
+ written there yet). The $h$ content bits form the \emph{content array}, the $h$
+ occupied bits the \emph{occupation array}. Two arrays are needed because an empty
+ cell and a filled cell holding $0$ must be told apart. In the figures a white
+ cell is unoccupied, and a coloured cell is occupied and shows its content.
+\item \emph{Transcript}: a completely filled tape listing every wire value of $S$
+ and then $P$ on one input. $Q_x$ is the transcript for $x$ (it exists when
+ $P(S(x))=x$).
+\item \emph{Prefix}: a partly filled tape: the first $k$ positions, in a fixed
+ order, are filled correctly and the rest are empty. \emph{Forward} prefixes
+ compute $S$ then $P$; \emph{reconstruction} prefixes compute $P$ then $S$.
+\item \emph{Designated outputs} and \emph{comparisons}: the positions holding the
+ output bits, and the extra checks ``output bit $=$ the bit it should equal''
+ made there.
+\item \emph{Logical tape vector} $b=(A,E^A,B,E^B)$: two tapes $A$ and $B$, each as
+ content array ($A$, $B$) plus occupation array ($E^A$, $E^B$); $4h$ bits.
+\item \emph{Stage} $s\in\mathbb Z/4h$: a counter saying which of the $4h$ steps of
+ the current edge simulation we are at. A \emph{macrograph vertex} is a pair
+ $(s,b)$ with $b$ allowed at stage $s$.
+\end{itemize}
+\end{origref}
+
+\subsection{Normalized circuits and tape positions}\label{sec:macro-tapes}
+
+\input{fig-normalize}
+
+\paragraph{Normalizing the circuits (Figure~\ref{fig:normalize}).}
+Before laying the computation out on a tape we put both circuits in a standard
+shape. Make all gates of $S$ and $P$ have fan-in at most two (replacing wide AND/OR
+by binary trees). Give each input and each gate its own \emph{tape
+position}. For each listed output add a separate terminal copy gate, and
+replace the outgoing uses of every wire by a binary tree of copy gates. This
+preserves $S$ and $P$, keeps the number of positions $O(N)$, and makes every
+position an operand of only boundedly many rules. The $n$ terminal copy gates
+of a circuit are its \emph{designated outputs}: they hold the $n$ output bits.
+Fix a topological order of
+the non-terminal gates of each circuit, followed by its terminal copies. Pad
+with dummy positions to a power of two $h=2^\ell=O(N)$ and write
+$[h]=\{0,\ldots,h-1\}$.
+
+\noindent Why each step is there (Figure~\ref{fig:normalize}):
+\begin{itemize}
+\item \emph{Fan-in.} A gate with more than two inputs becomes a binary tree of
+ two-input gates, so every rule reads at most two earlier positions.
+\item \emph{Copy gates.} A copy gate outputs exactly its input; it computes
+ nothing new. Its only job is to limit how many gates read the same value. In a
+ transcript every gate becomes a local rule ``this position equals $g$(the
+ positions it reads)''. If one position were read by many gates, changing that
+ single tape bit would touch many rules. After the copy trees every value is read
+ at most twice, so each tape bit occurs in a constant number of rules (the
+ \emph{bounded operand multiplicity} of Lemma~\ref{lem:macrograph}(iv)); this keeps
+ every macrograph step, and later every certificate update, local.
+\item \emph{Terminal copies.} In a raw circuit an output wire may also be read by
+ other gates (in panel (c), $y_1$ is the AND gate that also feeds the OR gate), it
+ may be an input wire, or two outputs may be the same wire; then there is no
+ position that belongs to ``$y_j$'' alone. One copy gate $t_j$ per output bit
+ gives every output bit its own position, these $n$ positions come last, and
+ nothing inside the circuit reads them. They are the designated outputs: the only
+ positions that the comparisons check (``does $P(S(y))_j$ equal $y_j$?'') and that
+ $P$'s input copies read. Because they come last, a comparison happens only once
+ the value is final, which is why the first missing prefix length is always a
+ failed comparison at a designated output (Lemma~\ref{lem:prefix}).
+\end{itemize}
+
+\subsection{Transcripts and prefixes}\label{sec:macro-prefixes}
+
+\input{fig-tapes}
+
+\paragraph{Tapes: content and occupation (Figure~\ref{fig:tapes}).} A tape assigns to each position
+$j\in[h]$ two bits: its \emph{content} $D_j$, the value written in that cell, and
+its \emph{occupation} $E_j$, which is $1$ if the cell has been written and $0$ if
+it is still empty. We store them as two arrays, the \emph{content array}
+$D\in\{0,1\}^{[h]}$ and the \emph{occupation array} $E\in\{0,1\}^{[h]}$. Empty
+cells always have content $0$; the occupation array is what distinguishes ``empty''
+from ``filled with $0$''.
+
+\paragraph{Two orders.} A tape is filled one cell at a time, in one of two fixed
+orders of the positions:
+\begin{align*}
+ \pi_{\mathrm f}&:\ S\text{ inputs},\ S\text{ gates},\ P\text{ inputs},\ P\text{ gates},\ \text{dummies}\quad(\text{forward}),\\
+ \pi_{\mathrm r}&:\ P\text{ inputs},\ P\text{ gates},\ S\text{ inputs},\ S\text{ gates},\ \text{dummies}\quad(\text{reconstruction}).
+\end{align*}
+The forward order is the natural order of computing $S$ and then $P$; the
+reconstruction order computes $P$ first, which is what lets us recompute (and so
+erase) a tape \emph{backwards} from its successor. For an order $\pi$ and a content
+array $D$, the \emph{prefix} $\pref_{\pi,k}(D)$ keeps the first $k$ cells of $D$ in
+the order $\pi$, namely $\pi(0),\ldots,\pi(k-1)$, and empties the others: its content
+agrees with $D$ there and is $0$ elsewhere, and its occupation array is $1$ exactly
+on those $k$ positions.
+
+\paragraph{Reading a tape.} We often need the input or output bits stored on a
+tape. For a content array $D$ write $\inp_S(D)\in\{0,1\}^n$
+for its bits at the $n$ input positions of $S$, and $\outp_S(D)\in\{0,1\}^n$ for
+its bits at the designated outputs of $S$; $\inp_P(D)$ and $\outp_P(D)$ are
+defined the same way for $P$.
+
+\paragraph{Full transcripts.}
+A \emph{transcript} is a completely filled tape that records a whole
+computation, one wire value per cell. The \emph{valid full transcript} $Q_x$ is
+the one that runs $S$ on $x$, copies the result to the inputs of $P$, runs $P$,
+has $0$ in the padding cells, and passes the round-trip check: it satisfies
+\[
+ \inp_S(Q_x)=x,\qquad \inp_P(Q_x)=\outp_S(Q_x),\qquad \outp_P(Q_x)=x .
+\]
+So $Q_x$ exists iff $P(S(x))=x$, and is then unique. For every $y$ we also
+use two \emph{templates}, which are what a run would write if the final checks
+were skipped: $U_y$ computes $S(y)$
+then $P(S(y))$; $V_y$ computes $P(y)$ then $S(P(y))$ (in $V_y$ the $P$ inputs
+are $y$). Thus $U_y$ is a valid full transcript iff $P(S(y))=y$ (and then
+$U_y=Q_y$), and $V_y$ is one iff $S(P(y))=y$ (and then $V_y=Q_{P(y)}$).
+
+A prefix is a computation that has been carried out only partway. The next
+definition says when such a partial tape is \emph{correct}: every filled cell holds
+the value its rule demands, and every filled output cell also passes its check.
+
+\begin{definition}[Computed prefixes]\label{def:prefixes}
+A \emph{forward prefix of length $k$ with parameter $y$} has exactly the first
+$k$ positions of $\pi_{\mathrm f}$ occupied, and at occupied positions: $S$
+inputs copy $y$; $P$ inputs copy the designated $S$ outputs; gates obey their
+Boolean or copy rule; dummies are $0$; and \emph{in addition} each occupied
+designated $P$ output equals the corresponding bit of $y$. Unoccupied
+contents are $0$.
+
+A \emph{reconstruction prefix of length $k$ from $y$} is defined the same way
+with $\pi_{\mathrm r}$: occupied $P$ inputs copy $y$, occupied $S$ inputs copy
+the designated $P$ outputs, and each occupied designated $S$ output must equal
+the corresponding bit of $y$.
+\end{definition}
+
+The extra conditions at designated outputs are \emph{comparisons} that are
+tested in addition to the computation rule; they never replace it.
+
+\begin{lemma}[Unique prefixes and the first obstruction\leanmark]\label{lem:prefix}
+For fixed $y$, valid forward prefixes exist, uniquely, exactly for lengths
+$0\le k\le k_{\mathrm f}(y)$, and equal $\pref_{\pi_{\mathrm f},k}(U_y)$;
+valid reconstruction prefixes exist, uniquely, exactly for
+$0\le k\le k_{\mathrm r}(y)$, and equal $\pref_{\pi_{\mathrm r},k}(V_y)$.
+Moreover
+\[
+ k_{\mathrm f}(y)=h\iff P(S(y))=y,\qquad
+ k_{\mathrm r}(y)=h\iff S(P(y))=y .
+\]
+If a maximal length is $<h$, the next position is a designated output whose
+comparison fails. Here $k_{\mathrm f}(y)$ and $k_{\mathrm r}(y)$ denote the
+largest lengths of a valid forward, respectively reconstruction, prefix for $y$.
+\end{lemma}
+
+\begin{proof}
+Induct along the order. Input copies, gates and dummies determine the next
+bit uniquely from data already fixed, and these are exactly the bits of $U_y$
+(or $V_y$). The only possible obstruction is a terminal comparison.
+Shortening a valid prefix only removes requirements, so valid lengths form an
+initial interval. At length $h$ all comparisons are imposed, giving the two
+equivalences.
+\end{proof}
+
+\lean{template,ValidPrefix,exists_validPrefix_iff,ValidPrefix.eq_trunc,validPrefix_mono,first_obstruction}
+\noindent The Lean version is abstract: a rule \texttt{step i} computes position $i$
+from earlier positions, and a comparison \texttt{ok i} may be attached to position
+$i$. It proves that valid prefixes are unique (they equal the truncated template
+$U_y$ or $V_y$), that valid lengths form an initial interval, and that the first
+missing length is exactly the first failed comparison on the template.
+
+\subsection{The four-phase cyclic schedule}\label{sec:macro-schedule}
+
+We now use two tapes, $A$ and $B$, to simulate one edge $x\to y=S(x)$ of the
+\EOL{} graph by $4h$ steps, each of which writes or erases a single cell
+(Figure~\ref{fig:four-phase} for the overview, Figure~\ref{fig:phases} for each
+phase cell by cell).
+
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ lab/.style={font=\scriptsize},
+ arr/.style={-{Stealth[length=1.8mm]},semithick}]
+\fill[blue!25] (0.0,0.55) rectangle (1.7,0.95);
+\draw (0.0,0.55) rectangle (1.7,0.95); \draw (0.0,0) rectangle (1.7,0.4);
+\node[lab] at (0.85,0.75) {$Q_x$}; \node[lab] at (0.85,0.2) {empty}; \node[lab] at (0.85,-0.3) {$s=0$};
+\node[lab,left] at (0.0,0.75) {$A$}; \node[lab,left] at (0.0,0.2) {$B$};
+\fill[blue!25] (3.15,0.55) rectangle (4.85,0.95);
+\fill[orange!35] (3.15,0) rectangle (4.85,0.4);
+\draw (3.15,0.55) rectangle (4.85,0.95); \draw (3.15,0) rectangle (4.85,0.4);
+\node[lab] at (4.0,0.75) {$Q_x$}; \node[lab] at (4.0,0.2) {$Q_y$}; \node[lab] at (4.0,-0.3) {$s=h$};
+\fill[orange!35] (6.3,0) rectangle (8.0,0.4);
+\draw (6.3,0.55) rectangle (8.0,0.95); \draw (6.3,0) rectangle (8.0,0.4);
+\node[lab] at (7.1499999999999995,0.75) {empty}; \node[lab] at (7.1499999999999995,0.2) {$Q_y$}; \node[lab] at (7.1499999999999995,-0.3) {$s=2h$};
+\fill[orange!35] (9.45,0.55) rectangle (11.149999999999999,0.95);
+\fill[orange!35] (9.45,0) rectangle (11.149999999999999,0.4);
+\draw (9.45,0.55) rectangle (11.149999999999999,0.95); \draw (9.45,0) rectangle (11.149999999999999,0.4);
+\node[lab] at (10.299999999999999,0.75) {$Q_y$}; \node[lab] at (10.299999999999999,0.2) {$Q_y$}; \node[lab] at (10.299999999999999,-0.3) {$s=3h$};
+\fill[orange!35] (12.6,0.55) rectangle (14.299999999999999,0.95);
+\draw (12.6,0.55) rectangle (14.299999999999999,0.95); \draw (12.6,0) rectangle (14.299999999999999,0.4);
+\node[lab] at (13.45,0.75) {$Q_y$}; \node[lab] at (13.45,0.2) {empty}; \node[lab] at (13.45,-0.3) {$s=4h\equiv0$};
+\draw[arr] (1.80,0.475)--(3.05,0.475) node[lab,midway,above] {\textbf{1}};
+\draw[arr] (4.95,0.475)--(6.20,0.475) node[lab,midway,above] {\textbf{2}};
+\draw[arr] (8.10,0.475)--(9.35,0.475) node[lab,midway,above] {\textbf{3}};
+\draw[arr] (11.25,0.475)--(12.50,0.475) node[lab,midway,above] {\textbf{4}};
+\node[lab,align=left,text width=14.3cm] at (7.15,-0.95) {\textbf{1}: fill $B$ with the forward transcript of $y$.\quad \textbf{2}: erase $A$ by recomputing it backwards from $y$ through $P$.\quad \textbf{3}: copy $B$ into $A$.\quad \textbf{4}: erase $B$.};
+\end{tikzpicture}
+\caption{The four-phase schedule simulating one edge $x\to y=S(x)$ in $4h$ tiny
+steps; each step changes one content bit and one occupation bit. Phase~1 can
+get stuck only if $P(S(y))\ne y$ (no successor: $y$ is a solution), and phase~2,
+run backwards, only if $S(P(y))\ne y$ (no predecessor: $y$ is a solution, or
+$y=0^n$ and this is the public source).}
+\label{fig:four-phase}
+\end{figure}
+
+\input{fig-phases}
+
+A \emph{logical tape vector} $b=(A,E^A,B,E^B)\in\{0,1\}^{4h}$ is the complete
+state of the two tapes: the content arrays $A,B$ and the occupation arrays
+$E^A,E^B$ (we use the same letter for a tape and its content array). A \emph{stage}
+$s\in\mathbb Z/4h\mathbb Z$ counts the steps of the current edge simulation: phase~1 is
+stages $0$ to $h$, phase~2 is $h$ to $2h$, and so on, and after stage $4h-1$ it wraps
+around to $0$ for the next edge.
+
+\begin{intuition}
+If $Q_x$ and $Q_y$ exist and $y=S(x)$, then starting from $A=Q_x$, $B=\emptyset$:
+phase~1 fills $B$ with $Q_y$; phase~2 erases $A$ by running the
+reconstruction from $y$ backwards (this works because $P(y)=x$); phase~3
+copies $B$ into $A$; phase~4 erases $B$. We end with $A=Q_y$, $B=\emptyset$.
+\end{intuition}
+
+Not every $b$ makes sense at every stage. The set $\mathcal V_s$ of \emph{valid}
+vectors at stage $s$ lists exactly the tape states the simulation can be in at
+that stage (at the phase boundaries the two neighbouring descriptions agree,
+Lemma~\ref{lem:boundary}):
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $0\le s\le h$: $A=Q_x$ for some $x$, and $B$ is a forward prefix of
+ length $s$ with parameter $y=\outp_S(A)=S(x)$;
+\item $h\le s\le 2h$: $B=Q_y$ for some $y$, and $A$ is a reconstruction
+ prefix of length $2h-s$ from $y=\inp_S(B)$;
+\item $2h\le s\le 3h$: $B$ is a valid full transcript and
+ $A=\pref_{\pi_{\mathrm f},s-2h}(B)$;
+\item $3h\le s\le 4h$: $A$ is a valid full transcript and
+ $B=\pref_{\pi_{\mathrm f},4h-s}(A)$.
+\end{enumerate}
+Occupations are the stated full or prefix indicators. Stage $4h$ is stage
+$0$.
+
+\begin{lemma}[Boundary agreement]\label{lem:boundary}
+The two descriptions agree at $s=h,2h,3h$ and $4h=0$.
+\end{lemma}
+
+\begin{proof}
+At $s=h$, description (i) gives $A=Q_x$, $B=Q_y$, $y=S(x)$ and $P(y)=x$ (by
+validity of $Q_x$). The reconstruction template from $y$ computes $P(y)=x$ and
+then $S(x)=y$, so it agrees with $A$ and passes all comparisons: this is
+description~(ii). Conversely, (ii) at $h$ gives $B=Q_y$ and $A=V_y$ full with
+$S(P(y))=y$; put $x=P(y)$, then $P(S(x))=x$, so $A=Q_x$ and $\outp_S(A)=y$, and
+$B=Q_y$ is the full forward prefix. At $2h$ both give $A$ empty and $B$ a
+valid full transcript; at $3h$ both give $A=B$ valid and full; at $4h=0$ both
+give $A$ full and $B$ empty.
+\end{proof}
+
+\paragraph{Proposals.} A \emph{proposal} is the one-cell edit that moves the
+simulation one stage forward ($F_c$) or one stage back ($R_c$); the table says which
+cell is edited and how. For each \emph{start frame} $c\in\{0,\ldots,4h-1\}$ (the stage at which a
+step starts) define a forward proposal
+$F_c$ (stage $c\to c+1$) and a reverse proposal $R_c$ (stage $c+1\to c$):
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Start frame & Position $j$ & $F_c$ & $R_c$ \\
+\midrule
+$0\le c<h$ & $\pi_{\mathrm f}(c)$ & fill $B_j$ forward & erase $B_j$\\
+$h\le c<2h$ & $\pi_{\mathrm r}(2h-c-1)$ & erase $A_j$ & fill $A_j$ by reconstruction\\
+$2h\le c<3h$ & $\pi_{\mathrm f}(c-2h)$ & copy $B_j$ to $A_j$ & erase $A_j$\\
+$3h\le c<4h$ & $\pi_{\mathrm f}(4h-c-1)$ & erase $B_j$ & copy $A_j$ to $B_j$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every fill or copy sets the occupation bit to $1$, every erase sets it to $0$,
+and nothing else changes. A computed fill always writes its rule's value,
+even if the extra terminal comparison fails: the proposal is defined
+separately from the test of whether its result is valid.
+
+\begin{definition}[Macrograph]
+The \emph{macrograph} is the graph of all these simulations. Its vertex set is $\mathcal V=\{(s,b): s\in\mathbb Z/4h\mathbb Z,\ b\in\mathcal V_s\}$,
+and $(c,b)\to(c+1,b')$ is an edge iff $b'=F_c(b)$ and both endpoints are
+valid.
+\end{definition}
+
+\begin{lemma}[Reciprocity and local existence tests]\label{lem:reciprocity}
+If $b\in\mathcal V_c$ and $b'\in\mathcal V_{c+1}$, then
+$b'=F_c(b)\iff b=R_c(b')$. For a valid input, validity of a proposal's output
+is decided by a bounded number of bits at public, frame-dependent addresses.
+The forward proposal can fail only when $0\le c<h$ and the new forward
+comparison fails; the reverse proposal can fail only when $h\le c<2h$ and the
+new reconstruction comparison fails. The graph has in- and out-degree at most
+one and no self-loops.
+\end{lemma}
+
+\begin{proof}
+Phase 1: erasing the newly filled position restores its previous blank
+content and occupation; conversely a valid longer forward prefix has the
+uniquely determined value at its last position, so filling the shorter one
+recovers it. Phase 2: erasure shortens a reconstruction prefix; the erased
+value is determined by earlier positions and the unchanged full tape $B$, so
+reverse reconstruction recovers it, and conversely by uniqueness. Phases 3--4:
+the unchanged full tape determines copied values, and erasure restores
+blanks. Boundary agreement handles the boundaries; at $c=4h-1$ the reverse
+proposal from stage $0$ copies $A_{\pi_{\mathrm f}(0)}$ into the first forward
+position of empty $B$, exactly undoing the wrap-around erasure.
+
+Shortening a valid computed prefix, and extending or shortening a copied
+prefix, are always valid. Extending a computed prefix keeps all old
+conditions; the new value is computed from at most two earlier operands or a
+specified full-tape bit, so the only new condition that can fail is the stated
+comparison, which needs one more specified bit. Reciprocity gives at most one
+predecessor, the definition at most one successor, and every edge moves the
+stage by one modulo $4h\ge4$.
+\end{proof}
+
+\subsection{A worked example}\label{sec:macro-example}
+
+To see the transformation concretely, take $n=2$ and the instance
+\[
+ S:\ 00\mapsto01,\ 01\mapsto11,\ 11\mapsto11,\ 10\mapsto10,\qquad
+ P:\ 00\mapsto00,\ 01\mapsto00,\ 11\mapsto01,\ 10\mapsto10 .
+\]
+Its graph is the path $00\to01\to11$ (plus an isolated self-consistent vertex
+$10$). The promise holds, and $11$ is the unique solution:
+$P(S(11))=P(11)=01\neq11$, so $11$ has no consistent successor. Each circuit is
+written with two input positions and two output positions, so a transcript has
+$h=8$ positions (in tape order: $S$ inputs, $S$ outputs, $P$ inputs, $P$ outputs),
+and $\pi_{\mathrm r}$ visits the $P$ positions first.
+
+Figure~\ref{fig:macro-film} runs the macrograph on this instance, from its
+source $v_*$ to its sink, one row per vertex; the script
+\texttt{paper/figures/macrograph\_sim.py} generates it from the definitions of
+this section. Three things are visible.
+\begin{itemize}
+\item \emph{Each step edits exactly one cell} (red outline): one content bit and
+ its occupation bit, at the position the proposal table names. This is the
+ additive edit $b\mapsto b+h_\sigma(c)$ of Lemma~\ref{lem:macrograph}(iii).
+\item \emph{The source is not at stage $0$.} For $y=00$ the reconstruction
+ $V_{00}$ computes $P(00)=00$ and then $S(00)=01\neq00$, so its first failed
+ comparison is the second $S$ output: $k_{\mathrm r}(00)=7$, and $v_*$ sits at
+ stage $2h-7=9$ with seven reconstructed cells on tape $A$. No vertex precedes
+ it, because filling the eighth cell would need $S(00)=00$.
+\item \emph{The sink displays the solution.} After passing through vertex $00$
+ and vertex $01$ (rows where $A$ is a full transcript and $B$ is empty), phase~1
+ starts filling $B$ with the forward transcript of $y=S(01)=11$. The first $P$
+ output compares $P(S(11))_0=0$ with $y_0=1$ and fails, so stage~$6$ has no
+ successor, and $y=\outp_S(A)=11$ is read off as the solution.
+\end{itemize}
+Figure~\ref{fig:macro-walk} shows the shape of the same walk. As a point of
+the cube $\{0,1\}^{4h}$, the tape vector moves along a path that changes two
+coordinates per step; plotting the number of occupied cells gives a sawtooth.
+Each original edge $x\to y$ becomes one up--down--up--down cycle of $4h=32$
+steps: $B$ fills up, $A$ empties, $A$ fills up again (with $y$'s transcript),
+$B$ empties. Original vertices are exactly the valleys where $A$ is full and
+$B$ is empty.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/macrograph_film.pdf}
+\caption{The macrograph of the toy instance, from the source $v_*$ (top left)
+to the sink (bottom right), $61$ steps. Each row is one macrograph vertex: the
+stage and the two tapes $A$ and $B$ (eight cells each; a filled cell is occupied,
+and its number is its content bit). The red outline marks the single cell edited
+by the step into that row; row colours mark the phase. Vertex $00$ and vertex
+$01$ of the original graph appear as the rows where $A$ holds a full transcript
+and $B$ is empty. At the last row, writing the next cell of $B$ would require
+$P(S(11))=11$, which fails: this vertex is an endpoint, and $11$ is the
+\EOL{} solution.}
+\label{fig:macro-film}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/macrograph_walk.pdf}
+\caption{The geometry of the same walk: the number of occupied cells
+$\abs{E^A}+\abs{E^B}$ along the $61$ steps. Every step moves to a neighbouring
+vertex of the hypercube (two coordinates change), each original edge becomes one
+four-phase sawtooth of $4h$ steps, and the original vertices are the valleys.
+The walk starts mid-way through phase~2 (the source $v_*$) and stops mid-way
+through phase~1 (the sink).}
+\label{fig:macro-walk}
+\end{figure}
+
+\subsection{The macrograph interface}\label{sec:macro-interface}
+
+\begin{lemma}[Macrograph interface; endpoint part\leanmark]\label{lem:macrograph}
+From every promised \EOL{} instance of length $N$ one can deterministically
+construct in $\poly(N)$ time the tape specification with $h=2^\ell=O(N)$, the
+stage conditions $\mathcal V_c$, and the following.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textbf{Endpoints.} The macrograph has in- and out-degree $\le1$, no
+ self-loops and no isolated vertices. It has a distinguished source $v_*$
+ whose label and successor are computable in polynomial time. Every other
+ endpoint yields a nonzero \EOL{} solution, read off a full tape as
+ $\outp_S(A)$ or $\inp_S(B)$ (the \emph{designated vector}).
+\item \textbf{Reciprocal local proposals.} Forward and reverse proposals at
+ the same frame are reciprocal on valid pairs. Their edits and existence flags
+ use only a fixed number of logical bits at public addresses, through a fixed
+ finite set of Boolean rules.
+\item \textbf{Additive edits.} With the fixed alphabet $\Sigma=\{-1,0,1\}^4$
+ and public edit vectors $h_\sigma(c)$, every chosen proposal has the form
+ $b\mapsto b+h_\sigma(c)$; on actual edges only the active tape's content
+ and occupation at one position change. These formulas make sense over any
+ field.
+\item \textbf{Uniform size.} Local requirements have bounded arity and
+ bounded operand multiplicity. All tables have $O(h)$ records of
+ $O(\log(N+2))$ bits. A vertex label has $4h+\lceil\log_2 4h\rceil=O(N)$ bits;
+ validity and endpoint decoding take polynomial time.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Missing successors.} By Lemma~\ref{lem:reciprocity} this can happen only
+in phase~1. Write $A=Q_x$ and $y=\outp_S(A)=S(x)$. Then $B$ is the longest
+valid forward prefix, so by Lemma~\ref{lem:prefix}
+\[
+ P(S(y))\neq y,\qquad P(y)=x .
+\]
+If $y=0^{n}$ then $x=P(0^{n})=0^{n}$ and $y=S(0^{n})\ne0^{n}$, a
+contradiction. So $y$ is a nonzero \EOL{} solution. Such a vertex has a
+predecessor (shorten the prefix, or at stage $0$ use the wrap-around copy).
+
+\emph{Missing predecessors.} This can happen only at a stage $s=c+1$ with
+$h\le c<2h$. Then $B=Q_y$ with $y=\inp_S(B)$, the reconstruction prefix has
+maximal length $k_{\mathrm r}(y)<h$, so $s=2h-k_{\mathrm r}(y)$ and
+$S(P(y))\ne y$. For $y\ne0^{n}$ this is a solution. The vertex has a
+successor (shorten the reconstruction prefix, or start copying if it is
+empty). The copying phases never block. Hence no vertex is isolated.
+
+\emph{The source.} By the promise, $Q_{0^{n}}$ exists while
+$S(P(0^{n}))=S(0^{n})\ne0^{n}$. With $k_*=k_{\mathrm r}(0^{n})<h$,
+let $v_*$ be the vertex at stage $2h-k_*$ with $B=Q_{0^{n}}$ and
+$A=\pref_{\pi_{\mathrm r},k_*}(V_{0^{n}})$. By prefix uniqueness it is the
+only missing-predecessor vertex with designated vector zero; it is computed by
+evaluating $U_{0^{n}},V_{0^{n}}$ and locating the first failed
+reconstruction comparison. (Other paths and cycles may exist; connectivity is
+not needed.)
+
+\emph{Edits.} At frame $c$, let $j(c)$ be the position from the proposal
+table; allot it to the content and occupation arrays of the active tape and a
+default position $0$ to the inactive arrays, giving addresses $j_D(c)$ for
+$D\in\{A,E^A,B,E^B\}$. Over a field $K$, view $b$ as a vector in $K^{4h}$
+and let $\mathbf e_{D,j}$ be the unit vector at position $j$ of array $D$. Put
+\[
+ h_\sigma(c)=\sum_{D}\sigma_D\,\mathbf e_{D,j_D(c)},\qquad \sigma\in\{-1,0,1\}^4 .
+\]
+For a Boolean write, take the content coefficient to be (new bit $-$ old bit)
+and similarly for occupation; inactive coefficients are $0$. This realizes
+every proposal in either direction. The existence flag is the new comparison
+in the only direction where failure is possible, and $1$ otherwise: a fixed
+Boolean function of boundedly many addressed bits, with no hidden global
+check.
+
+\emph{Size.} After copy-tree normalization each value has boundedly many uses;
+each designated output and each external-vector bit appears in a bounded
+number of rules. All normalization is deterministic, and the frame tables have
+$O(h)$ records of $O(\log(N+2))$ bits. At a fixed stage a valid vertex is
+determined by the input of its full transcript, so there are at most
+$4h\cdot2^{n}$ vertices, but the construction outputs only the $O(N)$-size
+rules, never the vertex list.
+\end{proof}
+
+\lean{EOLInstance,EOLInstance.IsSolution,EOLInstance.missing_successor_solution,EOLInstance.missing_predecessor_solution,EOLInstance.source_is_exception}
+\noindent These three lemmas check the \EOL{} logic of the endpoint analysis: a
+missing successor gives a solution (using the promise to rule out $y=0^n$), a
+missing predecessor gives a solution unless $y=0^n$, and $y=0^n$ really is a
+missing-predecessor configuration. The combinatorics of tapes and stages is not
+formalized.
+
+\begin{takeaway}
+A graph of in/out-degree $\le1$ with a public source, whose every other
+endpoint reveals an \EOL{} solution, and whose edges are \emph{additive
+edits} $b\mapsto b+h_\sigma(c)$ touching two bits at public addresses, chosen
+by bounded Boolean rules on boundedly many bits.
+\end{takeaway}
+
+\orig{\S2 of~\cite{OAI} (all lemmas of the section). The clock-based sparsification has
+a precedent in Rubinstein's LocalEndOfALine~\cite[\S5]{Rubinstein2016}.}

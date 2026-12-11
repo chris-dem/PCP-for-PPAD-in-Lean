@@ -1,0 +1,84 @@
+\section{Consequences for games and markets}\label{sec:consequences}
+
+Theorem~\ref{thm:main} supplies the ``positive failure fraction'' premise that
+several known reductions assumed. The original first converts its circuits
+into the forms those reductions use.
+
+\begin{lemma}[Common circuit interfaces]\label{lem:app-circuits}
+There are fixed positive rationals $\eta,\gamma,\eta_2,\gamma_2$ (tolerances
+$\eta,\eta_2$ and failure fractions $\gamma,\gamma_2$, unrelated to the symbols of
+the main construction) and
+polynomial-time constructions producing, from any \EOL{} instance, circuits
+$G_{\rm nb}$ and $G_2$ that use only Constant, Scale, Copy, Add, Subtract and
+Less (no Boolean gates), with every used node defined by a gate; $G_2$ has
+fan-out at most two. Every assignment of $G_{\rm nb}$ satisfying all but a
+$\gamma$ fraction of gates at tolerance $\eta$ (respectively of $G_2$, all but
+$\gamma_2$ at tolerance $\eta_2$) converts into an assignment of $R(I)$ meeting
+the tolerances of Theorem~\ref{thm:main}, in polynomial time.
+\end{lemma}
+
+Boolean gates are removed \emph{first} because their tolerance is
+non-monotone; only then are tolerances reduced and fan-out controlled.
+
+\medskip
+Table~\ref{tab:apps} summarizes the resulting hardness results. In each case
+the original states the precise approximation notion and encoding conventions;
+the reductions themselves are those of the cited papers, and the original
+supplies gate-basis and fan-out conversions and tracks the constant losses.
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}Xp{2.1cm}@{}}
+\toprule
+Problem & Statement (subscripted $\eps$, $\delta$, $\gamma$ are fixed constants) & Via\\
+\midrule
+Weak approximate Nash & In two-action polymatrix games of degree $\le3$ with
+payoffs in $[0,1]$, finding a rational profile where at most
+$\lfloor\delta_{\rm w}n\rfloor$ players have regret $>\eps_{\rm w}$ is
+$\PPAD$-hard. & \cite{BPR2016}\\
+Relative bimatrix Nash & For $A\ge0$, $B\le0$, finding $(x,y)$ with
+$x^{\mathsf T}Ay\ge(1-\eps_{\rm r})\max_i(Ay)_i$ and
+$x^{\mathsf T}By\ge(1+\eps_{\rm r})\max_j(x^{\mathsf T}B)_j$ is
+$\PPAD$-complete. & \cite{BPR2016}\\
+Course allocation & Finding prices and budgets with clearing error
+$\norm z_2\le\alpha_*=\sqrt{M\min\{2k,M\}}/2$ ($M$ courses, bundles of at most
+$k$ courses, $z$ Budish's excess-demand vector) and budget Gini coefficient
+$\le\gamma_{\rm c}<1/2$ is $\PPAD$-complete. & \cite{BPR2016}\\
+Fisher markets with approx.\ optimal bundles & For every fixed
+$\eps_{\rm m}<1/9$ there is $\delta_{\rm m}$ such that
+$(\eps_{\rm m},\delta_{\rm m})$-approximate equilibria are $\PPAD$-hard (also
+exchange versions). & \cite{Fisher2026}\\
+Stationary equilibria in discounted games & $\eps_{\rm s}$-stationary Markov
+CCE (and Nash) are $\PPAD$-hard even for two-player turn-based games with
+discount $1/2$ and two actions. & DGZ 2023\\
+Triangular zero-sum games & Same for three-player zero-sum games with
+Q-function-separable interactions on $K_3$. & PZO 2025\\
+Single-controller games & Same for two-player single-controller games with
+discount $1/16$ (and every fixed $\gamma\in[1/16,1)$). & FKPP 2026\\
+Hylland--Zeckhauser & $\eps_{\rm h}$-approximate HZ equilibria are
+$\PPAD$-hard. & HZ 2026\\
+\bottomrule
+\end{tabularx}
+\caption{Consequences of Theorem~\ref{thm:main}. All reductions are deterministic
+polynomial-time many-one search reductions, and all witnesses are rational with
+polynomially bounded encoding. ``DGZ 2023'', ``PZO 2025'', ``FKPP 2026'',
+``HZ 2026'' refer to the bibliography of~\cite{OAI}.}
+\label{tab:apps}
+\end{table}
+
+For the Fisher-market and single-controller results, the route goes through
+\emph{Pure-Circuit} (NAND and PURIFY gates over $\{0,1,\bot\}$):
+
+\begin{lemma}[Input-once Pure-Circuit interface]\label{lem:pure-circuit}
+There is a fixed $\delta_F>0$ and a polynomial-time reduction from \EOL{} to
+NAND/PURIFY circuits in which every node is the output of exactly one gate and
+the input of exactly one gate, such that every ternary assignment satisfying
+all but a $\delta_F$ fraction of gates yields an \EOL{} solution in polynomial
+time.
+\end{lemma}
+
+\orig{\S11 of~\cite{OAI}. Appendix~A of the original (``Further algebraic and
+binary representations'') records two extensions not needed for the main
+theorem: a polynomial chart representation of the macrograph itself, and a
+variant with unrestricted binary products.}

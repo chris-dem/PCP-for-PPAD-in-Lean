@@ -1,0 +1,10 @@
+/.lake
+.DS_Store
+# LaTeX build outputs (the published copy is paper/PCP-for-PPAD-readable.pdf)
+paper/latex/*.aux
+paper/latex/*.log
+paper/latex/*.fls
+paper/latex/*.fdb_latexmk
+paper/latex/*.out
+paper/latex/*.toc
+paper/latex/main.pdf

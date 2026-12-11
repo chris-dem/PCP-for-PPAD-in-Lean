@@ -1,0 +1,238 @@
+\section{Step 3: encoded paths and the displacement field}\label{sec:geometry}
+
+This module is independent of both circuit realizations. Its input is any
+graph whose vertices have well-separated binary encodings; its output is a
+bounded continuous field whose clipped steps move every point far from the
+desired endpoints, together with a recipe for estimating that field
+\emph{locally}. It is used twice: at the outer scale (Section~\ref{sec:assembly})
+and inside the decision gadget (Section~\ref{sec:inner}).
+
+\subsection{Setting}
+
+Let $G$ be a finite directed graph with in/out-degree $\le1$, no self-loops
+and no isolated vertices, with a fixed source $w_*$ that has a successor. All
+other vertices missing an in- or out-edge are \emph{desired endpoints}.
+Vertices have encodings $E_w\in\{0,1\}^m$ with
+\[
+ \nb{E_u-E_v}\ge d_*>0\quad(u\ne v),\qquad
+ \langle U,V\rangle_{\rm b}=\frac1m\sum_jU_jV_j,\quad
+ \nb U^2=\frac1m\sum_jU_j^2 .
+\]
+This normalized norm is used for all distances on any number of length-$m$
+blocks. The ambient cube is $\mathcal B=[-1,2]^{4m}$ (four blocks), and
+$\clip_{\mathcal B}$ clips coordinatewise, which is nonexpansive. A scalar in a
+block means its constant repetition. For a point $X$ and a set
+$\mathcal S\subseteq\mathcal B$, $\dist(X,\mathcal S)=\inf_{P\in\mathcal S}\nb{X-P}$.
+Points of $\mathcal B$ are written in blocks, $X=(X_1,X_2,X_3,X_4)$ with
+$X_s\in[-1,2]^m$.
+
+\subsection{The curves}
+
+For an edge $u\to v$ draw, with fourth block $0$, the polygon
+\[
+ (E_u,E_u,0)\xrightarrow{\ 2\ }(E_u,E_v,0)\xrightarrow{\ 3\uparrow\ }
+ (E_u,E_v,1)\xrightarrow{\ 1\ }(E_v,E_v,1)\xrightarrow{\ 3\downarrow\ }(E_v,E_v,0),
+\]
+where the arrow label names the block that changes. Figure~\ref{fig:edge-polygon} shows the
+four segments. Concatenate at graph
+vertices, round all corners by small fillets of radius $a_0$ (a fixed
+rational with $4a_0<d_*$ and $a_0<1/10$), and prepend the \emph{special vertical}:
+the segment from $(H_*,2)$ to $(H_*,0)$, along which only the fourth block
+moves, from the value $2$ down to $0$, ending at
+$H_*=(E_{w_*},E_{w_*},0)$ (here $(H_*,t)$ means the first three blocks of $H_*$
+with fourth block $t$). Call the union $\mathcal L$, and its endpoint set
+(excluding the top of the special vertical) $\mathcal E$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ cell/.style={draw,minimum width=0.62cm,minimum height=0.5cm,font=\scriptsize,inner sep=1pt},
+ hot/.style={cell,fill=orange!30},
+ arr/.style={-{Stealth[length=1.6mm]},semithick},
+ lab/.style={font=\scriptsize}]
+\node[cell] at (0.31,0) {$E_u$};
+\node[cell] at (0.93,0) {$E_u$};
+\node[cell] at (1.55,0) {$0$};
+\node[cell] at (3.47,0) {$E_u$};
+\node[hot] at (4.09,0) {$E_v$};
+\node[cell] at (4.71,0) {$0$};
+\node[cell] at (6.63,0) {$E_u$};
+\node[cell] at (7.25,0) {$E_v$};
+\node[hot] at (7.87,0) {$1$};
+\node[hot] at (9.79,0) {$E_v$};
+\node[cell] at (10.41,0) {$E_v$};
+\node[cell] at (11.03,0) {$1$};
+\node[cell] at (12.95,0) {$E_v$};
+\node[cell] at (13.57,0) {$E_v$};
+\node[hot] at (14.19,0) {$0$};
+\draw[arr] (1.94,0)--(3.08,0) node[lab,midway,above=2pt] {block 2};
+\draw[arr] (5.10,0)--(6.24,0) node[lab,midway,above=2pt] {block 3 $\uparrow$};
+\draw[arr] (8.26,0)--(9.40,0) node[lab,midway,above=2pt] {block 1};
+\draw[arr] (11.42,0)--(12.56,0) node[lab,midway,above=2pt] {block 3 $\downarrow$};
+\node[lab] at (0.93,-0.5) {vertex $u$}; \node[lab] at (13.57,-0.5) {vertex $v$};
+\end{tikzpicture}
+\caption{The polygon for one edge $u\to v$, shown by its first three blocks
+(the fourth is $0$). Each segment changes exactly one block (orange), and
+consecutive segments change different blocks, so consecutive directions are
+orthogonal. Block~3 acts as a ``which tape is authoritative'' flag, just like
+the two tapes of the macrograph.}
+\label{fig:edge-polygon}
+\end{figure}
+
+\begin{intuition}
+Every segment changes one block, and consecutive segments change different
+blocks, so consecutive directions are orthogonal. Encodings are separated, so
+non-consecutive segments are far apart (Lemma ``Separation of original
+segments''). Hence near the curve there is a unique closest point and a
+well-defined tangent, exactly as for a smooth curve in low dimension.
+\end{intuition}
+
+\subsection{The field}
+
+For a point $Z$ on the curve with unit tangent $T$ (in the direction of
+travel, $\nb T=1$), write $r=\nb{X-Z}$,
+$\mathbf e=(0,0,0,1)$ for the fourth-block direction, and define
+\[
+ \Phi(X;Z,T)=
+ \begin{cases}
+ (1-r/\tau)\,T+(Z-X)/\tau, & 0\le r\le\tau,\\[2pt]
+ -(r/\tau-1)\,T+\dfrac{2\tau-r}{\tau r}(Z-X), & \tau\le r\le2\tau,\\[6pt]
+ -\dfrac{3\tau-r}{\tau}\,T+\dfrac{r-2\tau}{\tau}\,\mathbf e, & 2\tau\le r\le3\tau,\\[6pt]
+ \mathbf e, & r\ge3\tau.
+ \end{cases}
+\]
+
+\begin{intuition}
+Close to the curve the field follows the tangent and pulls inward; moving out,
+it rotates through the inward normal and the reverse tangent; far away it
+points in the fixed direction $\mathbf e$. This is Rubinstein's radial
+interpolation~\cite{Rubinstein2016}. The new work is to handle rounded corners,
+the effect of clipping to the cube, and local access with only average-case
+accuracy.
+\end{intuition}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/field.pdf}
+\caption{The field $\Phi$ drawn in the plane for one path with rounded corners
+(script \texttt{paper/figures/field.py}). Away from the two circled points the
+field has norm at least $0.35$ on this example. The red circle is the wanted
+zero, $\tau/2$ past the endpoint. The orange circle is a \emph{spurious} zero
+$1.5\tau$ behind the source: there $\Phi=(3-2r/\tau)\,T$ vanishes. This is why the
+paper prepends the special vertical segment from outside the cube, whose open
+end is removed by clipping. With sharp instead of rounded corners the field
+also nearly vanishes just outside each corner, which is why corners are
+filleted.}
+\label{fig:field}
+\end{figure}
+
+With $\mu$ the mean of the fourth block of $X$, and $Z=Z(X)$ the point of
+$\mathcal L$ closest to $X$ (unique within distance $4\tau$ of $\mathcal L$, away
+from $\mathcal E$), the field is $v(X)=\Phi(X;Z,T(Z))$
+near the curve ($\dist(X,\mathcal L)\le3\tau$) and $\mathbf e$ elsewhere, when
+$\mu\le1/2$; when $\mu\ge1/2$ a correction term pulling toward the special
+vertical is added,
+$v(X)=\Phi(X;Z_\mu,-\mathbf e)+h_\mu(Z_\mu-X)$ with $Z_\mu=(H_*,\mu)$,
+$h_\mu=\min\{1,2(\mu-\tfrac12)\}$. The two prescriptions agree at $\mu=1/2$.
+
+\begin{theorem}[Encoded-path geometry]\label{thm:geometry}
+Under these hypotheses there is a union $\mathcal L\subset\mathcal B$ of
+directed rounded paths and cycles, with desired endpoint set $\mathcal E$,
+such that for every sufficiently small rational $\tau>0$ there are a positive
+integer $B_1$ and positive rationals $c_*,\beta_0$, depending only on $d_*$ and
+$\tau$, and a field $v:\mathcal B\to\R^{4m}$ with
+\begin{align}
+ \norm{v(X)}_\infty&\le B_1-1,\label{eq:field-bounded}\\
+ \nb{\clip_{\mathcal B}(X+\beta v(X))-X}&\ge c_*\beta
+ \quad\text{whenever }\dist(X,\mathcal E)>10\tau,\ 0<\beta\le\beta_0.
+ \label{eq:displacement}
+\end{align}
+$v$ is continuous on $\{X:\dist(X,\mathcal E)>10\tau\}$. Every $P\in\mathcal E$
+has first block exactly $E_w$ for a desired endpoint $w$; consequently if
+$\nb{X-P}\le10\tau$, rounding $X_1$ at $1/2$ gives a word within relative
+Hamming distance $4(10\tau)^2$ of $E_w$. The constants $B_1,c_*,\beta_0$ are
+fixed before any numerical accuracy and before the step size $\beta$.
+\end{theorem}
+
+\begin{proofsketch}
+Inside a tube of radius $4\tau$ around $\mathcal L$, away from $\mathcal E$,
+the closest point is unique and the projection is locally $2$-Lipschitz
+(Lemma ``Local chains and strong excess''). The field then has a component
+of size $\gtrsim1$ along either $T$, the inward normal, or $\mathbf e$. The
+delicate point is clipping: the tube bound is in the normalized norm, so
+individual coordinates of $X$ can be far from the curve and the clip can
+cancel motion there. The proof bounds the fraction of coordinates where
+clipping can remove motion, and treats the upper face of the cube (where the
+default motion $\mathbf e$ is clipped) by the separate prescription for
+$\mu\ge1/2$. The rounding statement follows because each wrong bit contributes
+at least $1/4$ to the squared coordinate distance.
+\end{proofsketch}
+
+\subsection{Local access and the field estimator}
+
+To estimate $v_I(X)$ at a uniformly random physical coordinate $I$, the
+estimator rounds the first two blocks of $X$ at a common threshold
+$\xi\in[2/5,3/5]$, obtaining two \emph{seeds} $y_1,y_2\in\{0,1\}^m$ ($y_s$ is
+block $X_s$ rounded), and asks an \emph{oracle} for information about the
+vertices they encode. A \emph{request law} is the distribution of the
+coordinate whose bit is requested; it has \emph{density} $O(1/m)$ if every
+coordinate is requested with probability $O(1/m)$. A \emph{word role} is one of
+the words the estimator may need (a reference vertex, its predecessor or
+successor, the source or its successor).
+
+\begin{definition}[Admissible local access, summary]\label{def:access}
+An oracle access implementation provides, with bounded Boolean answer trees
+whose size is independent of $m$:
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Validation.} Each seed has a validation decision with any
+ prescribed fixed failure probability. For a fixed seed there is either no
+ valid reference or a single fixed vertex $u_s$, independent of the random
+ decision, such that acceptance identifies $u_s$. If $\nb{X_s-E_u}\le5\tau$
+ the seed is accepted with reference $u$ (off the failure event).
+\item \textbf{Bits and flags.} For an accepted reference, incident-edge flags
+ with arbitrarily small error, and bits of its own encoding and of its actual
+ neighbours' encodings with any prescribed fixed \emph{average} error; the
+ same for $E_{w_*}$ and its successor. The guarantee is unconditional for each
+ fixed role and branch, for request laws with density $O(1/m)$.
+\item \textbf{Statistics.} Sample averages of bounded functions of
+ coordinates to any fixed additive tolerance and confidence.
+\item \textbf{Physical reads} (only when invoked). Every routine expands to a
+ bounded number of primitive reads of physical nodes; if those nodes form a
+ domain of size $M$ (for example all replicas of one block), each address is
+ read with probability $O(1/M)$, on every branch, including wrong ones.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Geometric procedures]\label{lem:geo-procedures}
+Given an admissible access implementation and any fixed target accuracy
+$a>0$, there is a
+finite local numerical schema returning $\widehat v_I(X)$ on a fixed dyadic grid
+in $[-B_1,B_1]$, bounded and terminating on all inputs, such that for every
+fixed $X$ with $\dist(X,\mathcal E)>10\tau$ and every fixed threshold and
+quantization offset (the expectation is over the random coordinate $I$ and
+the estimator's internal randomness, a ``trial''),
+\[
+ 4\,\E_{I,\mathrm{trial}}\abs{\widehat v_I(X)-v_I(X)}^2\le a^2 .
+\]
+Correct decisions refer to at most $8$ word roles and $32$ curve pieces; all
+bit requests are allocated before any numerical minimization; and under~(d)
+the fully unfolded schema has a fixed number of read slots with density
+$O(1/M)$. None of the choices depends on $\beta$.
+\end{lemma}
+
+\begin{proofsketch}
+From each accepted seed, reserve the encodings of the reference, its
+predecessor and successor, and the (at most) seven pieces of each incident
+edge polygon plus a junction fillet; always add the special vertical and its
+fillet. Every curve piece within $4\tau$ of $X$ is in this list (``two-seed
+coverage''). Put a fine fixed mesh on every piece, estimate the few scalar
+statistics needed (edge lengths, distances to mesh points) by sampling, and
+choose the closest mesh point numerically; then output $\Phi$ at that point.
+Uniform continuity gives a bounded component error when all inputs are good
+(``uniform component stability''), and failures are charged by a union bound
+over a call list whose length was fixed \emph{before} the bit-error budgets.
+This order is what makes \emph{average} bit accuracy sufficient even though
+the selected piece may depend on the output coordinate.
+\end{proofsketch}
+
+\orig{\S10 of~\cite{OAI}. The field follows~\cite[\S3.1--3.2]{Rubinstein2016}.}

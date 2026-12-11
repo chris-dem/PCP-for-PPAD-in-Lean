@@ -1,0 +1,488 @@
+\section{The problems and the main theorem}\label{sec:prelim}
+
+We fix conventional explicit binary encodings of circuit gate lists,
+connection indices, input/output lists and rational parameters; integers are
+written in binary with delimiters. All size bounds refer to these
+\emph{complete} encodings, including every index and every bit of every
+rational parameter. Switching between the usual explicit encodings changes
+sizes by at most constant or logarithmic factors.
+
+\paragraph{Conventions used throughout.} A quantity is \emph{fixed} if it does
+not depend on the input instance (in particular not on $N$). The letters $C$ and
+$c$ without subscript denote fixed positive constants whose value may change
+from one statement to the next. We write $\ell_N=\lceil\log_2(N+2)\rceil$, and
+$\poly(L)$, $\polylog N$ mean bounded by a fixed polynomial in $L$, respectively
+in $\log N$. ``Relative Hamming distance'' between two words of equal length
+is the fraction of positions where they differ. Expressions such as
+$\norm\cdot_{\rm b}$, $\nrep\cdot$ and $\dist$ are defined where first used and
+collected in the glossary (Section~\ref{sec:glossary}).
+
+\subsection{The source problem: \EOL{}}
+
+\begin{definition}[\EOL{}]\label{def:eol}
+An instance $I$ consists of two explicitly listed, acyclic Boolean circuits
+with bounded fan-in, AND/OR/NOT gates and unrestricted fan-out,
+\[
+ S,P:\{0,1\}^n\to\{0,1\}^n,\qquad n\ge 1,
+\]
+satisfying the \emph{source promise}
+\begin{equation}\label{eq:source-promise}
+ P(0^n)=0^n,\qquad S(0^n)\neq 0^n,\qquad P(S(0^n))=0^n .
+\end{equation}
+A \emph{solution} is a string $v\neq 0^n$ with
+\begin{equation}\label{eq:eol-solution}
+ P(S(v))\neq v\quad\text{or}\quad S(P(v))\neq v .
+\end{equation}
+The input length $N\ge 2$ counts the full descriptions of both circuits.
+\end{definition}
+
+\begin{intuition}
+Think of the directed graph with an edge $u\to v$ whenever $S(u)=v$ and
+$P(v)=u$. The promise says $0^n$ is a source with a successor. A solution
+is any other vertex where the graph ``ends'': it has no consistent
+successor or no consistent predecessor.
+\end{intuition}
+
+\begin{remark}[The normalization is harmless]
+The original definition in~\cite{BPR2016} also allows $x=0^n$ as a solution
+when $P(S(0^n))\neq 0^n$. That case is detected by evaluating two circuits,
+and then the reduction can output a fixed one-gate circuit whose decoder
+returns $0^n$. So one may assume the promise~\eqref{eq:source-promise}.
+\end{remark}
+
+\subsection{The target problem: generalized circuits}
+
+\begin{definition}[Generalized circuit]\label{def:gcircuit}
+A generalized circuit $G=(V,T)$ has an explicitly listed finite set of nodes
+$V$ and a nonempty set of gates $T$. Each gate has one output node and at
+most two input nodes; each node is the output of at most one gate. Directed
+cycles and unrestricted fan-out are allowed. Every gate parameter $\alpha$
+is a binary rational in $[0,1]$.
+
+For an assignment $x:V\to[0,1]$, write $x_a,x_b$ for the inputs and $x_z$
+for the output of a gate. Table~\ref{tab:gates} lists when a gate is
+\emph{$\eps$-satisfied}.
+
+\textbf{Encoding length $M$.} The circuit is written as the number $\abs V$
+followed by the list of its gates; each gate is written as its type, the
+indices of its (at most three) nodes in binary, and, for Constant and Scale,
+the numerator and denominator of $\alpha$ in binary. The \emph{encoding
+length} $M=M(G)$ is the total number of bits of this description. Every node
+index and every gate contributes at least one bit, so
+$\abs V\le M$ and $\abs T\le M$, and every node index has at most
+$\lceil\log_2(M+1)\rceil$ bits.
+\end{definition}
+
+\begin{example}[Encoding a small circuit]\label{ex:encoding}
+Figure~\ref{fig:encoding} encodes the circuit with nodes $0,1,2$ and gates
+\[
+ \mathrm{Constant}(\tfrac34;\,0),\qquad \mathrm{Add}(0,2;\,1),\qquad \mathrm{Not}(1;\,2).
+\]
+Gate types use a fixed 4-bit code (Constant \texttt{0000}, Add \texttt{0011},
+Not \texttt{1000}, and so on for the other six types), and every integer is
+written self-delimiting: each binary digit doubled, then the end marker
+\texttt{01}. The description is $|V|=3$ (6 bits), then
+Constant with $z=0$ and $\alpha=3/4$ (22 bits), Add with $a=0,b=2,z=1$
+(18 bits), and Not with $a=1,z=2$ (14 bits), so $M=60$. Note the cycle
+$1\to2\to1$ through the Not gate: generalized circuits allow it.
+
+The assignment $x=(\tfrac34,\tfrac34,0)$ $\eps$-satisfies all three gates for
+every $0\le\eps<\tfrac14$: the Constant and Add gates hold exactly
+($\min\{\tfrac34+0,1\}=\tfrac34$), and the Not gate has no applicable
+antecedent because $x_1=\tfrac34$ is neither $\le\eps$ nor $\ge1-\eps$, so its output may be anything. In the format of
+Lemma~\ref{lem:totality} with $\eps=\tfrac1{20}$, so $q=400$, it is written,
+separately from the circuit, as the common denominator followed by the numerators
+in node order: $q=400;\ 300,300,0$, that is
+$\texttt{111100001100000000\,01}$ ($400=\texttt{110010000}_2$) followed by the three
+numerators, $20+20+20+4=64$ bits in the self-delimiting code of
+Figure~\ref{fig:encoding}.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+ nd/.style={circle,draw,thick,minimum size=0.7cm,font=\small},
+ gt/.style={draw,rounded corners=2pt,fill=orange!15,font=\scriptsize,minimum height=0.55cm,inner sep=3pt},
+ arr/.style={-{Stealth[length=1.6mm]},semithick}]
+\node[gt] (g1) at (0,0) {Constant$(\tfrac34)$};
+\node[nd] (v0) at (2.2,0) {$0$};
+\node[gt] (g2) at (4.0,0) {Add};
+\node[nd] (v1) at (5.8,0) {$1$};
+\node[gt] (g3) at (7.4,0) {Not};
+\node[nd] (v2) at (9.0,0) {$2$};
+\draw[arr] (g1)--(v0); \draw[arr] (v0)--(g2); \draw[arr] (g2)--(v1);
+\draw[arr] (v1)--(g3); \draw[arr] (g3)--(v2);
+\draw[arr] (v2.south) to[out=-120,in=-60] node[font=\scriptsize,below]{second input $b$ of Add (a cycle)} (g2.south);
+\node[font=\scriptsize,align=left,anchor=west] at (9.6,0) {assignment\\$x=(\tfrac34,\tfrac34,0)$};
+\end{tikzpicture}
+
+\vspace{4mm}
+\begin{tikzpicture}[bit/.style={font=\ttfamily\footnotesize,inner sep=0pt},
+ seg/.style={font=\scriptsize,inner sep=1pt}]
+\fill[gray!20] (0.00,0) rectangle (1.62,0.45);
+\draw (0.00,0) rectangle (1.62,0.45);
+\node[bit] at (0.135,0.225) {1};
+\node[bit] at (0.405,0.225) {1};
+\node[bit] at (0.675,0.225) {1};
+\node[bit] at (0.945,0.225) {1};
+\node[bit] at (1.215,0.225) {0};
+\node[bit] at (1.485,0.225) {1};
+\node[seg] at (0.81,-0.2) {$\abs V{=}3$};
+\fill[orange!30] (1.62,0) rectangle (2.70,0.45);
+\draw (1.62,0) rectangle (2.70,0.45);
+\node[bit] at (1.755,0.225) {0};
+\node[bit] at (2.025,0.225) {0};
+\node[bit] at (2.295,0.225) {0};
+\node[bit] at (2.565,0.225) {0};
+\node[seg] at (2.16,0.65) {Constant};
+\fill[blue!15] (2.70,0) rectangle (3.78,0.45);
+\draw (2.70,0) rectangle (3.78,0.45);
+\node[bit] at (2.835,0.225) {0};
+\node[bit] at (3.105,0.225) {0};
+\node[bit] at (3.375,0.225) {0};
+\node[bit] at (3.645,0.225) {1};
+\node[seg] at (3.24,-0.2) {$z{=}0$};
+\fill[green!20] (3.78,0) rectangle (5.40,0.45);
+\draw (3.78,0) rectangle (5.40,0.45);
+\node[bit] at (3.915,0.225) {1};
+\node[bit] at (4.185,0.225) {1};
+\node[bit] at (4.455,0.225) {1};
+\node[bit] at (4.725,0.225) {1};
+\node[bit] at (4.995,0.225) {0};
+\node[bit] at (5.265,0.225) {1};
+\node[seg] at (4.59,-0.2) {$\alpha$ num.\ $3$};
+\fill[green!20] (5.40,0) rectangle (7.56,0.45);
+\draw (5.40,0) rectangle (7.56,0.45);
+\node[bit] at (5.535,0.225) {1};
+\node[bit] at (5.805,0.225) {1};
+\node[bit] at (6.075,0.225) {0};
+\node[bit] at (6.345,0.225) {0};
+\node[bit] at (6.615,0.225) {0};
+\node[bit] at (6.885,0.225) {0};
+\node[bit] at (7.155,0.225) {0};
+\node[bit] at (7.425,0.225) {1};
+\node[seg] at (6.48,-0.2) {den.\ $4$};
+\node[seg,anchor=west] at (7.71,0.225) {28 bits (header and gate 1)};
+\fill[orange!30] (0.00,-1.35) rectangle (1.08,-0.9000000000000001);
+\draw (0.00,-1.35) rectangle (1.08,-0.9000000000000001);
+\node[bit] at (0.135,-1.125) {0};
+\node[bit] at (0.405,-1.125) {0};
+\node[bit] at (0.675,-1.125) {1};
+\node[bit] at (0.945,-1.125) {1};
+\node[seg] at (0.54,-0.7000000000000001) {Add};
+\fill[blue!15] (1.08,-1.35) rectangle (2.16,-0.9000000000000001);
+\draw (1.08,-1.35) rectangle (2.16,-0.9000000000000001);
+\node[bit] at (1.215,-1.125) {0};
+\node[bit] at (1.485,-1.125) {0};
+\node[bit] at (1.755,-1.125) {0};
+\node[bit] at (2.025,-1.125) {1};
+\node[seg] at (1.62,-1.55) {$a{=}0$};
+\fill[blue!15] (2.16,-1.35) rectangle (3.78,-0.9000000000000001);
+\draw (2.16,-1.35) rectangle (3.78,-0.9000000000000001);
+\node[bit] at (2.295,-1.125) {1};
+\node[bit] at (2.565,-1.125) {1};
+\node[bit] at (2.835,-1.125) {0};
+\node[bit] at (3.105,-1.125) {0};
+\node[bit] at (3.375,-1.125) {0};
+\node[bit] at (3.645,-1.125) {1};
+\node[seg] at (2.97,-1.55) {$b{=}2$};
+\fill[blue!15] (3.78,-1.35) rectangle (4.86,-0.9000000000000001);
+\draw (3.78,-1.35) rectangle (4.86,-0.9000000000000001);
+\node[bit] at (3.915,-1.125) {1};
+\node[bit] at (4.185,-1.125) {1};
+\node[bit] at (4.455,-1.125) {0};
+\node[bit] at (4.725,-1.125) {1};
+\node[seg] at (4.32,-1.55) {$z{=}1$};
+\node[seg,anchor=west] at (5.01,-1.125) {18 bits (gate 2)};
+\fill[orange!30] (0.00,-2.7) rectangle (1.08,-2.25);
+\draw (0.00,-2.7) rectangle (1.08,-2.25);
+\node[bit] at (0.135,-2.475) {1};
+\node[bit] at (0.405,-2.475) {0};
+\node[bit] at (0.675,-2.475) {0};
+\node[bit] at (0.945,-2.475) {0};
+\node[seg] at (0.54,-2.0500000000000003) {Not};
+\fill[blue!15] (1.08,-2.7) rectangle (2.16,-2.25);
+\draw (1.08,-2.7) rectangle (2.16,-2.25);
+\node[bit] at (1.215,-2.475) {1};
+\node[bit] at (1.485,-2.475) {1};
+\node[bit] at (1.755,-2.475) {0};
+\node[bit] at (2.025,-2.475) {1};
+\node[seg] at (1.62,-2.9000000000000004) {$a{=}1$};
+\fill[blue!15] (2.16,-2.7) rectangle (3.78,-2.25);
+\draw (2.16,-2.7) rectangle (3.78,-2.25);
+\node[bit] at (2.295,-2.475) {1};
+\node[bit] at (2.565,-2.475) {1};
+\node[bit] at (2.835,-2.475) {0};
+\node[bit] at (3.105,-2.475) {0};
+\node[bit] at (3.375,-2.475) {0};
+\node[bit] at (3.645,-2.475) {1};
+\node[seg] at (2.97,-2.9000000000000004) {$z{=}2$};
+\node[seg,anchor=west] at (3.93,-2.475) {14 bits (gate 3)};
+\end{tikzpicture}
+
+
+
+\vspace{3mm}
+\begin{tikzpicture}[bit/.style={font=\ttfamily\footnotesize,inner sep=0pt},
+ seg/.style={font=\scriptsize,inner sep=1pt}]
+\draw[dashed,gray] (-0.3,0.95) -- (15.2,0.95);
+\node[seg,anchor=west,font=\scriptsize\bfseries] at (-0.3,0.72) {Assignment, a separate input (not counted in $M$): $x=(\tfrac34,\tfrac34,0)$ with common denominator $q=400$};
+\fill[violet!15] (0.00,0) rectangle (5.40,0.45);
+\draw (0.00,0) rectangle (5.40,0.45);
+\node[bit] at (0.135,0.225) {1};
+\node[bit] at (0.405,0.225) {1};
+\node[bit] at (0.675,0.225) {1};
+\node[bit] at (0.945,0.225) {1};
+\node[bit] at (1.215,0.225) {0};
+\node[bit] at (1.485,0.225) {0};
+\node[bit] at (1.755,0.225) {0};
+\node[bit] at (2.025,0.225) {0};
+\node[bit] at (2.295,0.225) {1};
+\node[bit] at (2.565,0.225) {1};
+\node[bit] at (2.835,0.225) {0};
+\node[bit] at (3.105,0.225) {0};
+\node[bit] at (3.375,0.225) {0};
+\node[bit] at (3.645,0.225) {0};
+\node[bit] at (3.915,0.225) {0};
+\node[bit] at (4.185,0.225) {0};
+\node[bit] at (4.455,0.225) {0};
+\node[bit] at (4.725,0.225) {0};
+\node[bit] at (4.995,0.225) {0};
+\node[bit] at (5.265,0.225) {1};
+\node[seg] at (2.70,-0.2) {$q{=}400$};
+\fill[violet!15] (5.40,0) rectangle (10.80,0.45);
+\draw (5.40,0) rectangle (10.80,0.45);
+\node[bit] at (5.535,0.225) {1};
+\node[bit] at (5.805,0.225) {1};
+\node[bit] at (6.075,0.225) {0};
+\node[bit] at (6.345,0.225) {0};
+\node[bit] at (6.615,0.225) {0};
+\node[bit] at (6.885,0.225) {0};
+\node[bit] at (7.155,0.225) {1};
+\node[bit] at (7.425,0.225) {1};
+\node[bit] at (7.695,0.225) {0};
+\node[bit] at (7.965,0.225) {0};
+\node[bit] at (8.235,0.225) {1};
+\node[bit] at (8.505,0.225) {1};
+\node[bit] at (8.775,0.225) {1};
+\node[bit] at (9.045,0.225) {1};
+\node[bit] at (9.315,0.225) {0};
+\node[bit] at (9.585,0.225) {0};
+\node[bit] at (9.855,0.225) {0};
+\node[bit] at (10.125,0.225) {0};
+\node[bit] at (10.395,0.225) {0};
+\node[bit] at (10.665,0.225) {1};
+\node[seg] at (8.10,-0.2) {$x_0$: $300$};
+\node[seg,anchor=west] at (10.95,0.225) {40 bits (common denominator, $x_0$)};
+\fill[violet!15] (0.00,-0.95) rectangle (5.40,-0.49999999999999994);
+\draw (0.00,-0.95) rectangle (5.40,-0.49999999999999994);
+\node[bit] at (0.135,-0.725) {1};
+\node[bit] at (0.405,-0.725) {1};
+\node[bit] at (0.675,-0.725) {0};
+\node[bit] at (0.945,-0.725) {0};
+\node[bit] at (1.215,-0.725) {0};
+\node[bit] at (1.485,-0.725) {0};
+\node[bit] at (1.755,-0.725) {1};
+\node[bit] at (2.025,-0.725) {1};
+\node[bit] at (2.295,-0.725) {0};
+\node[bit] at (2.565,-0.725) {0};
+\node[bit] at (2.835,-0.725) {1};
+\node[bit] at (3.105,-0.725) {1};
+\node[bit] at (3.375,-0.725) {1};
+\node[bit] at (3.645,-0.725) {1};
+\node[bit] at (3.915,-0.725) {0};
+\node[bit] at (4.185,-0.725) {0};
+\node[bit] at (4.455,-0.725) {0};
+\node[bit] at (4.725,-0.725) {0};
+\node[bit] at (4.995,-0.725) {0};
+\node[bit] at (5.265,-0.725) {1};
+\node[seg] at (2.70,-1.15) {$x_1$: $300$};
+\fill[violet!15] (5.40,-0.95) rectangle (6.48,-0.49999999999999994);
+\draw (5.40,-0.95) rectangle (6.48,-0.49999999999999994);
+\node[bit] at (5.535,-0.725) {0};
+\node[bit] at (5.805,-0.725) {0};
+\node[bit] at (6.075,-0.725) {0};
+\node[bit] at (6.345,-0.725) {1};
+\node[seg] at (5.94,-1.15) {$x_2$: $0$};
+\node[seg,anchor=west] at (6.63,-0.725) {24 bits ($x_1$, $x_2$)};
+\end{tikzpicture}
+
+\vspace{2mm}
+{\scriptsize
+\fcolorbox{black}{gray!20}{\strut}~header\quad
+\fcolorbox{black}{orange!30}{\strut}~gate type (4 bits)\quad
+\fcolorbox{black}{blue!15}{\strut}~node index\quad
+\fcolorbox{black}{green!20}{\strut}~parameter $\alpha$ (numerator, denominator)\quad
+\fcolorbox{black}{violet!15}{\strut}~assignment value}
+\caption{A three-node generalized circuit, its complete encoding ($M=60$
+bits, top three rows), and below the dashed line a separate input: an
+assignment in the format of Lemma~\ref{lem:totality}, the common denominator
+$q$ once and then one numerator per node in node order (64 bits). Integers are self-delimiting: each binary digit is written twice and the
+number ends with \texttt{01} (so $2=\texttt{10}_2$ becomes \texttt{1100\,01}).
+Every index and every parameter bit is counted; this is the length $M$ that all
+size bounds refer to. The assignment is not part of $M$: it is a separate list
+of values, one per node in node order.}
+\label{fig:encoding}
+\end{figure}
+
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Gate & Kind & $\eps$-satisfied when \\
+\midrule
+$\mathrm{Constant}(\alpha;z)$ & arithmetic & $\abs{x_z-\alpha}\le\eps$\\
+$\mathrm{Scale}(\alpha;a;z)$ & arithmetic & $\abs{x_z-\alpha x_a}\le\eps$\\
+$\mathrm{Copy}(a;z)$ & arithmetic & $\abs{x_z-x_a}\le\eps$\\
+$\mathrm{Add}(a,b;z)$ & arithmetic & $\abs{x_z-\min\{x_a+x_b,1\}}\le\eps$\\
+$\mathrm{Subtract}(a,b;z)$ & arithmetic & $\abs{x_z-\max\{x_a-x_b,0\}}\le\eps$\\
+\midrule
+$\mathrm{Less}(a,b;z)$ & comparison &
+ $x_a<x_b-\eps\Rightarrow x_z\ge1-\eps$;\ \
+ $x_a>x_b+\eps\Rightarrow x_z\le\eps$\\
+\midrule
+$\mathrm{Or}(a,b;z)$ & Boolean &
+ $(x_a\ge1-\eps \text{ or } x_b\ge1-\eps)\Rightarrow x_z\ge1-\eps$;\\
+ & & $(x_a\le\eps \text{ and } x_b\le\eps)\Rightarrow x_z\le\eps$\\
+$\mathrm{And}(a,b;z)$ & Boolean &
+ $(x_a\ge1-\eps \text{ and } x_b\ge1-\eps)\Rightarrow x_z\ge1-\eps$;\\
+ & & $(x_a\le\eps \text{ or } x_b\le\eps)\Rightarrow x_z\le\eps$\\
+$\mathrm{Not}(a;z)$ & Boolean &
+ $x_a\le\eps\Rightarrow x_z\ge1-\eps$;\ \
+ $x_a\ge1-\eps\Rightarrow x_z\le\eps$\\
+\bottomrule
+\end{tabular}
+\caption{Gate semantics. For the comparison and Boolean gates every
+applicable implication must hold; if no antecedent holds the output may be
+anything in $[0,1]$. Comparison thresholds are \emph{strict}, Boolean
+thresholds are \emph{weak}.}
+\label{tab:gates}
+\end{table}
+
+\begin{definition}[Acceptable assignment]\label{def:acceptable}
+Let $M$ be the encoding length of $G$ (Definition~\ref{def:gcircuit}). Fix $\eps,\delta>0$ and a
+polynomial $p$. An assignment is a separate object from the circuit: the
+decoder receives the circuit (length $M$) and, next to it, the list of values
+$x_0,x_1,\ldots,x_{\abs V-1}$ in node order, each a rational written as numerator
+and denominator in binary. An assignment is \emph{acceptable} if it is rational,
+this list has total encoding length at most $p(M)$, and it $\eps$-satisfies at least
+$(1-\delta)\abs{T}$ gates. Gates have equal weight, so at most
+$\lfloor\delta\abs{T}\rfloor$ gates may fail. A failed gate may violate its
+relation arbitrarily, but its nodes still carry one globally consistent value
+in $[0,1]$.
+\end{definition}
+
+\begin{remark}[Non-monotonicity of the tolerance]
+Because Boolean gates are implications, increasing $\eps$ can switch on an
+antecedent that was vacuous before, so a gate satisfied at tolerance $\eps$
+need not be satisfied at a larger tolerance~\cite{SS2019}. The proof always
+works with a single actual tolerance; later upper bounds on it only buy
+explicit margins.
+\end{remark}
+
+\subsection{The main theorem}
+
+\begin{theorem}[Quasilinear PCP for PPAD]\label{thm:main}
+There are fixed rational constants $0<\eps<\tfrac1{10}$ and $0<\delta<1$, a
+fixed positive integer $A$, a fixed nonnegative integer $b$, a fixed polynomial
+$p$ with nonnegative integer coefficients, and deterministic algorithms $R,D$
+such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textbf{Totality.} Every generalized circuit has an acceptable rational
+ assignment of encoding length at most $p(M)$.
+\item \textbf{Quasilinear size.} For every \EOL{} instance $I$ of length $N$,
+ the circuit $R(I)$ has complete encoding length
+ \[
+ M\le A\,N\,\lceil\log_2(N+2)\rceil^{b}.
+ \]
+\item \textbf{Efficient reduction.} $R$ runs in time polynomial in $N$.
+\item \textbf{Robust decoding.} For every acceptable assignment $x$ of $R(I)$,
+ $D(I,x)$ returns a solution of $I$ in time polynomial in $N$ plus the
+ encoding length of $x$.
+\end{enumerate}
+All constants, polynomials and algorithms are chosen once; there is no advice
+depending on $N$ and no randomness in the construction.
+\end{theorem}
+
+Three features of the statement deserve emphasis.
+\begin{itemize}
+\item The decoding guarantee is \emph{universal over failure patterns}: it
+ holds whichever $\delta$ fraction of gates fail and whatever values they
+ output. In fact the soundness argument works for arbitrary \emph{real}
+ assignments meeting the failure budget; rationality is only needed to make
+ the decoder a finite algorithm.
+\item Neither $\eps$ nor $\delta$ tends to $0$ with $N$.
+\item The size bound counts the complete output, including all connection
+ indices, all auxiliary gates and all bits of all rational parameters.
+\end{itemize}
+
+\subsection{Totality: good assignments always exist}
+
+Part~(i) of Theorem~\ref{thm:main} has nothing to do with the reduction. It
+holds for every generalized circuit, by a standard Brouwer argument followed
+by rounding. We give the full proof because it is short and self-contained.
+
+\begin{lemma}[A fixed rational mesh satisfies every gate; rounding step\leanmark]\label{lem:totality}
+For every fixed rational $0<\eps<1/10$, every generalized circuit has a
+rational assignment that $\eps$-satisfies \emph{all} its gates, with every
+coordinate having denominator $q=\lceil 20/\eps\rceil$. If $M$ is the encoding
+length of the circuit (Definition~\ref{def:gcircuit}), the assignment has at
+most $C(M+1)$ bits, for a constant $C$ depending only on $\eps$, both when each
+value is written as its own fraction $k_v/q$ and when the common denominator
+$q$ is written once followed by the numerators $k_v$ in node order.
+\end{lemma}
+
+\begin{proof}
+\emph{A continuous map.} Define $F:[0,1]^V\to[0,1]^V$ gate by gate, at each
+gate's (unique) output node:
+\begin{itemize}
+\item arithmetic gates: the exact operation (e.g.\ $\min\{x_a+x_b,1\}$);
+\item $\mathrm{Less}(a,b;z)$: the clipped linear ramp in $x_b-x_a$ which is
+ $0$ for $x_b-x_a\le-\eps/2$ and $1$ for $x_b-x_a\ge\eps/2$;
+\item Boolean gates: let $h:[0,1]\to[0,1]$ be $0$ on $[0,2\eps]$, $1$ on
+ $[1-2\eps,1]$ and linear in between, and use $\max\{h(x_a),h(x_b)\}$,
+ $\min\{h(x_a),h(x_b)\}$, $1-h(x_a)$ for Or, And, Not.
+\end{itemize}
+Nodes that are no gate's output are set to $0$. Unique output ownership makes
+$F$ well defined and continuous, so Brouwer's theorem gives a fixed point
+$x^*$. (No efficient way of finding it is claimed.)
+
+\emph{Rounding.} Round each coordinate to the nearest multiple of $1/q$,
+obtaining $\tilde x$ with $\abs{\tilde x_v-x^*_v}\le 1/(2q)\le\eps/40$.
+\begin{itemize}
+\item Arithmetic gates: Constant errors are at most $\eps/40$, Scale and Copy
+ at most $2\eps/40$, Add and Subtract at most $3\eps/40$ (parameters lie in
+ $[0,1]$ and clipping is nonexpansive).
+\item Less: if a strict antecedent holds after rounding, the signed gap before
+ rounding has the same sign and magnitude $>\eps-2\eps/40>\eps/2$, so the
+ fixed-point output is exactly the required $0$ or $1$, and rounding keeps it.
+\item Boolean gates: if $\tilde x_a\le\eps$ then $x^*_a<2\eps$, so
+ $h(x^*_a)=0$; if $\tilde x_a\ge 1-\eps$ then $h(x^*_a)=1$. Hence every
+ applicable Or/And/Not conclusion follows from its exact formula, and the
+ corresponding output is exactly $0$ or $1$, unchanged by rounding.
+\end{itemize}
+\emph{Size.} There are $\abs V\le M$ nodes, listed in node order, so no node
+indices need to be written. Each value is $k_v/q$ with $k_v\in\{0,\ldots,q\}$,
+and $q$ depends only on $\eps$, so each value takes a fixed number of bits (with
+or without its own copy of the denominator). The whole assignment therefore
+has $O(M)\le C(M+1)$ bits, so the fixed polynomial $p(M)=C(M+1)$ works in
+Theorem~\ref{thm:main}(i). (The original only asserts \emph{some} fixed
+polynomial; this linear bound is what the construction gives.)
+\end{proof}
+
+\lean{Gate,Gate.Sat,Gate.eval,Gate.sat_of_round,roundMesh_close,totality_of_fixed_point}
+\noindent The Lean file defines the nine gate types with the semantics of
+Table~\ref{tab:gates} and the map $F$ of the proof, and proves: for every fixed
+point $x^*$ of $F$, rounding to $\frac1q\mathbb Z$ with $q=\lceil20/\eps\rceil$
+$\eps$-satisfies every gate whose parameter lies in $[0,1]$. Brouwer's theorem
+(existence of $x^*$), which is not yet in Mathlib, and the size count are not
+formalized. Two differences from the statement here, both making the Lean
+version more general: Lean allows any real parameter $\alpha$ (only Scale
+parameters must lie in $[0,1]$), and it needs only the fixed-point equation at
+each gate's output node, not that $x^*$ lies in $[0,1]$.
+
+\orig{Definitions 1.1--1.2 and Theorem 1.3 are in \S1.1--1.2 of~\cite{OAI};
+Lemma~\ref{lem:totality} is Lemma~``A fixed rational mesh satisfies every
+gate'' at the end of \S6.}

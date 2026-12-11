@@ -1,0 +1,118 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question in one paragraph}
+
+$\PPAD$ is the class of total search problems whose solutions are guaranteed
+to exist by a parity argument on a directed graph~\cite{Papadimitriou1994}:
+if a graph with in- and out-degree at most one has a known source, then it
+has another endpoint. The canonical $\PPAD$-complete problem, \EOL{}, gives
+that graph implicitly by a successor circuit $S$ and a predecessor circuit $P$
+and asks for such an endpoint. Many equilibrium problems (Nash equilibria,
+market equilibria, fair allocations) are $\PPAD$-complete, and the standard
+way to prove this goes through \emph{generalized circuits}: arithmetic
+circuits over $[0,1]$ whose gates need only be satisfied up to a small error
+$\eps$~\cite{CDT2007,DGP2009}.
+
+The \emph{PCP-for-PPAD conjecture}~\cite{BPR2016} asks for a much more
+robust version of this hardness, in the spirit of the PCP theorem for
+$\mathsf{NP}$. It asks for a reduction from \EOL{} to generalized circuits
+such that
+\begin{enumerate}[label=(\alph*)]
+\item every gate may be off by a \emph{constant} numerical error $\eps$;
+\item a \emph{constant fraction} $\delta$ of gates may be violated
+ \emph{arbitrarily}, at locations chosen by an adversary; and
+\item the circuit has \emph{quasilinear} size $N(\log N)^{O(1)}$ in the
+ input length $N$.
+\end{enumerate}
+Later work also used a weaker form that keeps (a) and (b) but asks only
+for ordinary polynomial-time $\PPAD$-hardness instead of~(c); even that form
+was open (see the discussion in~\cite[Section~2.2.2]{Fisher2026}). The
+preprint~\cite{OAI} proves the conjecture in its original, strongest
+(quasilinear) form, which implies the weaker one.
+
+\subsection{Why this is hard, and what was known}
+
+Without requirement~(b), constant-error hardness is known: Rubinstein proved
+it with every gate required to be satisfied~\cite{Rubinstein2018}, and
+Deligkas, Fearnley, Hollender and Melissourgos pushed the error threshold to
+every $\eps<1/10$~\cite{DFHM2024}. The difficulty with~(b) is that classical
+reductions are \emph{brittle}: a single gate computes a bit of the successor
+circuit, and if an adversary corrupts that gate, nothing downstream can tell.
+
+Rubinstein's 2016 work~\cite{Rubinstein2016} introduced the key ingredients
+that make a robust reduction conceivable: embedding the \EOL{} graph as
+\emph{encoded paths} in a high-dimensional cube, a \emph{locally evolving}
+version of \EOL{}, and a \emph{holographic proof system} whose certificates
+can be built and checked with restricted access. This yielded quasipolynomial
+hardness for constant-error two-player Nash under the exponential-time
+hypothesis for $\PPAD$, but left the PCP-for-PPAD conjecture open, naming
+\emph{composition} as the missing piece.
+
+The preprint supplies that composition. It needs two properties at the same
+time: total size $N(\log N)^{O(1)}$, and tolerance of a constant fraction of
+arbitrarily failing gates.
+
+\subsection{The result}
+
+Informally, the main theorem (Theorem~\ref{thm:main}) says:
+
+\begin{quote}
+\emph{There are fixed constants $\eps,\delta>0$ and a deterministic
+polynomial-time reduction that maps an \EOL{} instance of length $N$ to a
+generalized circuit of total binary length $N(\log N)^{O(1)}$, such that from
+\emph{any} assignment that $\eps$-satisfies all but a $\delta$ fraction of
+the gates (whichever gates fail, and however they fail), one can recover an
+\EOL{} solution in polynomial time. Such assignments always exist and have
+polynomial size.}
+\end{quote}
+
+Section~\ref{sec:consequences} lists the consequences. Previously
+conditional hardness results now hold unconditionally: weak approximate Nash
+in polymatrix games, relative approximate bimatrix Nash, course allocation
+with low budget inequality, Fisher markets with approximately optimal
+bundles, stationary equilibria in discounted stochastic games (including
+single-controller and triangular zero-sum families), and approximate
+Hylland--Zeckhauser equilibria.
+
+\subsection{Roadmap of this document}
+
+\begin{itemize}
+\item Section~\ref{sec:prelim} fixes the two problems precisely and states
+ the main theorem. It also proves the ``totality'' part (good assignments
+ always exist), which is a short Brouwer argument.
+\item Section~\ref{sec:overview} is a non-technical tour of the proof, with a
+ dependency diagram and the order in which all constants are chosen.
+\item Section~\ref{sec:constructions} is the heart of this rewrite: a catalogue
+ of the twelve constructions the proof is made of, each with its input, output,
+ guarantee and possible uses elsewhere, and figures for the important ones.
+\item Sections~\ref{sec:macrograph}--\ref{sec:assembly} follow the
+ construction module by module, in the order the reader needs them:
+ \begin{itemize}
+ \item the sparse macrograph (Section~\ref{sec:macrograph}, full proofs);
+ \item the quasilinear outer representation (Section~\ref{sec:outer});
+ \item the geometric displacement field (Section~\ref{sec:geometry});
+ \item the inner port and robust decision gadget (Section~\ref{sec:inner});
+ \item assembly of the robust circuit and decoding
+ (Section~\ref{sec:assembly}, full proofs of the final argument).
+ \end{itemize}
+\item Section~\ref{sec:consequences} states the applications.
+\item Section~\ref{sec:lean} lists the lemmas checked in Lean~4, with what each
+ check assumes.
+\item Section~\ref{sec:reference} collects a notation glossary and a map from
+ this document to the original sections.
+\end{itemize}
+
+\begin{remark}[Changes relative to the original]
+The original paper presents the construction ``bottom up'' (codes, then
+programs, then representations, then composition, then the inner gadget, then
+geometry) and reuses symbols such as $h$, $H$, $J$, $L$, $M$, $q$, $\ell$
+with different meanings in different sections. Here the geometry is
+presented \emph{before} the inner gadget, because both scales use it, and
+every reused symbol is flagged in the glossary
+(Section~\ref{sec:glossary}). In the soundness argument, the original's two
+lemmas ``coarse synchronization'' and ``clipping and replica means'' are
+special cases of one replica contraction lemma
+(Lemma~\ref{lem:replica-contraction}), and the root-mean-square charging step is
+isolated as Lemma~\ref{lem:rms}. Constants keep their original names so that
+statements can be checked against the source.
+\end{remark}

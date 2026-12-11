@@ -1,0 +1,227 @@
+\section{The key constructions at a glance}\label{sec:constructions}
+
+The proof is long, but it is assembled from a small number of constructions,
+each of which makes sense on its own and could be reused in other reductions.
+This section lists them. For each one we say what goes in, what comes out, the
+guarantee that the rest of the proof uses, and where in this document the
+details are. A construction marked \leanmark{} has its key lemma checked in
+Lean (Section~\ref{sec:lean}).
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}r>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X l@{}}
+\toprule
+& Construction & One-line guarantee & Where\\
+\midrule
+C1 & Brouwer mesh\leanmark & every generalized circuit has an all-gates $\eps$-satisfying assignment on the mesh $\frac1q\mathbb Z$ & \S\ref{sec:prelim}\\
+C2 & Transcript macrograph\leanmark & \EOL{} becomes a degree-$\le1$ graph whose edges flip two bits at public addresses, endpoints $=$ solutions & \S\ref{sec:macrograph}\\
+C3 & Quasilinear expanding group & a group of order $N\polylog N$ for \emph{every} $N$ with constant expansion and small Fourier orbits & \S\ref{sec:outer}\\
+C4 & Twisted square code\leanmark & local testability, and correction whose uncertain set depends only on the corrupted positions and halves each round & \S\ref{sec:outer}\\
+C5 & Remainder trick\leanmark & a conjunction of $h$ row equations is checked with a constant gap, without sampling rows & \S\ref{sec:outer}\\
+C6 & Finite-difference closure\leanmark & every stored certificate can be updated locally after an additive edit, because differences lower the degree & \S\ref{sec:outer}\\
+C7 & Orbit-by-orbit filling with a clock & long linear computations become long \emph{paths} of small steps instead of big vertices & \S\ref{sec:outer}\\
+C8 & Encoded-path field & from separated vertex encodings, a bounded field whose clipped step moves every point by $\ge c_*\beta$ except near desired endpoints & \S\ref{sec:geometry}\\
+C9 & Dummy port and dependency tags & one fixed binary code feeds robust gadgets of every arity & \S\ref{sec:inner}\\
+C10 & Replica contraction\leanmark & expander averaging keeps replicas together no matter which decisions are wrong, and turns a small residual into an approximate fixed point of the mean & \S\ref{sec:assembly}\\
+C11 & Cohorts and charging\leanmark & a $\delta$ fraction of failed gates spoils only an $O(\delta)$ fraction of outputs, measured in root mean square & \S\ref{sec:assembly}\\
+C12 & Decoding by rounding\leanmark & a point within distance $r$ of a binary word rounds to within Hamming distance $4r^2$ & \S\ref{sec:assembly}\\
+\bottomrule
+\end{tabularx}
+\caption{The twelve constructions. \leanmark{} means the key lemma is machine-checked.}
+\label{tab:constructions}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+ c/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,minimum height=0.8cm,text width=2.35cm,fill=#1},
+ c/.default=white,
+ arr/.style={-{Stealth[length=1.6mm]},semithick}]
+\node[c=orange!10] (c2) at (0,0) {C2 transcript\\macrograph};
+\node[c=orange!10] (c3) at (0,-1.3) {C3 expanding\\group};
+\node[c=orange!10] (c4) at (3,-1.3) {C4 twisted\\square code};
+\node[c=orange!10] (c5) at (3,0) {C5 remainder\\trick};
+\node[c=orange!10] (c6) at (6,0) {C6 finite-difference\\closure};
+\node[c=orange!10] (c7) at (6,-1.3) {C7 orbit-by-orbit\\filling};
+\node[c=green!8] (c8) at (9.6,0) {C8 encoded-path\\field};
+\node[c=blue!8] (c9) at (9.6,-1.3) {C9 dummy port,\\tags};
+\node[c=gray!12] (c10) at (9.6,-3.0) {C10 replica\\contraction};
+\node[c=gray!12] (c11) at (6.0,-3.0) {C11 cohorts and\\charging};
+\node[c=gray!12] (c12) at (3.0,-3.0) {C12 decoding\\by rounding};
+\node[c=gray!12] (c1) at (0,-3.0) {C1 Brouwer\\mesh (totality)};
+\draw[arr] (c2)--(c5); \draw[arr] (c3)--(c4); \draw[arr] (c4)--(c5);
+\draw[arr] (c5)--(c6); \draw[arr] (c6)--(c7); \draw[arr] (c3.south) to[bend right=14] (c7.south west);
+\draw[arr] (c7)--(c9); \draw[arr] (c8)--(c9);
+\draw[arr] (c7)--(c11);
+\draw[arr] (c8.east) to[out=-20,in=20] (c10.east);
+\draw[arr] (c9.south west)--(c11.north east);
+\draw[arr] (c10)--(c11); \draw[arr] (c11)--(c12);
+\end{tikzpicture}
+\caption{How the constructions feed each other. Orange: outer scale (building
+locally testable, locally evolving vertex words). Green and blue: geometry and
+inner gadget. Grey: the robust circuit and its analysis. C1 is independent of
+everything else.}
+\label{fig:constructions}
+\end{figure}
+
+\subsection*{C1. The Brouwer mesh (totality)}
+\begin{construction}{C1: a continuous map whose fixed points satisfy every gate}
+\textbf{Input:} a generalized circuit, and $0<\eps<1/10$.
+\textbf{Output:} a map $F:[0,1]^V\to[0,1]^V$ that computes each arithmetic gate
+exactly, replaces \textsc{Less} by a clipped ramp of width $\eps$ and the Boolean
+gates by a step that is flat on $[0,2\eps]$ and on $[1-2\eps,1]$.
+\textbf{Guarantee:} round any fixed point to the mesh $\frac1q\mathbb Z$,
+$q=\lceil 20/\eps\rceil$: the result $\eps$-satisfies every gate
+(Lemma~\ref{lem:totality}).
+\end{construction}
+The flat parts of the step are the whole trick: they make the output exactly $0$
+or $1$ whenever a Boolean antecedent holds, and rounding cannot move $0$ or $1$.
+\emph{Reusable for:} any circuit model whose gate conditions are implications
+(the tolerance is non-monotone, so one cannot simply ``round and hope'').
+
+\subsection*{C2. The transcript macrograph}
+\begin{construction}{C2: sparse edits for \EOL{}}
+\textbf{Input:} an \EOL{} instance $(S,P)$ of size $N$.
+\textbf{Output:} a graph of in/out-degree $\le1$ whose vertices are a stage
+$s\in\mathbb Z/4h$ plus two tapes holding transcripts of $S$ and $P$.
+\textbf{Guarantee:} every edge changes one content bit and one occupation bit
+at public addresses, decided by a bounded rule on boundedly many bits; there is
+one public source; every other endpoint displays an \EOL{} solution
+(Lemma~\ref{lem:macrograph}).
+\end{construction}
+Figure~\ref{fig:four-phase} shows the four-phase schedule. The key idea is that
+erasing tape $A$ \emph{without} knowing its contents is possible because $A$ can
+be recomputed backwards from the new vertex $y$ through $P$; that recomputation
+fails exactly when $S(P(y))\ne y$, which is a solution.
+\emph{Reusable for:} any reduction that needs a ``locally evolving'' version of
+\EOL{}, where each step is a tiny additive edit.
+
+\subsection*{C3. A quasilinear expanding group for every size}
+\begin{construction}{C3: $\Gamma=\F_2^r\rtimes\prod_{a=1}^3\mathrm{PGL}_2(\F_{p_a})$}
+\textbf{Input:} $N$. \textbf{Output:} $r\approx\log_2N$, and three primes with
+$p_1+p_2+p_3=r-3$ (ternary Goldbach), so that each $\mathrm{PGL}_2(\F_{p_a})$
+permutes a block of $p_a+1$ bit positions.
+\textbf{Guarantee:} $\abs\Gamma=N\polylog N$; fixed-degree Cayley multisets with
+any prescribed spectral bound $\lambda<1$; every $H$-orbit on $\F_2^r$ has only
+$\polylog N$ frequencies (Lemma~\ref{lem:expansion}).
+\end{construction}
+\emph{Reusable for:} codes and PCPs that need an expanding index set of
+\emph{every} quasilinear size (not just special sizes) with a Fourier-friendly
+abelian part.
+
+\subsection*{C4. The twisted square code}
+\begin{construction}{C4: local testing and value-independent correction}
+\textbf{Output:} a tensor-like code on $\Gamma\times\{0,1\}^2$ whose
+slots are $d\times d$ matrices with A-columns and B-rows in local codes,
+transported along Cayley edges with commuting twists.
+\textbf{Guarantee:} local tests with perfect completeness and a linear
+proximity gap; and a one-round corrector whose \emph{uncertain set} $S'$ depends
+only on the set $S$ of corrupted positions (not on the corrupted values), with
+$\abs{S'}\le\abs S/2$ (Lemma~\ref{lem:outer-uncertainty}).
+\end{construction}
+Value-independence is the unusual part. Different local simulations may guess
+different values on $S$ (because a failed gate can show different values to
+different readers), and the guarantee still holds for all of them at once.
+
+\subsection*{C5. The remainder trick}
+\begin{construction}{C5: checking $h$ equations with a constant gap}
+\textbf{Input:} row equations $e_0,\ldots,e_{h-1}$, packed as the values
+$R(\omega^j)=e_j$ of one polynomial at the $h$-th roots of unity.
+\textbf{Output:} a stored encoding of $R\bmod(Z^h-1)$, computed by a short
+linear program (fold the high coefficient blocks onto the low ones).
+\textbf{Guarantee:} the remainder is the zero polynomial iff every row holds
+(Lemma~\ref{lem:remainder}). So one false row gives a nonzero codeword, which
+differs from zero in a constant fraction of positions.
+\end{construction}
+\emph{Reusable for:} any local verifier of a large conjunction where sampling a
+random constraint would lose a factor of $h$.
+
+\subsection*{C6. Finite-difference closure}
+\begin{construction}{C6: certificates that update locally}
+\textbf{Input:} the stored arrays, each a polynomial of bounded degree in the
+logical tape $b$; an additive edit $b\mapsto b+h_\sigma(c)$.
+\textbf{Output:} before the edit, also store the increment
+$\Delta_\sigma F=F(b+h_\sigma)-F(b)$ of each array, the increments of the
+verification arrays of those increments, and so on.
+\textbf{Guarantee:} each increment has strictly smaller degree
+(Lemma~\ref{lem:diff-closure}), so the closure is finite, and after the edit every
+stored array is correct by one addition.
+\end{construction}
+\emph{Reusable for:} any ``locally evolving'' encoding of a computation, where one
+small edit of the input changes every bit of a certificate.
+
+\subsection*{C7. Orbit-by-orbit filling with a clock}
+\begin{construction}{C7: trading vertex size for path length}
+\textbf{Input:} a linear map (Fourier or Walsh transform, Lagrange products) whose
+output depends on the input at every index.
+\textbf{Output:} a schedule of $O(M_o\poly(r))$ reversible steps, each adding the
+contribution of one $H$-orbit of frequencies ($\polylog N$ coefficients) to a
+target that stays a codeword, plus a micro-clock recording progress.
+\textbf{Guarantee:} every intermediate state is a specified codeword checked by
+the same fixed neighbour list (Lemma~\ref{lem:outer-fill}).
+\end{construction}
+\emph{Reusable for:} turning expensive computations into many cheap
+\EOL{} steps; the cost shows up as a longer path, which is free.
+
+\subsection*{C8. The encoded-path field}
+\begin{construction}{C8: a field with no stray fixed points}
+\textbf{Input:} a graph with in/out-degree $\le1$ and binary vertex encodings
+at pairwise distance $\ge d_*$.
+\textbf{Output:} rounded polygonal paths in $[-1,2]^{4m}$, one short polygon per
+edge (Figure~\ref{fig:edge-polygon}), and the radial field $\Phi$ around them
+(Figure~\ref{fig:field}).
+\textbf{Guarantee:} the clipped step $X\mapsto\clip(X+\beta v(X))$ moves $X$ by at
+least $c_*\beta$ unless $X$ is within $10\tau$ of a desired endpoint
+(Theorem~\ref{thm:geometry}); the field can be estimated locally with
+\emph{average-case} bit accuracy (Lemma~\ref{lem:geo-procedures}).
+\end{construction}
+\emph{Reusable for:} any $\PPAD$-hardness proof by Brouwer embedding where the
+field is computed by unreliable local procedures.
+
+\subsection*{C9. The dummy port and dependency tags}
+\begin{construction}{C9: one input code for gadgets of every arity}
+\textbf{Output:} the port code $\Enc(s)$ is the encoded source (and successor) of a
+\emph{one-input} inner path with a trivial computation.
+\textbf{Guarantee:} because every inner certificate carries a tag saying which
+input it depends on, and no equation multiplies two different input tags, the
+source of a $k$-input path is literally assembled from $k$ copies of the port
+code (Theorem~\ref{thm:port}).
+\end{construction}
+\emph{Reusable for:} composing robust gadgets: the code is fixed before anyone
+knows how many inputs the gadgets will have.
+
+\subsection*{C10. Replica contraction}
+\begin{construction}{C10: expander averaging of replicas}
+\textbf{Input:} each coordinate stored as $R$ replicas; an averaging operator $A$
+over a fixed-degree expander on the replicas, with $\norm{A(Y-\bar Y)}\le(1-\kappa)\norm{Y-\bar Y}$.
+\textbf{Output:} each replica is updated as
+$X_{ir}\approx\clip((AX)_{ir}+\beta\widehat v_{ir})$.
+\textbf{Guarantee:} (a) replicas stay within $O(\beta+\eps+\sqrt\delta)/\kappa$ of
+their mean \emph{even if every decision is wrong}; (b) if the update residual is
+$e$, then the mean is an $(e/\kappa)$-approximate fixed point of the clipped step
+(Lemma~\ref{lem:replica-contraction}).
+\end{construction}
+Figure~\ref{fig:mgg} shows that the true gap of the Margulis--Gabber--Galil
+averaging used here is about $0.1$, ten times the value $\kappa=1/100$ the proof
+needs, and simulates (a).
+\emph{Reusable for:} any fixed-point circuit that must tolerate adversarial gate
+failures: synchronize first, decide later.
+
+\subsection*{C11. Cohorts and charging}
+\begin{construction}{C11: failures cost only their share}
+\textbf{Output:} every output replica has its own small \emph{direct cone}; the
+expensive decision gadgets are shared within a \emph{cohort} of outputs and their
+output wires are dealt out round robin.
+\textbf{Guarantee:} a failed gate, an ambiguous comparison or a bad gadget spoils
+only the outputs charged to it, and a small fraction $\theta$ of spoiled outputs
+with bounded error raises the root-mean-square error by at most
+$B\sqrt\theta$ (Lemma~\ref{lem:rms}).
+\end{construction}
+
+\subsection*{C12. Decoding by rounding}
+\begin{construction}{C12: from a point to a word}
+\textbf{Guarantee:} if $x$ is within normalized distance $r$ of a binary word $e$,
+then rounding $x$ at $1/2$ gives a word within relative Hamming distance $4r^2$ of
+$e$ (Lemma~\ref{lem:round}).
+\end{construction}

@@ -1,0 +1,86 @@
+\section{What is machine-checked}\label{sec:lean}
+
+The Lean~4 files live in \texttt{PcpForPpadFormalizationAndCleanup/} of the
+accompanying project (Lean \texttt{v4.36.0}, Mathlib \texttt{v4.36.0}) and are
+built by \texttt{lake build}. They contain no \texttt{sorry} and depend only on
+Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}). The formalization checks \emph{selected key lemmas}, not
+the main theorem end to end. Each lemma is stated in an abstract form that
+isolates the mathematical content from the bookkeeping of the construction.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+Paper statement & Lean declaration(s) & What is assumed / left out\\
+\midrule
+\endhead
+Lemma~\ref{lem:totality} (totality), rounding step &
+\ld{Gate.sat_of_round}, \ld{totality_of_fixed_point}, \ld{roundMesh_close} &
+Existence of the fixed point (Brouwer, not in Mathlib) and the size count.\\
+Lemma~\ref{lem:prefix} (prefixes) &
+\ld{exists_validPrefix_iff}, \ld{ValidPrefix.eq_trunc}, \ld{validPrefix_mono}, \ld{first_obstruction} &
+Abstract rule/comparison model in which the circuits $S,P$ are parameters. The
+equivalences $k_{\mathrm f}(y)=h\iff P(S(y))=y$ and $k_{\mathrm r}(y)=h\iff S(P(y))=y$
+need the concrete transcript layout and are not formalized.\\
+Lemma~\ref{lem:macrograph}, endpoint analysis &
+\ld{EOLInstance.missing_successor_solution}, \ld{EOLInstance.missing_predecessor_solution}, \ld{EOLInstance.source_is_exception} &
+The tape/stage combinatorics (reciprocity, boundary agreement), and that $v_*$
+is the \emph{only} exceptional endpoint. $S,P$ are arbitrary maps, not circuits.\\
+Lemma~\ref{lem:remainder} (remainder trick) &
+\ld{modByMonic_X_pow_sub_one_eq_zero_iff}, \ld{card_filter_eval_eq_zero_le} &
+Nothing: fully general over fields.\\
+Lemma~\ref{lem:diff-closure}, degree drop &
+\ld{prod_add_sub_prod}, \ld{totalDegree_increment_le} &
+Only products of affine factors; the certified programs themselves are not modelled.\\
+Lemma~\ref{lem:outer-uncertainty}, final inequality &
+\ld{uncertainty_halves} &
+The spectral counting that gives $2\lambda^2u/(\delta_1/2-u)^2$.\\
+Lemma~\ref{lem:replica-contraction} &
+\ld{replica_contraction}, \ld{replica_contraction_clip} &
+Nothing: proved abstractly, then in the concrete replica space with clipping.\\
+Replica mean and clipping &
+\ld{starProjection_replicaConst}, \ld{clipE_nonexpansive}, \ld{clipE_mem_replicaConst} &
+Nothing.\\
+Lemma~\ref{lem:coarse-sync}, last step &
+\ld{coarse_sync} &
+Only the inequality $\kappa\nrep{X-\bar X}\le\nrep{X-AX}$; the direct-cone and
+charging bounds that feed it are interfaces.\\
+Lemma~\ref{lem:rms} (charging) &
+\ld{sum_sq_le_of_few_bad}, \ld{rms_le_of_few_bad} &
+Nothing.\\
+Choice of $\eps,\delta$ &
+\ld{budgets_satisfiable} &
+Real (not necessarily rational) witnesses; the other constraints in~\eqref{eq:eps-delta} are not included.\\
+Lemma~\ref{lem:fine-residual}, last step &
+\ld{fine_budget_closes} &
+The bound on $E_{\rm res}$ before the last step.\\
+Theorem~\ref{thm:proximity} &
+\ld{endpoint_proximity} &
+The field's displacement property and the fine-residual bound, as hypotheses.\\
+Lemma~\ref{lem:round} (rounding) &
+\ld{card_round_ne_le}, \ld{rel_hamming_round_le} &
+Nothing.\\
+\bottomrule
+\end{longtable}}
+
+\paragraph{What the checks found.} No errors in the checked statements. The
+formal proofs made two implicit side conditions explicit, both harmless:
+Lemma~\ref{lem:replica-contraction} needs $\kappa\le1$ (here $\kappa=1/100$), and
+the existence of $\eps,\delta$ uses $B_1\ge0$, so that $d_{\rm sync}>0$ follows from
+$4\beta B_1/\kappa<d_{\rm sync}/2$. Checking the outer correction inequality also
+shows it has slack: the same computation gives $u/8$, not just $u/2$.
+
+\paragraph{Consistency between this document and the Lean files.} Every Lean
+name printed here resolves to a declaration of the library, every
+\texttt{Paper:} label in a Lean docstring is a label of this document, and the
+line numbers in the links are regenerated from the Lean sources by
+\texttt{gen\_lean\_index.py}. Each box after a statement lists the declarations
+that prove it, plus the definitions they use.
+
+\paragraph{Good next targets.} The remaining full proofs in this document that
+could be formalized with moderate effort are: the reciprocity and boundary
+agreement of the four-phase schedule (finite combinatorics), the
+Margulis--Gabber--Galil gap~\eqref{eq:replica-gap} (an all-modulus proof exists
+in Isabelle~\cite{MGG}), and the displacement property of the radial field for a
+single straight segment.

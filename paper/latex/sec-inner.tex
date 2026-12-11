@@ -1,0 +1,211 @@
+\section{Step 4: the inner port and the robust decision gadget}\label{sec:inner}
+
+\emph{All notation in this section is local to the inner construction}: the
+fields, groups and path labels below are unrelated to those of
+Section~\ref{sec:outer} (see the glossary, Section~\ref{sec:glossary}).
+
+\subsection{What the outer construction needs}
+
+The outer construction computes many small Boolean functions (``read these
+$k$ symbols, correct them for $t$ rounds, output one bit of the proposed
+neighbour''). Each such function has a bounded number $k$ of $L$-bit inputs
+and circuit size $\poly(L)$. We need to realize each one as a generalized
+circuit that (1) reads its inputs from \emph{noisy physical values} of a fixed
+binary encoding $\Enc$ of the symbols, and (2) gives the right answer even if a
+constant fraction of its own gates fail.
+
+\begin{theorem}[Standardized ports and robust decisions]\label{thm:port}
+For every fixed exponent allowance $c_{\rm allow}$ there are a cutoff
+$L_{\rm port}$ and a uniform family of injective encodings
+\[
+ \Enc:\{0,1\}^L\to\{0,1\}^{S_0},\qquad S_0=\poly(L),
+\]
+with fixed relative distance $d_B>0$, such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textbf{Simple encoding.} Every bit of $\Enc(s)$ is a multilinear
+ $\F_2$-polynomial of degree $\le10$ in the bits of $s$, with coefficients
+ computable in $\poly(L)$ time; the degree bound does not depend on
+ $c_{\rm allow}$. Encoding and exact recovery from a fixed positive radius are
+ deterministic polynomial-time.
+\item \textbf{Local testability.} A perfectly complete tester makes a bounded
+ number of queries. For every fixed $a>0$ there are $\theta_B(a)>0$ and a cutoff
+ $L_B(a)$ such that, for $L\ge L_B(a)$, rejection below $\theta_B(a)$ implies
+ distance $<a$ from the code; distance $a$ implies rejection $\le C_Ba$ (for a
+ fixed constant $C_B$). Every query has bounded density on every branch: each
+ position is queried with probability $O(1/S_0)$.
+\item \textbf{Robust decisions.} A radius $0<\nu_B<d_B/4$ is fixed with the
+ encoding, before any arity. Then fix an arity $k$, a size factor $C_f$, and an
+ output loss $\upsilon>0$. For all large enough $L$, every one-bit Boolean
+ function $f$ of at most $k$ strings of length $L$, given by a circuit of size
+ $\le C_fL^{c_{\rm allow}}$, has a generalized subcircuit with $\le C_gG_0$
+ gates and $W$ designated output wires, $c_gG_0\le W\le C_gG_0$. Here
+ $G_0=\poly(L)$ is the common \emph{size scale} of all gadgets, and
+ $c_g,C_g,C_{\rm occ}$ are fixed constants. Inputs are blocks of physical
+ reads $X=3x-1$ compared with a public threshold $\xi\in[2/5,3/5]$ (an
+ \emph{external comparison occurrence} is one such Less gate); each port
+ position is read at most $C_{\rm occ}G_0/S_0$ times over all hypothetical
+ branches.
+
+ \textbf{Soundness.} There are fixed $\delta_g,\gamma_g,\eps_g>0$ such that:
+ if $y_j$ are words with $\dist(y_j,\Enc(s_j))\le\nu_B$, the physical margin
+ is $\omega>0$ (the gap by which a physical read must clear $\xi$ to count as
+ reliable), $\eps\le\eps_g$ and $\eps<\omega/1000$, and at most
+ $\gamma_gG_0$ external comparison occurrences fail to lie on the side of $\xi$
+ given by $y_j$ with gap $>\omega$, then \emph{every} internal assignment with
+ at most $\delta_gG_0$ failed gates makes all but $\upsilon W$ designated wires
+ correct near-bits for $f(s_1,\ldots,s_k)$. (A wire carries a \emph{near-bit} for
+ $b\in\{0,1\}$ if its value lies in $[0,\eps]$ when $b=0$ and in $[1-\eps,1]$ when
+ $b=1$: exactly the values that Boolean gates read as $b$.)
+\end{enumerate}
+The port and $\nu_B$ do not depend on $k,C_f,\upsilon$; the later constants
+may, but not on $L$, $\xi$ or $\omega$.
+\end{theorem}
+
+\begin{intuition}
+The essential quantifier order: the \emph{code} and its \emph{radius} are
+fixed first, and only afterwards do we learn how many inputs a function has.
+This matters because the outer construction chooses its number of correction
+rounds (hence its arity) after the port exists.
+\end{intuition}
+
+\subsection{The inner path}
+
+The gadget for $f$ is a miniature copy of the whole PCP-for-PPAD idea, applied
+to the \emph{computation of $f$}.
+
+\paragraph{Parameters.} Choose $c_0>c_{\rm allow}+5$ and put $n'=(L+2)^{c_0}$
+(a bound on the size of the computations the inner path must carry),
+$h=\Theta((\log n')^{1/4})$ a power of two, $H=\F_h$, $q=h^v$ for a fixed large
+$v$; let $\ell$ be the least integer coprime to $v$ with
+$h^\ell\ge(n')^3+3$; then $K_1=\F_{h^\ell}$, $K=\F_{q^\ell}$,
+$C=K_1^\times$ (a cyclic group with generator $\gamma$; its elements are the
+frames), $M=h^\ell-1=\abs C$ (the number of stages), and $D=\ell^2-1$ (the
+degree bound for the polynomial charts below). Then $\ell=\Theta(\log n'/\log\log n')$
+and $\abs K=(n')^{O(1)}$.
+
+\paragraph{The graph.} For each tuple $s=(s_1,\ldots,s_k)$ of read-only inputs,
+the graph is a single path whose vertices record a computation of $f(s)$ on a
+tape $b$ with work bits, read-only input bits and ``legacy'' bits (bits that
+record the previous stage, playing the role of the second tape of the
+macrograph). An extended
+label is $(c,b,\eta,t)$ with frame $c\in C$, mode $\eta$ and progress
+$0\le t\le q-1$; as in the outer construction, progress increases in pre mode,
+a macro edit is applied at the top, progress decreases in post mode, and the
+frame advances by $c\mapsto\gamma c$.
+
+\begin{lemma}[Endpoints and output]\label{lem:inner-path}
+For each $s$, the labels with read-only tuple $s$ form a single directed path.
+Its source and immediate successor are
+$(\gamma^{-1},b_0(s),1,q-1)$ and $(\gamma^{-1},b_0(s),1,q-2)$, where $b_0(s)$
+has blank work; its other endpoint is the full pre label at stage $M-1$, where
+the output bit equals $f(s)$.
+\end{lemma}
+
+\paragraph{Algebraic representation.} Each label is stored as a tuple of
+low-degree polynomials (\emph{charts}) over $\F_q$ on a common domain $K^u$,
+together with canonical certificates for all linear conditions, finite
+differences, and ``projection stacks'' for reading individual tape bits. As in
+the outer construction, there is a perfectly complete test with a constant gap,
+a finite derivative closure (at most three degree drops), and local evolution
+by affine pull-backs.
+
+\paragraph{The key design choice: dependency tags.} Every chart gets a tag in
+$\{0,1,\ldots,k\}$: tag $0$ depends only on public data and work bits; tag $i$
+depends only on input $s_i$ and public data of a \emph{standardized one-port
+template}. No equation multiplies two distinct positive tags. As a result, at
+the source and its first successor, the tag-$i$ data coincide literally with
+the corresponding data of the one-input template on $s_i$.
+
+\begin{intuition}
+This is what lets a \emph{single} code $\Enc$ serve every function of every
+arity: the encoding of the inputs is simply the encoding of the source of the
+one-port path. Inside a $k$-ary gadget, the source of the actual path is then
+``virtually'' available from the $k$ external ports.
+\end{intuition}
+
+\orig{\S7 of~\cite{OAI}, summarized in its Lemma ``Inner algebra interface''.}
+
+\subsection{From polynomials to bits}
+
+The polynomial charts are converted into binary words made of \emph{point
+tables}, \emph{line tables} and tables for the needed \emph{products}
+(binary bilinear forms of two field values). The binary interface provides a
+tester with a fixed gap, and, most importantly, \emph{average correction at a
+fixed radius}:
+
+\begin{lemma}[Inner binary interface, the key property]\label{lem:inner-binary}
+One radius $\rho>0$, fixed by the template before any request accuracy or
+density, allows every fixed average error $\eta>0$ for bit requests of any
+fixed bounded density. For product blocks the density bound is on the joint
+pair of indices. At the source and its first successor, a positive-tag point or
+line bit has Boolean degree $\le3$ in that port's input, and a product bit has
+degree $\le6$.
+\end{lemma}
+
+The correction guarantee is averaged over requested coordinates; arbitrarily
+accurate correction at \emph{every} individual coordinate is neither claimed
+nor needed. The proof uses the corrected scalar line test and two
+group-theoretic inputs (cited in~\cite{OAI}) and proves vector replacement,
+affine expansion and average correction directly.
+
+\orig{\S8 of~\cite{OAI}, Lemma ``Inner binary interface''.}
+
+\subsection{The port}
+
+Take the one-port path with a trivial computation (the \emph{dummy template}),
+with source $a_s$ and successor $a_s^+$. Let $\mathcal W_{\rm dum}$ be the
+map that writes a label of this template as its binary word (Lemma~\ref{lem:inner-binary}),
+of length $m_{\rm dum}$, and define
+\[
+ \Enc(s)=\bigl(\mathcal W_{\rm dum}(a_s),\ \mathcal W_{\rm dum}(a_s^+)\bigr),
+ \qquad S_0=2m_{\rm dum}.
+\]
+
+\begin{proposition}[Fixed dummy port]\label{prop:dummy-port}
+$\Enc$ has polynomial length and constant relative distance; each output bit
+is a multilinear $\F_2$-polynomial of degree $\le6$ in $s$ (within the bound $10$ of Theorem~\ref{thm:port}(i)); it is locally
+testable as in Theorem~\ref{thm:port}(ii); it has exact polynomial-time decoding
+at a fixed radius, and a fixed $0<\nu_B<d_B/4$ such that from any word
+within $\nu_B$ of $\Enc(s)$ either half supplies bits of its canonical word
+with any fixed average accuracy under any bounded-density request law. All of
+this is fixed before the arity, size factor and number of correction rounds.
+\end{proposition}
+
+\begin{proofsketch}
+Distance comes from the inner code applied to each half. The tester mixes the
+ordinary valid-label testers on both halves with checks that the location
+(legacy, mode, progress, frame) is the specified one and that both halves carry
+the same input track. Degree $\le3$ for point/line bits and $\le6$ for product
+bits follows because, at these fixed labels, everything except $s$ is public
+and all certificate operations are $\F_2$-linear. Coefficients are found by
+Möbius inversion from the $O(L^6)$ evaluations on inputs of weight $\le6$.
+\end{proofsketch}
+
+\subsection{The decision gadget}
+
+Fix the arity $k$, a function $f$, and port words $y_i$ within $\nu_B$ of
+$\Enc(s_i)$. The gadget is a generalized circuit that runs the
+replica-and-field construction of Section~\ref{sec:assembly} on the inner path
+for the \emph{fixed} tuple $s$:
+\begin{itemize}
+\item \textbf{Virtual source.} By the tag correspondence, any bit of the true
+ source $w_*(s)$ or its successor is available, to any fixed average accuracy,
+ from the external ports (Lemma ``Source correspondence and virtual access'').
+\item \textbf{Validation against the true tuple.} The binary tester recognizes
+ the union of paths over all tuples; a seed is additionally compared, input
+ track by input track, with the external ports, so that accepted seeds lie
+ near the path for the actual $s$.
+\item \textbf{Geometry.} Lemma~\ref{lem:geo-procedures} supplies the field
+ estimator. The geometric construction forces the replica mean near the unique
+ sink, where a positive fraction of the encoded coordinates reveal $f(s)$;
+ these are the $W$ designated outputs.
+\item \textbf{Robustness.} Replicas on $(\mathbb Z/q_g\mathbb Z)^2$ (with $q_g^2$ replicas per coordinate) are averaged
+ with the half-lazy Margulis--Gabber--Galil operator, giving the replica gap
+ $\norm{AD}\le(1-\kappa)\norm D$ with $\kappa=1/100$; every output has its own
+ estimator circuit, and every external read is routed to its own replica with
+ bounded load. The same synchronization, charging and clipped-mean argument as
+ in Section~\ref{sec:assembly} then proves soundness.
+\end{itemize}
+
+\orig{\S9 of~\cite{OAI}. Theorem~\ref{thm:port} is Theorem ``Standardized
+ports and robust decisions'' in \S6 and is proved in \S\S7--9.}

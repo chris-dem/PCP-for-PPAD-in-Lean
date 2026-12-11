@@ -1,0 +1,104 @@
+\section{Reference material}\label{sec:reference}
+
+\subsection{Notation glossary}\label{sec:glossary}
+
+The original reuses several letters at the two scales, and several were
+renamed here to avoid clashes ($J$ for the replica projection became $\bar{\cdot}$,
+the outer group $G_0=\F_2^r$ is written $\F_2^r$, the neighbour count $q$ became
+$\abs\Pi$, the gadget replica side $b$ became $q_g$). The last column says
+where each symbol is defined.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.6cm}l@{}}
+\toprule
+Symbol & Meaning & Defined in\\
+\midrule
+\endhead
+\multicolumn{3}{@{}l}{\textit{global}}\\
+$N$, $n$ & length of the \EOL{} instance; number of input bits of $S,P$ & Def.~\ref{def:eol}\\
+$M$ & encoding length of a generalized circuit (bits of its description) & Def.~\ref{def:gcircuit}\\
+$V,T$ & nodes and gates of a generalized circuit & Def.~\ref{def:gcircuit}\\
+$\ell_N$ & $\lceil\log_2(N+2)\rceil$ & \S\ref{sec:prelim}\\
+$C,c$ & fixed constants, value may change between statements & \S\ref{sec:prelim}\\
+$\eps,\delta$ & gate tolerance; allowed fraction of failed gates & Thm.~\ref{thm:main}\\
+$A,b,p$ & size constant and exponent; polynomial bounding assignment length & Thm.~\ref{thm:main}\\
+$q$ (totality) & mesh denominator $\lceil20/\eps\rceil$ & Lem.~\ref{lem:totality}\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{macrograph}}\\
+$h=2^\ell$, $[h]$ & padded number of tape positions; $\{0,\ldots,h-1\}$ & \S\ref{sec:macrograph}\\
+$b=(A,E^A,B,E^B)$ & logical tape: two contents, two occupations & \S\ref{sec:macrograph}\\
+$\pi_{\mathrm f},\pi_{\mathrm r}$ & forward and reconstruction orders on positions & \S\ref{sec:macrograph}\\
+$\inp_S,\outp_S,\inp_P,\outp_P$ & bits of a tape at the inputs / designated outputs of $S$, $P$ & \S\ref{sec:macrograph}\\
+$Q_x,\ U_y,\ V_y$ & valid transcript; forward and reconstruction templates & \S\ref{sec:macrograph}\\
+$k_{\mathrm f}(y),k_{\mathrm r}(y)$ & largest valid forward / reconstruction prefix length & Lem.~\ref{lem:prefix}\\
+$s$, $c$ & stage in $\mathbb Z/4h$; start frame of a step & \S\ref{sec:macrograph}\\
+$F_c,R_c,h_\sigma(c)$ & forward/reverse proposals; additive edit vector & Lem.~\ref{lem:macrograph}\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{outer}}\\
+$r,\ M_o=2^r$ & $r\approx\log_2 h$, so $M_o=O(N)$ & \S\ref{sec:outer}\\
+$H,\ \Gamma$ & $\prod_{a=1}^3\mathrm{PGL}_2(\F_{p_a})$; index group $\F_2^r\rtimes H$ & \S\ref{sec:outer}\\
+$J,\ U$ & field $\F_{p^4}$ of the outer code; payload vector space & \S\ref{sec:outer}\\
+$d,\lambda,\delta_1,C_0$ & Cayley degree and local code length; spectral bound; local distance; agreement constant & Thm.~\ref{thm:outer-codes}\\
+$a_i,b_j,\alpha_i,\beta_j$ & A- and B-generators of $\Gamma$; twists & \S\ref{sec:outer}\\
+$L,\ C_L,\ C_{\rm base}$ & symbol length $(\ell_N+C_{\rm base})^{C_L}$ & Thm.~\ref{thm:outer-rep}\\
+$R_v,\ \Pi,\ \rej$ & canonical raw word; neighbour list; tester rejection probability & \S\ref{sec:outer}\\
+$\delta_{\rm raw},\rho_{\rm raw}$ & distance of raw words; global recovery radius & Thm.~\ref{thm:outer-rep}\\
+$c_{\rm raw},\ Q,\ C_t$ & exponent of raw circuits; corrector neighbourhood bound; cost after $t$ rounds & Thm.~\ref{thm:outer-rep}\\
+$d_2$, primary & degree bound; slot whose payload is a product of factor occurrences & Lem.~\ref{lem:outer-wiring}\\
+$\widehat D,\ L_j$ & Walsh transform of array $D$; Lagrange polynomial at position $j$ & \S\ref{sec:outer}\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{geometry}}\\
+$m,\ d_*$ & block length of vertex encodings; their separation & \S\ref{sec:geometry}\\
+$\nb\cdot,\ \dist$ & $\nb U^2=\frac1m\sum_jU_j^2$; distance to a set in this norm & \S\ref{sec:geometry}\\
+$\mathcal B,\ \mathcal L,\ \mathcal E$ & cube $[-1,2]^{4m}$, union of curves, desired endpoints & \S\ref{sec:geometry}\\
+$a_0$, $H_*$ & fillet radius; start of the path, end of the special vertical & \S\ref{sec:geometry}\\
+$\tau$ & tube radius; endpoints are found within $10\tau$ & Thm.~\ref{thm:geometry}\\
+$B_1,c_*,\beta_0$ & field bound, displacement constant, maximal step & Thm.~\ref{thm:geometry}\\
+$\beta$ & step size of the update $X\mapsto X+\beta v(X)$ & \S\ref{sec:assembly}\\
+$\Phi,\ Z,\ T,\ \mathbf e,\ \mu$ & radial field; closest curve point; tangent; default direction; mean of block 4 & \S\ref{sec:geometry}\\
+$\xi$, seeds & rounding threshold in $[2/5,3/5]$; rounded blocks $y_1,y_2$ & \S\ref{sec:geometry}\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{inner}}\\
+$\Enc,\ S_0$ & port encoding and its length $\poly(L)$ & Thm.~\ref{thm:port}\\
+$d_B,\ \nu_B$ & port distance; port radius (fixed before arity) & Thm.~\ref{thm:port}\\
+$G_0,\ W$ & gadget size scale $\poly(L)$; number of designated outputs & Thm.~\ref{thm:port}\\
+$c_{\rm allow},k,C_f,\upsilon$ & exponent allowance; arity; size factor; output loss & Thm.~\ref{thm:port}\\
+$\delta_g,\gamma_g,\eps_g,\omega$ & gadget failure fraction, spoiled-read fraction, tolerance; physical margin & Thm.~\ref{thm:port}\\
+near-bit & value in $[0,\eps]$ (for $0$) or $[1-\eps,1]$ (for $1$) & Thm.~\ref{thm:port}\\
+$h,H,q,\ell,K,C,M,D$ & \emph{reset}: inner field and grid parameters, degree bound $D$ & \S\ref{sec:inner}\\
+$(c,b,\eta,t)$ & inner extended label (frame, tape, mode, progress) & \S\ref{sec:inner}\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{assembly}}\\
+$X_{ir},\ \bar X,\ Y^\perp$ & physical replica values; replica means (original: $JX$); $Y-\bar Y$ & \S\ref{sec:assembly}\\
+$R,\ q_R,\ K_c,\ T_{\rm tap}$ & replicas per coordinate; $\sqrt R$; cohort size; tapes & \S\ref{sec:assembly}\\
+$A_{\rm rep},\ \kappa$ & replica averaging operator; its gap $1/100$ & \eqref{eq:replica-gap}\\
+$\nrep\cdot$ & replica norm, $\nrep Y^2=\frac1{mR}\sum_{i,r}Y_{ir}^2$ & \S\ref{sec:assembly}\\
+$r_B,\ \rho_{\rm dec}$ & port decoding radius; global decoding radius $r_B\rho_{\rm raw}/2$ & \S\ref{sec:assembly}\\
+$H_{\rm out},B_{\rm out}$ & direct read slots; hypothetical gadget invocations & \S\ref{sec:assembly}\\
+$p^*,n^*$ & positive and negative parts of $\widehat v/B_1$ & \S\ref{sec:assembly}\\
+$C_{\rm ar},C_{\rm tot}$ & direct-cone error constant; cones per gate & Lem.~\ref{lem:direct-cone},~\ref{lem:charges}\\
+$\eta_0,\ D_{\rm grid}$ & tape tolerance; lower bound on grid sizes & \S\ref{sec:assembly}\\
+$d_{\rm sync},\ q_0$ & synchronization radius; budget for the unstable fraction & \S\ref{sec:assembly}\\
+\bottomrule
+\end{longtable}
+
+\subsection{Map to the original preprint}\label{sec:map}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+This document & Original~\cite{OAI} & Treatment here\\
+\midrule
+\S\ref{sec:intro} Introduction & \S1 (opening) & rewritten\\
+\S\ref{sec:prelim} Problems, main theorem & \S1.1--1.2; totality from \S6 & full, with proofs\\
+\S\ref{sec:overview} Proof in one sitting & \S1.3 & rewritten and expanded\\
+\S\ref{sec:constructions} Key constructions & all & new: catalogue of C1--C12\\
+\S\ref{sec:macrograph} Macrograph & \S2 & full, with proofs\\
+\S\ref{sec:outer} Outer representation & \S\S3--5 & interfaces + sketches\\
+\S\ref{sec:geometry} Geometry & \S10 & interfaces + sketches\\
+\S\ref{sec:inner} Inner port and gadget & \S\S7--9 & interfaces + sketches\\
+\S\ref{sec:assembly} Assembly and decoding & \S6 & main argument in full; two lemmas merged\\
+\S\ref{sec:consequences} Consequences & \S11, Appendix A & statements, summarized\\
+\S\ref{sec:lean} Machine-checked lemmas & (none) & new: Lean~4 index\\
+\bottomrule
+\end{tabular}
+\end{center}

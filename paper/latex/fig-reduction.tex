@@ -1,0 +1,130 @@
+% Overview of the whole reduction R (top) and the decoder D (bottom).
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  panel/.style={draw=black!60,rounded corners=3pt,fill=#1,minimum width=2.36cm,minimum height=2.2cm},
+  ttl/.style={font=\scriptsize\bfseries,align=center},
+  sz/.style={font=\tiny,align=center,text=black!75,text width=2.6cm},
+  fwd/.style={-{Stealth[length=2.2mm]},very thick,blue!60!black},
+  bwd/.style={-{Stealth[length=2.2mm]},very thick,green!45!black},
+  dec/.style={draw=green!45!black,rounded corners=2pt,fill=green!5,font=\tiny,align=center,text width=2.2cm,minimum height=1.05cm},
+  vtx/.style={circle,fill=black!70,inner sep=0pt,minimum size=3.2pt},
+  ed/.style={-{Stealth[length=1.1mm]},thin}]
+% ---------- panel centres ----------
+\foreach \i/\c in {1/orange!6,2/orange!6,3/orange!6,4/blue!5,5/green!6,6/gray!8}{
+  \node[panel=\c] (P\i) at ({(\i-1)*2.6},0) {};}
+% ---------- titles ----------
+\node[ttl,above=1pt] at (P1.north) {\EOL{}};
+\node[ttl,above=1pt] at (P2.north) {macrograph \S\ref{sec:macrograph}};
+\node[ttl,above=1pt] at (P3.north) {outer words \S\ref{sec:outer}};
+\node[ttl,above=1pt] at (P4.north) {binary words \S\ref{sec:inner}};
+\node[ttl,above=1pt] at (P5.north) {field \S\ref{sec:geometry}};
+\node[ttl,above=1pt] at (P6.north) {circuit \S\ref{sec:assembly}};
+% ---------- panel 1: EOL graph ----------
+\begin{scope}[shift={(P1.center)}]
+ \node[vtx,fill=blue!70!black,label={[font=\tiny,inner sep=1pt]left:$0^n$}] (a) at (-0.75,0.75) {};
+ \node[vtx] (b) at (-0.2,0.85) {}; \node[vtx] (c) at (0.3,0.55) {};
+ \node[vtx] (d) at (0.7,0.75) {};
+ \node[vtx,fill=red!80!black,label={[font=\tiny,inner sep=1pt,text=red!70!black]right:sink}] (e) at (0.55,0.15) {};
+ \draw[ed] (a)--(b); \draw[ed] (b)--(c); \draw[ed] (c)--(d); \draw[ed] (d)--(e);
+ \node[vtx] (f) at (-0.65,-0.3) {}; \node[vtx] (g) at (-0.15,-0.05) {}; \node[vtx] (h) at (-0.2,-0.6) {};
+ \draw[ed] (f)--(g); \draw[ed] (g)--(h); \draw[ed] (h)--(f);
+ \node[vtx,fill=red!80!black] (i) at (0.2,-0.45) {}; \node[vtx,fill=red!80!black] (j) at (0.75,-0.65) {};
+ \draw[ed] (i)--(j);
+\end{scope}
+% ---------- panel 2: two tapes ----------
+\begin{scope}[shift={(P2.center)}]
+ \node[font=\tiny] at (-0.92,0.6) {$A$}; \node[font=\tiny] at (-0.92,0.05) {$B$};
+ \fill[blue!25] (-0.8,0.45) rectangle (0.9,0.75); \draw (-0.8,0.45) rectangle (0.9,0.75);
+ \node[font=\tiny] at (0.07,0.6) {$Q_x$};
+ \fill[orange!40] (-0.8,-0.1) rectangle (0.15,0.2); \draw (-0.8,-0.1) rectangle (0.9,0.2);
+ \node[font=\tiny] at (-0.33,0.05) {$Q_y$};
+ \draw[-{Stealth[length=1mm]},red!70!black,thick] (0.2,0.33)--(0.2,0.22);
+ \node[font=\tiny,text=red!70!black] at (0.55,0.33) {1 bit};
+ \node[font=\tiny] at (0,-0.55) {stage $s\in\mathbb Z/4h$};
+\end{scope}
+% ---------- panel 3: symbols over Gamma ----------
+\begin{scope}[shift={(P3.center)}]
+ \foreach \x in {0,...,6}{\foreach \y in {0,...,3}{
+   \fill[orange!20] (-0.95+\x*0.27,-0.4+\y*0.27) rectangle ++(0.23,0.23);}}
+ \fill[orange!70] (-0.95+3*0.27,-0.4+2*0.27) rectangle ++(0.23,0.23);
+ \foreach \px/\py in {1/3,5/2,3/0,6/1}{
+   \fill[orange!45] (-0.95+\px*0.27,-0.4+\py*0.27) rectangle ++(0.23,0.23);
+   \draw[orange!60!black,thin] (-0.95+3*0.27+0.115,-0.4+2*0.27+0.115) -- (-0.95+\px*0.27+0.115,-0.4+\py*0.27+0.115);}
+ \node[font=\tiny] at (0,-0.72) {symbols $s_k$, $k\in\Gamma$};
+\end{scope}
+% ---------- panel 4: bits ----------
+\begin{scope}[shift={(P4.center)}]
+ \foreach \x in {0,...,3}{\fill[orange!20] (-0.9+\x*0.5,0.55) rectangle ++(0.42,0.3);}
+ \fill[orange!70] (-0.9+1*0.5,0.55) rectangle ++(0.42,0.3);
+ \draw[blue!60!black,thin] (-0.4,0.55)--(-0.95,0.05); \draw[blue!60!black,thin] (0.02,0.55)--(0.95,0.05);
+ \foreach \b [count=\n from 0] in {1,0,1,1,0,0,1,0,1,1,1}{
+   \fill[blue!15] (-0.95+\n*0.158,-0.25) rectangle ++(0.15,0.3);
+   \node[font=\fontsize{4}{4}\selectfont\ttfamily] at (-0.95+\n*0.158+0.075,-0.1) {\b};}
+ \node[font=\tiny] at (0.02,0.25) {$\Enc$};
+ \node[font=\tiny] at (0,-0.65) {$E_w\in\{0,1\}^m$};
+\end{scope}
+% ---------- panel 5: cube with path and field ----------
+\begin{scope}[shift={(P5.center)}]
+ \draw[black!50] (-0.95,-0.85) rectangle (0.95,0.85);
+ \foreach \x in {-0.75,-0.35,...,0.85}{\foreach \y in {-0.6,-0.2,...,0.75}{
+   \draw[-{Stealth[length=0.6mm]},black!30,thin] (\x,\y) -- ++(-0.11,-0.11);}}
+ \draw[very thick,rounded corners=4pt,green!40!black] (-0.7,-0.4) -- (0.6,-0.4) -- (0.6,0.6) -- (-0.3,0.6);
+ \fill[blue!70!black] (-0.7,-0.4) circle (1.6pt);
+ \node[star,star points=5,fill=red!80!black,inner sep=0pt,minimum size=6pt] at (-0.3,0.6) {};
+ \foreach \t in {0.2,0.5}{\draw[-{Stealth[length=1mm]},green!40!black,thick] (-0.7+\t*1.3,-0.4) -- ++(0.18,0);}
+ \draw[-{Stealth[length=1mm]},green!40!black,thick] (0.6,0.05) -- ++(0,0.18);
+\end{scope}
+% ---------- panel 6: replicas + expander + gadget ----------
+\begin{scope}[shift={(P6.center)}]
+ \foreach \x in {0,...,3}{\foreach \y in {0,...,3}{
+   \node[circle,draw=black!60,fill=white,inner sep=0pt,minimum size=4pt] (r\x\y) at (-0.85+\x*0.28,0.0+\y*0.28) {};}}
+ \foreach \x/\y/\u/\v in {0/0/1/2,1/1/3/0,2/3/0/1,3/2/1/3,0/3/2/2,1/0/2/1,3/1/0/2}{
+   \draw[black!35,thin] (r\x\y)--(r\u\v);}
+ \node[font=\tiny] at (-0.35,-0.3) {replicas of $X_i$};
+ \node[draw,rounded corners=1pt,fill=blue!10,font=\tiny,align=center,inner sep=1.5pt] (gd) at (0.62,0.55) {decision\\gadget};
+ \foreach \px/\py in {0.35/0.05,0.85/0.12,0.5/-0.55,-0.75/-0.7}{
+   \node[text=red!80!black,font=\scriptsize\bfseries] at (\px,\py) {$\times$};}
+\end{scope}
+% ---------- forward arrows ----------
+\foreach \i/\j/\lab in {1/2/\S\ref{sec:macrograph},2/3/\S\ref{sec:outer},3/4/\S\ref{sec:inner},4/5/\S\ref{sec:geometry},5/6/\S\ref{sec:assembly}}{
+  \draw[fwd] (P\i.east) -- (P\j.west);}
+% ---------- sizes ----------
+\node[sz,below=2pt] at (P1.south) {circuits $S,P$ on $n$ bits;\\input size $N$};
+\node[sz,below=2pt] at (P2.south) {one edge becomes $4h$\\one-bit steps, $h=O(N)$};
+\node[sz,below=2pt] at (P3.south) {$N\polylog N$ symbols,\\each of $L=\polylog N$ bits};
+\node[sz,below=2pt] at (P4.south) {$s_k\mapsto\Enc(s_k)$,\\$S_0=\poly(L)$ bits each};
+\node[sz,below=2pt] at (P5.south) {$X\mapsto\clip(X+\beta v(X))$\\on the cube $[-1,2]^{4m}$};
+\node[sz,below=2pt] at (P6.south) {$N\polylog N$ gates;\\\textcolor{red!70!black}{a $\delta$ fraction may fail}};
+% ---------- reduction label ----------
+\draw[fwd] (-1.2,1.75) -- (14.2,1.75);
+\node[fill=white,font=\small\bfseries,text=blue!60!black,inner sep=2pt] at (6.5,1.75) {reduction $R$: deterministic, polynomial time};
+% ---------- decoder row ----------
+\node[dec] (D6) at ($(P6.center)+(0,-3.0)$) {acceptable $x$:\\all but $\delta\abs T$ gates\\$\eps$-satisfied};
+\node[dec] (D5) at ($(P5.center)+(0,-3.0)$) {replica means $\bar X$\\within $10\tau$ of an\\endpoint (Thm.~\ref{thm:proximity})};
+\node[dec] (D4) at ($(P4.center)+(0,-3.0)$) {round $\bar X$: a word\\close to $E_w$\\(Lem.~\ref{lem:round})};
+\node[dec] (D3) at ($(P3.center)+(0,-3.0)$) {decode ports, then\\raw decoder: label $w$\\(Thm.~\ref{thm:outer-rep}(v))};
+\node[dec] (D2) at ($(P2.center)+(0,-3.0)$) {$w$ is a macrograph\\endpoint $\neq v_*$\\(Lem.~\ref{lem:macrograph})};
+\node[dec,fill=red!6,draw=red!60!black] (D1) at ($(P1.center)+(0,-3.0)$) {read off\\a nonzero\\\EOL{} solution};
+\foreach \i/\j in {6/5,5/4,4/3,3/2,2/1}{\draw[bwd] (D\i.west) -- (D\j.east);}
+\draw[bwd,dashed] ($(P6.south)+(0,-0.62)$) -- (D6.north);
+\draw[bwd] (14.2,-4.15) -- (-1.2,-4.15);
+\node[fill=white,font=\small\bfseries,text=green!45!black,inner sep=2pt] at (6.5,-4.15) {decoder $D$: polynomial time, needs no knowledge of which gates failed};
+% ---------- the two analysis steps ----------
+\node[font=\tiny,align=center,text=black!70] at ($(D6)!0.5!(D5)+(0,-0.78)$) {replica contraction (Lem.~\ref{lem:replica-contraction})};
+\end{tikzpicture}
+\caption{The whole reduction at a glance. \textbf{Top, left to right (the reduction
+$R$):} an \EOL{} instance is turned into a sparse macrograph whose edges are
+single-bit edits (\S\ref{sec:macrograph}); each macrograph vertex is stored as a
+locally testable, locally evolving word of $N\polylog N$ symbols over the group
+$\Gamma$ (\S\ref{sec:outer}); every symbol is re-encoded in binary by the fixed port
+code $\Enc$ (\S\ref{sec:inner}); the binary words become rounded paths in a cube with
+a displacement field whose only stable points are the desired endpoints
+(\S\ref{sec:geometry}); and the field step is computed by a circuit of replicas,
+cohorts and decision gadgets that tolerates a $\delta$ fraction of failed gates
+(\S\ref{sec:assembly}). \textbf{Bottom, right to left (the decoder $D$):} any
+acceptable assignment is pulled back through the same stages to an \EOL{}
+solution. Sizes under each stage show why the total stays quasilinear: only the
+outer scale depends on $N$, everything local costs $\poly(L)=\polylog N$.}
+\label{fig:reduction}
+\end{figure}
