@@ -1,98 +1,152 @@
 \section{What is machine-checked}\label{sec:lean}
 
 The Lean~4 files live in \texttt{PcpForPpadFormalizationAndCleanup/} of the
-accompanying project (Lean \texttt{v4.36.0}, Mathlib \texttt{v4.36.0}) and are
-built by \texttt{lake build}. They contain no \texttt{sorry} and depend only on
-Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice},
-\texttt{Quot.sound}). The formalization checks \emph{selected key lemmas}, not
-the main theorem end to end. Each lemma is stated in an abstract form that
-isolates the mathematical content from the bookkeeping of the construction.
+accompanying project (Lean \texttt{v4.36.0}, Mathlib \texttt{v4.36.0}, and cslib
+\texttt{v4.36.0} for Boolean circuits) and are built by \texttt{lake build}. They
+contain no \texttt{sorry} and depend only on Lean's standard axioms
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+\emph{Every Lean statement is proved.} Where a Lean theorem relies on something
+that this document proves elsewhere, or that Mathlib lacks, that fact is an
+explicit hypothesis of the theorem: Brouwer's fixed point theorem in
+Lemma~\ref{lem:totality}, the displacement property of the field in
+Theorem~\ref{thm:proximity}, and the direct-cone bounds of
+Lemma~\ref{lem:direct-cone} in Lemmas~\ref{lem:coarse-sync}
+and~\ref{lem:fine-residual}. The formalization covers selected statements, not
+the main theorem end to end. The table below says, for every numbered statement,
+which.
 
-\paragraph{Links between this document and the Lean files.} Every Lean name
-printed in teal is a link: clicking it opens the Lean file at that declaration in
-VS Code. Appendix~\ref{sec:lean-index} lists every Lean declaration with its line
-number and the statement of this document it belongs to. In the Lean files, each
-such declaration's docstring ends with \texttt{Paper:} followed by the \LaTeX{}
-label of that statement. The table below follows the order of this document.
+\paragraph{Links in both directions.} Every Lean name printed in teal is a link:
+clicking it opens the Lean file at that declaration in VS Code.
+Appendix~\ref{sec:lean-index} lists every Lean declaration with its line number
+and the statement it belongs to. In the other direction, the docstring of every
+Lean declaration that belongs to a statement ends with a \texttt{Paper:} line
+naming the \LaTeX{} label of that statement. Below it is a link to the statement's
+number and page in this PDF. Auxiliary declarations are either \texttt{lemma}s or
+say \texttt{Auxiliary} in their docstring, and they carry no \texttt{Paper:} line.
+
+\paragraph{Keeping the two in step.} The script
+\texttt{paper/latex/gen\_lean\_index.py} reads the Lean sources and the \LaTeX{}
+\texttt{.aux} file. It regenerates the line numbers of the links, the appendix,
+the table below, and the PDF links in the Lean docstrings. With
+\texttt{--check}, it fails if any of the following holds:
+\begin{itemize}
+\item a numbered statement has neither a Lean box nor a ``not formalized''
+ marker;
+\item a box names a declaration whose \texttt{Paper:} line omits that statement;
+\item a declaration with a \texttt{Paper:} line appears in no box;
+\item a non-auxiliary declaration has no \texttt{Paper:} line;
+\item a \texttt{Paper:} label does not exist;
+\item the Lean files contain \texttt{sorry};
+\item a generated file is out of date.
+\end{itemize}
+
+\paragraph{Status of every numbered statement.}
 
 {\footnotesize
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
-Paper statement & Lean declaration(s) & What is assumed / left out\\
+Statement & Lean declarations & Status\\
 \midrule
 \endhead
-\multicolumn{3}{@{}l}{\textit{Part II: robust fixed points (Sections~\ref{sec:robust}--\ref{sec:soundness})}}\\
-Lemma~\ref{lem:replica-contraction} &
-\ld{replica_contraction}, \ld{replica_contraction_clip} &
-Nothing: proved abstractly, then in the concrete replica space with clipping.\\
-Replica mean and clipping &
-\ld{starProjection_replicaConst}, \ld{clipE_nonexpansive}, \ld{clipE_mem_replicaConst} &
-Nothing.\\
-Lemma~\ref{lem:coarse-sync}, last step &
-\ld{coarse_sync} &
-Only the inequality $\kappa\nrep{X-\bar X}\le\nrep{X-AX}$; the direct-cone and
-charging bounds that feed it are interfaces.\\
-Lemma~\ref{lem:rms} (charging) &
-\ld{sum_sq_le_of_few_bad}, \ld{rms_le_of_few_bad} &
-Nothing.\\
-Choice of $\eps,\delta$ &
-\ld{budgets_satisfiable} &
-Real (not necessarily rational) witnesses; the other constraints in~\eqref{eq:eps-delta} are not included.\\
-Lemma~\ref{lem:fine-residual}, last step &
-\ld{fine_budget_closes} &
-The bound on $E_{\rm res}$ before the last step.\\
-Theorem~\ref{thm:proximity} &
-\ld{endpoint_proximity} &
-The field's displacement property and the fine-residual bound, as hypotheses.\\
-Lemma~\ref{lem:round} (rounding) &
-\ld{card_round_ne_le}, \ld{rel_hamming_round_le} &
-Nothing.\\
-\midrule
-\multicolumn{3}{@{}l}{\textit{Part III: outer words (Sections~\ref{sec:macrograph}--\ref{sec:evolve})}}\\
-Lemma~\ref{lem:prefix} (prefixes) &
-\ld{exists_validPrefix_iff}, \ld{ValidPrefix.eq_trunc}, \ld{validPrefix_mono}, \ld{first_obstruction} &
-Abstract rule/comparison model in which the circuits $S,P$ are parameters. The
-equivalences $k_{\mathrm f}(y)=h\iff P(S(y))=y$ and $k_{\mathrm r}(y)=h\iff S(P(y))=y$
-need the concrete transcript layout and are not formalized.\\
-Lemma~\ref{lem:macrograph}, endpoint analysis &
-\ld{EOLInstance.missing_successor_solution}, \ld{EOLInstance.missing_predecessor_solution}, \ld{EOLInstance.source_is_exception} &
-The tape/stage combinatorics (reciprocity, boundary agreement), and that $v_*$
-is the \emph{only} exceptional endpoint. $S,P$ are arbitrary maps, not circuits.\\
-Lemma~\ref{lem:remainder} (remainder trick) &
-\ld{modByMonic_X_pow_sub_one_eq_zero_iff}, \ld{card_filter_eval_eq_zero_le} &
-Nothing: fully general over fields.\\
-Lemma~\ref{lem:outer-uncertainty}, final inequality &
-\ld{uncertainty_halves} &
-The spectral counting that gives $2\lambda^2u/(\delta_1/2-u)^2$.\\
-Lemma~\ref{lem:diff-closure}, degree drop &
-\ld{prod_add_sub_prod}, \ld{totalDegree_increment_le} &
-Only products of affine factors; the certified programs themselves are not modelled.\\
-\midrule
-\multicolumn{3}{@{}l}{\textit{Part V: totality (Section~\ref{sec:totality})}}\\
-Lemma~\ref{lem:totality} (totality), rounding step &
-\ld{Gate.sat_of_round}, \ld{totality_of_fixed_point}, \ld{roundMesh_close} &
-Existence of the fixed point (Brouwer, not in Mathlib) and the size count.\\
+\csname @@input\endcsname lean-status-table.tex
 \bottomrule
 \end{longtable}}
 
-\paragraph{What the checks found.} No errors in the checked statements. The
-formal proofs made two implicit side conditions explicit, both harmless:
-Lemma~\ref{lem:replica-contraction} needs $\kappa\le1$ (here $\kappa=1/100$), and
-the existence of $\eps,\delta$ uses $B_1\ge0$, so that $d_{\rm sync}>0$ follows from
-$4\beta B_1/\kappa<d_{\rm sync}/2$. Checking the outer correction inequality also
-shows it has slack: the same computation gives $u/8$, not just $u/2$.
+\paragraph{What the checks found.}
+\begin{itemize}
+\item \emph{An error in an earlier version of this document, found while
+ formalizing the size bound of Lemma~\ref{lem:totality}.} That version wrote
+ only the number $\abs V$ of nodes in binary and claimed $\abs V\le M$. Under such
+ an encoding unused nodes cost nothing, a circuit can have $\abs V\approx2^M$, and
+ the bound $C(M+1)$ of totality fails. The original lists the nodes explicitly;
+ Definition~\ref{def:gcircuit} and Appendix~\ref{sec:encoding} now do too (one bit
+ per node), and the example's length changed from $60$ to $58$.
+\item \emph{A wrong description of $C_{\rm tot}$, found while stating
+ Lemma~\ref{lem:charges}(i).} That version called $C_{\rm tot}$ ``a bound on the
+ number of direct cones that contain any one gate''. Direct cones are in fact
+ disjoint. What the count needs is $\abs T\le C_{\rm tot}\cdot\#\text{cones}$, as
+ in the original's proof; the Lean statement makes this an explicit hypothesis.
+\item Two implicit side conditions, both harmless:
+ Lemma~\ref{lem:replica-contraction} needs $\kappa\le1$ (here $\kappa=1/100$),
+ and Lemma~\ref{lem:budgets} uses $B_1\ge0$. The outer correction inequality of
+ Lemma~\ref{lem:outer-uncertainty} has slack: the same computation gives $u/8$,
+ not just $u/2$.
+\end{itemize}
 
-\paragraph{Consistency between this document and the Lean files.} Every Lean
-name printed here resolves to a declaration of the library, every
-\texttt{Paper:} label in a Lean docstring is a label of this document, and the
-line numbers in the links are regenerated from the Lean sources by
-\texttt{gen\_lean\_index.py}. Each box after a statement lists the declarations
-that prove it, plus the definitions they use.
+\paragraph{Toward the main theorem end to end.}
+\ld{MainStatement} states Theorem~\ref{thm:main} in full, for a given
+\ld{Reduction}: the reduction $R$ and the decoder $D$ are Lean functions written in
+cslib's cost monad \texttt{TimeM}, whose \texttt{time} field counts bit operations.
+Without its cost bounds the theorem would be trivial: $R$ could output a fixed
+one-gate circuit, and $D$ could ignore the assignment and search all $2^n$ vertices
+for a solution. cslib does not check cost annotations against the code, so ``some
+reduction has polynomial annotated cost'' says nothing either. The theorem is
+therefore to be proved for one explicit reduction, built from the constructions of
+this document, whose annotations can be read. Connecting them to cslib's Turing
+machines would remove that last element of trust.
 
-\paragraph{Good next targets.} The remaining full proofs in this document that
-could be formalized with moderate effort are: the reciprocity and boundary
-agreement of the four-phase schedule (finite combinatorics), the
-Margulis--Gabber--Galil gap~\eqref{eq:replica-gap} (an all-modulus proof exists
-in Isabelle~\cite{MGG}), and the displacement property of the radial field for a
-single straight segment.
+The plan is to prove \ld{MainStatement} with a single hypothesis,
+\ld{CitedTheorems}: the published theorems the proof quotes that Mathlib does not
+have (Definition~\ref{def:cited}). Everything else this document and the original
+prove is to be proved in Lean. Two of the cited theorems, Brouwer's and the
+Margulis--Gabber--Galil bound, are themselves feasible targets. Ternary Goldbach and
+Linnik's theorem might be avoidable by small changes to the construction of the
+outer group and field, using Bertrand's postulate and Dirichlet's theorem, which
+Mathlib has.
+
+\begin{definition}[Cited theorems]\label{def:cited}
+The proof of Theorem~\ref{thm:main} quotes the following published theorems, each
+in the form stated here.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Brouwer:} every continuous self-map of a cube $[0,1]^n$ has a fixed
+ point (\ld{BrouwerCube}).
+\item \textbf{Margulis--Gabber--Galil:} for every $s\ge1$, the operator
+ $(Tf)(z)=\frac18\sum_i f(m_i(z))$ over the eight moves $(x\pm2y,y)$,
+ $(x\pm(2y+1),y)$, $(x,y\pm2x)$, $(x,y\pm(2x+1))$ of $\mathbb Z_s^2$ satisfies
+ $\abs{\langle f,Tf\rangle}\le\frac{5\sqrt2}8\norm f^2$ for every mean-zero $f$.
+\item \textbf{Ternary Goldbach, eventually:} every sufficiently large odd integer is
+ a sum of three primes.
+\item \textbf{Linnik, for powers of two:} there are $C,L$ such that for every $r$
+ there is a prime $p\equiv1\pmod{2^r}$ with $2^r<p\le C2^{rL}$.
+\item \textbf{Bourgain--Gamburd, elementary generators:} there is $c>0$ such that for
+ every prime $p$ and every mean-zero $f$ on $\mathrm{SL}_2(\F_p)$,
+ $\langle f,Tf\rangle\le(1-c)\norm f^2$, where $T$ averages right multiplication by
+ $u^{\pm1}$ and $l^{\pm1}$, with $u=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$
+ and $l=u^{\mathsf T}$.
+\item \textbf{Property (T), Ershov--Jaikin-Zapirain:} for each $r\ge3$ there is
+ $\kappa>0$ such that, for every finite field $K$ of characteristic two generated as
+ a ring by one element $\alpha$, every finite-dimensional orthogonal representation
+ of $\mathrm{SL}_r(K)$ without nonzero invariant vectors moves every $v$ by at least
+ $\kappa\norm v$ under some $e_{ij}(1)$ or $e_{ij}(\alpha)$, $i\ne j$.
+\item \textbf{Shalom:} for $K,\alpha$ as in~(f) and every finite-dimensional
+ orthogonal representation of $K^2\rtimes\mathrm{SL}_2(K)$, every translation moves
+ every vector by at most $484$ times its displacement under one of the two basis
+ translations or $e_{12}(1),e_{12}(\alpha),e_{21}(1),e_{21}(\alpha)$.
+\item \textbf{Low-degree test, Friedl--Sudan:} for every $\eta>0$ there is $C_\eta$
+ such that if $\abs\F\ge C_\eta D$, $D\ge1$, and line claims of degree at most $D$
+ disagree with $f:\F^m\to\F$ on a fraction $e\le\frac18-\eta$ of the triples
+ $(x,h,t)\in\F^m\times\F^m\times\F$, then some polynomial of total degree at most
+ $D$ is within distance $2e$ of $f$.
+\end{enumerate}
+Items (c), (d), (f) and~(g) are weaker than the published theorems: (c) is
+Vinogradov's theorem, which suffices because the original applies Helfgott's theorem
+only above a large cutoff; (d) is Linnik's theorem for the moduli $2^r$, the only ones
+used; (f) and~(g) are the finite quotients of $\F_2[t]$ to which the original pulls
+the published statements back.
+\end{definition}
+
+\lean[each item is a \texttt{Prop}; the main theorem is to take \ld{CitedTheorems} as its only hypothesis]{CitedTheorems,mggMove,MGGNumericalRadius,TernaryGoldbachEventually,LinnikPowTwo,BGElementaryGap,KazhdanEL,ShalomDisplacement,FriedlSudanLowDegree}
+
+\paragraph{Good next targets.}
+\begin{itemize}
+\item The reciprocity and boundary agreement of the four-phase schedule
+ (Lemmas~\ref{lem:boundary} and~\ref{lem:reciprocity}): finite combinatorics.
+\item The two equivalences of Lemma~\ref{lem:prefix} for concrete transcripts,
+ using cslib's \texttt{Program.trace} for the wire values of $S$ and~$P$.
+\item The Margulis--Gabber--Galil gap~\eqref{eq:replica-gap}; an all-modulus proof
+ exists in Isabelle~\cite{MGG}.
+\item The displacement property of the radial field for one straight segment.
+\item Brouwer's fixed point theorem for cubes, which would make part~(i) of
+ Theorem~\ref{thm:main} unconditional.
+\end{itemize}

@@ -12,10 +12,14 @@ namespace PcpForPpad
 
 /-- Rounding at `1/2`.
 
-Paper: `lem:round`. -/
+Paper: `lem:round`.
+
+[Lemma 6.8 (Rounding), p. 29](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=29) -/
 noncomputable def roundHalf (t : ℝ) : Bool := decide (1 / 2 ≤ t)
 
-/-- A bit as a real number. -/
+/-- A bit as a real number.
+
+Auxiliary. -/
 def bitR (b : Bool) : ℝ := if b then 1 else 0
 
 /-- Each wrongly rounded bit costs at least `1/4`. -/
@@ -28,7 +32,9 @@ with the binary word `e` is at most `4 ∑ⱼ (xⱼ - eⱼ)²`. Dividing by the 
 if `x` is within normalized distance `r` of `e`, the rounded word is within relative
 Hamming distance `4 r²` of `e`.
 
-Paper: `lem:round`. -/
+Paper: `lem:round`.
+
+[Lemma 6.8 (Rounding), p. 29](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=29) -/
 theorem card_round_ne_le {ι : Type*} [Fintype ι] (x : ι → ℝ) (e : ι → Bool) :
     ((Finset.univ.filter fun j => roundHalf (x j) ≠ e j).card : ℝ) ≤
       4 * ∑ j, (x j - bitR (e j)) ^ 2 := by
@@ -48,7 +54,9 @@ theorem card_round_ne_le {ι : Type*} [Fintype ι] (x : ι → ℝ) (e : ι → 
 /-- Normalized form: relative Hamming distance `≤ 4 r²` when the mean squared
 distance is `≤ r²`.
 
-Paper: `lem:round`. -/
+Paper: `lem:round`.
+
+[Lemma 6.8 (Rounding), p. 29](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=29) -/
 theorem rel_hamming_round_le {ι : Type*} [Fintype ι] [Nonempty ι] (x : ι → ℝ)
     (e : ι → Bool) {r : ℝ}
     (hr : (∑ j, (x j - bitR (e j)) ^ 2) / Fintype.card ι ≤ r ^ 2) :

@@ -14,7 +14,9 @@ namespace PcpForPpad
 most `a`, entries in `S` have size at most `B`, and `S` is at most a `θ` fraction of
 the index set, then `∑ fᵢ² ≤ (a + B √θ)² · n`.
 
-Paper: `lem:rms`. -/
+Paper: `lem:rms`.
+
+[Lemma 6.2 (Charging in root mean square), p. 25](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=25) -/
 theorem sum_sq_le_of_few_bad {ι : Type*} [Fintype ι] (f : ι → ℝ) (S : Finset ι)
     {a B θ : ℝ} (ha : 0 ≤ a) (hB : 0 ≤ B) (hθ : 0 ≤ θ)
     (hgood : ∀ i ∉ S, |f i| ≤ a) (hbad : ∀ i ∈ S, |f i| ≤ B)
@@ -53,7 +55,9 @@ theorem sum_sq_le_of_few_bad {ι : Type*} [Fintype ι] (f : ι → ℝ) (S : Fin
 /-- **Charging lemma, root-mean-square form.** Under the same hypotheses, on a
 nonempty index set, `√(mean fᵢ²) ≤ a + B √θ`.
 
-Paper: `lem:rms`. -/
+Paper: `lem:rms`.
+
+[Lemma 6.2 (Charging in root mean square), p. 25](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=25) -/
 theorem rms_le_of_few_bad {ι : Type*} [Fintype ι] [Nonempty ι] (f : ι → ℝ) (S : Finset ι)
     {a B θ : ℝ} (ha : 0 ≤ a) (hB : 0 ≤ B) (hθ : 0 ≤ θ)
     (hgood : ∀ i ∉ S, |f i| ≤ a) (hbad : ∀ i ∈ S, |f i| ≤ B)

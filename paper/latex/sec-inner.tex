@@ -70,6 +70,9 @@ The port and $\nu_B$ do not depend on $k,C_f,\upsilon$; the later constants
 may, but not on $L$, $\xi$ or $\omega$.
 \end{theorem}
 
+\notformalized{the inner construction (the original's \S\S7--9) is not formalized. Lean's soundness theorems use only part~(iii), which enters as ingredient~(C) of Section~\ref{sec:ingredients}.}
+
+
 \begin{intuition}
 The essential quantifier order: the \emph{code} and its \emph{radius} are
 fixed first, and only afterwards do we learn how many inputs a function has.
@@ -131,6 +134,9 @@ has blank work; its other endpoint is the full pre label at stage $M-1$, where
 the output bit equals $f(s)$.
 \end{lemma}
 
+\notformalized{part of the inner construction; see Theorem~\ref{thm:port}.}
+
+
 \paragraph{Algebraic representation.} Each label is stored as a tuple of
 low-degree polynomials (\emph{charts}) over $\F_q$ on a common domain $K^u$,
 together with canonical certificates for all linear conditions, finite
@@ -183,6 +189,9 @@ line bit has Boolean degree $\le3$ in that port's input, and a product bit has
 degree $\le6$.
 \end{lemma}
 
+\notformalized{part of the inner construction; see Theorem~\ref{thm:port}.}
+
+
 The correction guarantee is averaged over requested coordinates; arbitrarily
 accurate correction at \emph{every} individual coordinate is neither claimed
 nor needed. The proof uses the corrected scalar line test and two
@@ -221,6 +230,9 @@ bits follows because, at these fixed labels, everything except $s$ is public
 and all certificate operations are $\F_2$-linear. Coefficients are found by
 Möbius inversion from the $O(L^6)$ evaluations on inputs of weight $\le6$.
 \end{proofsketch}
+
+\notformalized{part of the inner construction; see Theorem~\ref{thm:port}.}
+
 
 \subsection{The decision gadget}
 

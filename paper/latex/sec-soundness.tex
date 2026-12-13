@@ -67,7 +67,7 @@ $\nrep{\bar X-g}\le e+(1-\kappa)\nrep{X^\perp}\le e+(1-\kappa)e/\kappa=e/\kappa$
 Averaging and clipping are never exchanged.
 \end{proof}
 
-\lean{replica_contraction,coarse_sync,clipE_nonexpansive,clipE_mem_replicaConst,replicaMean,starProjection_replicaConst,replica_contraction_clip}
+\lean{replica_contraction,coarse_sync,replicaConst,replicaMean,starProjection_replicaConst,clipE,clipE_nonexpansive,clipE_mem_replicaConst,replica_contraction_clip}
 \noindent In Lean the statement is first proved in any real inner product space,
 for any closed subspace $K$ (the repeated vectors) with its orthogonal
 projection (\ld{replica_contraction}). \ld{starProjection_replicaConst} checks
@@ -122,8 +122,11 @@ $D_{\rm grid}$ denotes a lower bound on the number of points of these grids.
 Here $\omega>0$ is the physical margin of ingredient~(C). A routed
 comparison is \emph{spoiled} if its mean value is within $4\omega$ of
 its boundary or its replica differs from its mean by more than $\omega$. In the
-lemma below $C$ is a fixed constant and $C_{\rm tot}$ a fixed bound on the number
-of direct cones that contain any one gate.
+lemma below $C$ is a fixed constant. Direct cones have pairwise disjoint gate
+sets, and so do invocations; $C_{\rm tot}$ is a fixed bound on the ratio
+$\abs T/(\text{number of direct cones})$ of all gates to output replicas. It exists
+because every cone has boundedly many gates and every gadget is shared by a cohort
+of $K_c=\Theta(G_0)$ outputs.
 
 \begin{lemma}[Deterministic charges]\label{lem:charges}
 For any assignment with at most $\delta\abs T$ failed gates:
@@ -143,13 +146,17 @@ For any assignment with at most $\delta\abs T$ failed gates:
 \end{lemma}
 
 \begin{proofsketch}
-(i), (ii) and (v) are counting: each gate lies in boundedly many cones, and an
-invocation is shared by a cohort of $\Theta(G_0)$ outputs. (iii) is Markov's
+(i), (ii) and (v) are counting: cones and invocations have disjoint gate sets,
+so each failed gate (or spoiled read) is charged to at most one of them, and an
+invocation is shared by a cohort of $K_c\le C_KG_0$ outputs. (iii) is Markov's
 inequality applied to $\nrep{X-\bar X}^2$, using bounded read loads. (iv) holds
 because offsets are averaged over a fine grid, so only an
 $O(\omega+D_{\rm grid}^{-1})$ fraction of offsets put a given mean value within
 $4\omega$ of a threshold.
 \end{proofsketch}
+
+\lean[the counting only, for abstract finite sets. The disjointness of cones, invocations and read occurrences and the bounds $\abs T\le C_{\rm tot}\cdot\#\text{cones}$ and $K_c\le C_KG_0$ are hypotheses; for~(iv) only the grid count is formalized.]{card_many_bad_le,card_many_bad_le_real,charges_failed_cones,charges_overloaded_cohorts,charges_excessive_deviation,grid_near_count,charges_spoiled_cohorts}
+
 
 \paragraph{Stable outputs and the budgets.} Call an output replica (and its direct cone)
 \emph{unstable} if it is charged by any event of Lemma~\ref{lem:charges}: it lies
@@ -178,10 +185,23 @@ Finally choose rational $\eps<1/10$ and $\delta<1$ with
  2C_{\rm ar}\eps+6\sqrt{C_{\rm tot}\delta}<\beta c_*\kappa/20 .
  \label{eq:fine-budget}
 \end{gather}
-Each inequality has slack at $\eps=\delta=0$, so such choices exist; for the two
-budgets~\eqref{eq:coarse-budget}--\eqref{eq:fine-budget} this is checked
-explicitly (with explicit $\eps,\delta$) in Lean. Rational choices exist
-because the inequalities are strict.
+Each inequality has slack at $\eps=\delta=0$, so such choices exist. Rational
+choices exist because the inequalities are strict. For the last two budgets this is
+the following lemma.
+
+\begin{lemma}[The last two budgets can be met\leanmark]\label{lem:budgets}
+If $\beta,c_*,\kappa>0$, $B_1,C_{\rm ar},C_{\rm tot}\ge0$ and
+$4\beta B_1/\kappa<d_{\rm sync}/2$, then there are $\eps,\delta>0$
+satisfying~\eqref{eq:coarse-budget} and~\eqref{eq:fine-budget}.
+\end{lemma}
+
+\begin{proof}
+Let $s>0$ be the smaller of the two slacks $d_{\rm sync}\kappa/2-4\beta B_1$ and
+$\beta c_*\kappa/20$, and take $\eps=s/(8(C_{\rm ar}+1))$ and
+$\delta=s^2/(144(C_{\rm tot}+1))$. Then $2C_{\rm ar}\eps\le s/4$ and
+$6\sqrt{C_{\rm tot}\delta}\le s/2$, so both left-hand sides exceed their values at
+$\eps=\delta=0$ by less than $s$.
+\end{proof}
 
 \lean{budgets_satisfiable}
 
@@ -203,6 +223,9 @@ $\nrep{X-A_{\rm rep}X}\le4\beta B_1+2C_{\rm ar}\eps+6\sqrt{C_{\rm tot}\delta}$, 
 Lemma~\ref{lem:replica-contraction}(a) with $\mathrm{cl}=\mathrm{id}$, $c=0$ gives
 $\kappa\nrep{X-\bar X}\le\nrep{X-A_{\rm rep}X}$. Now use~\eqref{eq:coarse-budget}.
 \end{proof}
+
+\lean{coarse_sync,repNorm,coarse_sync_bound,coarse_sync_lt}
+
 
 \begin{lemma}[Fine residual]\label{lem:fine-residual}
 If an assignment meets the failure budget and $\dist(\bar X,\mathcal E)>10\tau$,
@@ -257,10 +280,7 @@ loses its whole cohort, an under-budget one loses only its guaranteed fraction o
 designated wires.
 \end{proof}
 
-\lean{fine_budget_closes}
-\noindent (This checks the final inequality, with
-$c_*\kappa/20$ for the estimator term as in the original; the bound
-$c_*\kappa/100$ above leaves extra room.)
+\lean[the entrywise bound on $f$, which the first two paragraphs of the proof derive from ingredient~(C) and Lemma~\ref{lem:direct-cone}, is a hypothesis]{fine_budget_closes,fine_residual_bound}
 
 \begin{theorem}[Endpoint proximity\leanmark]\label{thm:proximity}
 Every assignment meeting the gate-failure budget satisfies
@@ -275,11 +295,7 @@ $\nb{\bar X-\clip_{\mathcal B}(\bar X+\beta v(\bar X))}<\beta c_*/2$,
 contradicting~\eqref{eq:geo-out}.
 \end{proof}
 
-\lean{endpoint_proximity}
-\noindent The Lean theorem takes as hypotheses the displacement
-property~\eqref{eq:geo-out} of the field, that the field maps repeated vectors to
-repeated vectors, and the conclusion of Lemma~\ref{lem:fine-residual}; it
-derives the conclusion of Theorem~\ref{thm:proximity}.
+\lean[the displacement property~\eqref{eq:geo-out}, that the field maps repeated vectors to repeated vectors, and the conclusion of Lemma~\ref{lem:fine-residual} are hypotheses]{endpoint_proximity,endpoint_proximity_concrete}
 
 \subsection{From the mean to a word}
 
@@ -307,7 +323,22 @@ A wrongly rounded position has $\abs{x_j-e_j}\ge1/2$, so it contributes at
 least $1/4$ to the sum.
 \end{proof}
 
-\lean{card_round_ne_le,rel_hamming_round_le}
+\lean{roundHalf,card_round_ne_le,rel_hamming_round_le}
+
+\begin{corollary}[Decoding core\leanmark]\label{cor:decoding-core}
+Every assignment meeting the gate-failure budget has a desired endpoint $w$ such
+that rounding the first block of $\bar X$ at $1/2$ gives a word within relative
+Hamming distance $4(10\tau)^2$ of $E_w$.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:proximity} some $P\in\mathcal E$ has $\nb{\bar X-P}\le10\tau$,
+and by Theorem~\ref{thm:geometry} its first block is $E_w$ for a desired
+endpoint~$w$. The first block contributes at most the whole of
+$\nb{\bar X-P}^2$, so Lemma~\ref{lem:round} with $r=10\tau$ applies.
+\end{proof}
+
+\lean[the desired endpoints are given as finitely many repeated vectors whose first block is a binary word, as Theorem~\ref{thm:geometry} provides. \ld{decoding_core} assumes the hypotheses of Theorem~\ref{thm:proximity}; \ld{decoding_of_cone_bounds} chains it with Lemma~\ref{lem:fine-residual} and Theorem~\ref{thm:proximity}, so that only the displacement property, the entrywise residual bound with its unstable and failed sets, and the estimator accuracy remain hypotheses]{decoding_core,decoding_of_cone_bounds}
 
 The tube radius $\tau$ is chosen so small that $4(10\tau)^2$ is below the radius
 $\rho_{\rm dec}$ from which the vertex encodings can be decoded

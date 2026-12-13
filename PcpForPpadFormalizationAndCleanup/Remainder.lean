@@ -24,7 +24,9 @@ open Polynomial
 the remainder of `R` modulo `Xʰ - 1` vanishes iff `R` vanishes at every `ζʲ`,
 `j < h`.
 
-Paper: `lem:remainder`. -/
+Paper: `lem:remainder`.
+
+[Lemma 8.1 (Remainder trick), p. 43](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=43) -/
 theorem modByMonic_X_pow_sub_one_eq_zero_iff {K : Type*} [Field K] {h : ℕ} (hh : 0 < h)
     {ζ : K} (hζ : IsPrimitiveRoot ζ h) (R : K[X]) :
     R %ₘ (X ^ h - 1) = 0 ↔ ∀ j < h, R.eval (ζ ^ j) = 0 := by
@@ -53,7 +55,9 @@ theorem modByMonic_X_pow_sub_one_eq_zero_iff {K : Type*} [Field K] {h : ℕ} (hh
 false identity of degree `< M_o / 2` on `M_o` evaluation points, which then fails on
 more than half of them.
 
-Paper: `lem:remainder`. -/
+Paper: `lem:remainder`.
+
+[Lemma 8.1 (Remainder trick), p. 43](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=43) -/
 theorem card_filter_eval_eq_zero_le {K : Type*} [Field K] [DecidableEq K]
     (s : Finset K) {p : K[X]} (hp : p ≠ 0) :
     (s.filter fun x => p.eval x = 0).card ≤ p.natDegree := by

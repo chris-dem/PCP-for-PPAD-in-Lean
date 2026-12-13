@@ -43,7 +43,9 @@ Then `X` is within `e / κ` of its mean, and the mean is an `e / κ`-approximate
 fixed point of the clipped step `Y ↦ clip (Y + c)`.
 The argument never exchanges averaging and clipping.
 
-Paper: `lem:replica-contraction`. -/
+Paper: `lem:replica-contraction`.
+
+[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24) -/
 theorem replica_contraction (K : Submodule ℝ E) [K.HasOrthogonalProjection]
     (A : E →ₗ[ℝ] E) {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     (hAK : ∀ y ∈ K, A y = y)
@@ -97,7 +99,10 @@ theorem replica_contraction (K : Submodule ℝ E) [K.HasOrthogonalProjection]
 `κ ‖X - X̄‖ ≤ ‖X - A X‖`. In the paper the right-hand side is bounded using only
 the coarse direct-cone bound, so no decision needs to be correct.
 
-Paper: `lem:replica-contraction`, `lem:coarse-sync`. -/
+Paper: `lem:replica-contraction`, `lem:coarse-sync`.
+
+[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24)
+[Lemma 6.5 (Coarse synchronization), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27) -/
 theorem coarse_sync (K : Submodule ℝ E) [K.HasOrthogonalProjection]
     (A : E →ₗ[ℝ] E) {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     (hAK : ∀ y ∈ K, A y = y)
@@ -113,7 +118,9 @@ to repeated vectors and has the displacement property: at every point `Y` that i
 If, whenever the mean `X̄` is far, the fine residual
 `‖X - clip (A X + β v(X̄))‖` is below `β c_* κ`, then the mean is not far.
 
-Paper: `thm:proximity`. -/
+Paper: `thm:proximity`.
+
+[Theorem 6.7 (Endpoint proximity), p. 28](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=28) -/
 theorem endpoint_proximity (K : Submodule ℝ E) [K.HasOrthogonalProjection]
     (A : E →ₗ[ℝ] E) {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     (hAK : ∀ y ∈ K, A y = y)

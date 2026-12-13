@@ -189,6 +189,9 @@ $\mu\ge1/2$. The rounding statement follows because each wrong bit contributes
 at least $1/4$ to the squared coordinate distance.
 \end{proofsketch}
 
+\notformalized{the curves, the field and the displacement estimate (the original's \S10) are not formalized. Lean's proximity and decoding theorems take the displacement property as a hypothesis (\ld{endpoint_proximity_concrete}, \ld{decoding_core}).}
+
+
 \subsection{Local access and the field estimator}
 
 To estimate $v_I(X)$ at a uniformly random physical coordinate $I$, the
@@ -233,6 +236,9 @@ whose size is independent of $m$:
 \end{enumerate}
 \end{definition}
 
+\notformalized{a contract on randomized local procedures; the library has no model of oracle access.}
+
+
 \begin{lemma}[Geometric procedures]\label{lem:geo-procedures}
 Given an admissible access implementation and any fixed target accuracy
 $a>0$, there is a
@@ -264,6 +270,9 @@ over a call list whose length was fixed \emph{before} the bit-error budgets.
 This order is what makes \emph{average} bit accuracy sufficient even though
 the selected piece may depend on the output coordinate.
 \end{proofsketch}
+
+\notformalized{the numerical schema and its average-case analysis are not formalized. Its conclusion enters \ld{fine_residual_bound} as the estimator-accuracy hypothesis.}
+
 
 \begin{takeaway}
 Given (1) a graph of in/out-degree $\le1$ with a public source, whose other

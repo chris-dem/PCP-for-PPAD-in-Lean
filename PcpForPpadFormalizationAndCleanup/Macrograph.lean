@@ -1,9 +1,9 @@
-import Mathlib
+import PcpForPpadFormalizationAndCleanup.Problems
 
 /-!
 # The macrograph: computed prefixes and endpoints
 
-Two pieces of the sparse macrograph construction (Section "Step 1" of the paper).
+Two pieces of the sparse macrograph construction (Section 7 of the paper).
 
 1. **Computed prefixes** (Lemma "Unique prefixes and the first obstruction"). A
    transcript is filled position by position: the bit at position `i` is computed by
@@ -25,16 +25,24 @@ variable (step : ℕ → (ℕ → Bool) → Bool) (ok : ℕ → (ℕ → Bool) �
 
 /-- The template: run every rule, ignoring the comparisons.
 
-Paper: `def:prefixes`, `lem:prefix`. -/
+Paper: `def:prefixes`, `lem:prefix`.
+
+[Definition 7.1 (Computed prefixes), p. 34](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=34)
+[Lemma 7.2 (Unique prefixes and the first obstruction), p. 35](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=35) -/
 def template : ℕ → Bool
   | i => step i (fun j => if _h : j < i then template j else false)
 
-/-- Keep positions `< k`, blank the rest. -/
+/-- Keep positions `< k`, blank the rest.
+
+Auxiliary. -/
 def trunc (k : ℕ) (w : ℕ → Bool) : ℕ → Bool := fun j => if j < k then w j else false
 
 /-- A valid prefix of length `k`.
 
-Paper: `def:prefixes`. -/
+Paper: `def:prefixes`, `lem:prefix`.
+
+[Definition 7.1 (Computed prefixes), p. 34](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=34)
+[Lemma 7.2 (Unique prefixes and the first obstruction), p. 35](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=35) -/
 def ValidPrefix (k : ℕ) (w : ℕ → Bool) : Prop :=
   (∀ i < k, w i = step i w ∧ ok i w) ∧ ∀ j, k ≤ j → w j = false
 
@@ -63,7 +71,9 @@ lemma ValidPrefix.eq_template {k : ℕ} {w : ℕ → Bool} (hw : ValidPrefix ste
 
 /-- **Uniqueness.** The valid prefix of length `k`, if any, is the truncated template.
 
-Paper: `lem:prefix`. -/
+Paper: `lem:prefix`.
+
+[Lemma 7.2 (Unique prefixes and the first obstruction), p. 35](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=35) -/
 theorem ValidPrefix.eq_trunc {k : ℕ} {w : ℕ → Bool} (hw : ValidPrefix step ok k w) :
     w = trunc k (template step) := by
   funext j
@@ -77,7 +87,9 @@ include hok
 /-- **Existence up to the first obstruction.** A valid prefix of length `k` exists iff
 every comparison at a position `< k` passes on the template.
 
-Paper: `lem:prefix`. -/
+Paper: `lem:prefix`.
+
+[Lemma 7.2 (Unique prefixes and the first obstruction), p. 35](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=35) -/
 theorem exists_validPrefix_iff (k : ℕ) :
     (∃ w, ValidPrefix step ok k w) ↔ ∀ i < k, ok i (template step) := by
   have hagree : ∀ i < k, ∀ j ≤ i, trunc k (template step) j = template step j := by
@@ -102,13 +114,17 @@ theorem exists_validPrefix_iff (k : ℕ) :
 /-- **Valid lengths form an initial interval**, and if `k` is valid but `k + 1` is not,
 the comparison at position `k` fails on the template (the *first obstruction*).
 
-Paper: `lem:prefix`. -/
+Paper: `lem:prefix`.
+
+[Lemma 7.2 (Unique prefixes and the first obstruction), p. 35](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=35) -/
 theorem validPrefix_mono {j k : ℕ} (hjk : j ≤ k) (hk : ∃ w, ValidPrefix step ok k w) :
     ∃ w, ValidPrefix step ok j w := by
   rw [exists_validPrefix_iff hstep hok] at hk ⊢
   exact fun i hi => hk i (lt_of_lt_of_le hi hjk)
 
-/-- Paper: `lem:prefix`. -/
+/-- Paper: `lem:prefix`.
+
+[Lemma 7.2 (Unique prefixes and the first obstruction), p. 35](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=35) -/
 theorem first_obstruction {k : ℕ} (hk : ∃ w, ValidPrefix step ok k w)
     (hk1 : ¬ ∃ w, ValidPrefix step ok (k + 1) w) : ¬ ok k (template step) := by
   rw [exists_validPrefix_iff hstep hok] at hk hk1
@@ -123,36 +139,18 @@ end Prefix
 
 section EndOfLine
 
-/-- Vertices of an `End-of-Line` instance: `n`-bit strings. -/
-abbrev Word (n : ℕ) := Fin n → Bool
-
-/-- An `End-of-Line` instance: successor and predecessor maps.
-
-Paper: `def:eol`. -/
-structure EOLInstance (n : ℕ) where
-  S : Word n → Word n
-  P : Word n → Word n
-
 namespace EOLInstance
 
 variable {n : ℕ} (I : EOLInstance n)
-
-/-- The source promise: `0` is a source with a successor.
-
-Paper: `def:eol`. -/
-def Promise : Prop := I.P 0 = 0 ∧ I.S 0 ≠ 0 ∧ I.P (I.S 0) = 0
-
-/-- A solution is a nonzero vertex without a consistent successor or predecessor.
-
-Paper: `def:eol`. -/
-def IsSolution (v : Word n) : Prop := v ≠ 0 ∧ (I.P (I.S v) ≠ v ∨ I.S (I.P v) ≠ v)
 
 /-- **Missing successor gives a solution.** In phase 1 the macrograph lacks a
 successor when `A = Q_x` is a valid transcript (`P (S x) = x`) and the forward
 transcript for `y = S x` fails (`P (S y) ≠ y`). Then `y` is a solution: it is
 nonzero by the promise.
 
-Paper: `lem:macrograph`. -/
+Paper: `lem:macrograph`.
+
+[Lemma 7.6 (Macrograph interface; endpoint part), p. 39](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=39) -/
 theorem missing_successor_solution (hI : I.Promise) {x : Word n}
     (hx : I.P (I.S x) = x) (hy : I.P (I.S (I.S x)) ≠ I.S x) : I.IsSolution (I.S x) := by
   refine ⟨?_, Or.inl hy⟩
@@ -165,7 +163,9 @@ theorem missing_successor_solution (hI : I.Promise) {x : Word n}
 the macrograph lacks a predecessor when `B = Q_y` and the reconstruction fails
 (`S (P y) ≠ y`). If `y ≠ 0` this is a solution.
 
-Paper: `lem:macrograph`. -/
+Paper: `lem:macrograph`.
+
+[Lemma 7.6 (Macrograph interface; endpoint part), p. 39](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=39) -/
 theorem missing_predecessor_solution {y : Word n} (hy0 : y ≠ 0)
     (hy : I.S (I.P y) ≠ y) : I.IsSolution y := ⟨hy0, Or.inr hy⟩
 
@@ -173,7 +173,9 @@ theorem missing_predecessor_solution {y : Word n} (hy0 : y ≠ 0)
 forward transcript but its reconstruction fails, so it produces the distinguished
 source of the macrograph.
 
-Paper: `lem:macrograph`. -/
+Paper: `lem:macrograph`.
+
+[Lemma 7.6 (Macrograph interface; endpoint part), p. 39](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=39) -/
 theorem source_is_exception (hI : I.Promise) :
     I.P (I.S 0) = 0 ∧ I.S (I.P 0) ≠ 0 := by
   refine ⟨hI.2.2, ?_⟩

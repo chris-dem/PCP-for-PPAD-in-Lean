@@ -12,7 +12,9 @@ replica `r`.
 
 namespace PcpForPpad
 
-/-- Clip a real number to `[lo, hi]`. -/
+/-- Clip a real number to `[lo, hi]`.
+
+Auxiliary. -/
 def clipR (lo hi t : ℝ) : ℝ := max lo (min hi t)
 
 lemma abs_clipR_sub_le (lo hi s t : ℝ) : |clipR lo hi s - clipR lo hi t| ≤ |s - t| := by
@@ -26,13 +28,17 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Coordinatewise clipping on a Euclidean space.
 
-Paper: `lem:replica-contraction`. -/
+Paper: `lem:replica-contraction`.
+
+[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24) -/
 noncomputable def clipE (lo hi : ℝ) (x : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (fun i => clipR lo hi (x i))
 
 /-- Coordinatewise clipping is nonexpansive in the Euclidean norm.
 
-Paper: `lem:replica-contraction`. -/
+Paper: `lem:replica-contraction`.
+
+[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24) -/
 theorem clipE_nonexpansive (lo hi : ℝ) (x y : EuclideanSpace ℝ ι) :
     ‖clipE lo hi x - clipE lo hi y‖ ≤ ‖x - y‖ := by
   rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
@@ -48,7 +54,9 @@ theorem clipE_nonexpansive (lo hi : ℝ) (x y : EuclideanSpace ℝ ι) :
 
 /-- The subspace of vectors constant across replicas.
 
-Paper: `lem:replica-contraction`. -/
+Paper: `lem:replica-contraction`.
+
+[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24) -/
 def replicaConst (I R : Type*) [Fintype I] [Fintype R] :
     Submodule ℝ (EuclideanSpace ℝ (I × R)) where
   carrier := {x | ∀ i r r', x (i, r) = x (i, r')}
@@ -62,7 +70,9 @@ def replicaConst (I R : Type*) [Fintype I] [Fintype R] :
 
 /-- Clipping preserves replica-constant vectors.
 
-Paper: `lem:replica-contraction`. -/
+Paper: `lem:replica-contraction`.
+
+[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24) -/
 theorem clipE_mem_replicaConst {I R : Type*} [Fintype I] [Fintype R] (lo hi : ℝ)
     (x : EuclideanSpace ℝ (I × R)) (hx : x ∈ replicaConst I R) :
     clipE lo hi x ∈ replicaConst I R := by

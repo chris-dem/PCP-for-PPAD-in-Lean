@@ -68,11 +68,24 @@
 \newcommand{\ldloc}[1]{\@ifundefined{ld@file@#1}{}{\texttt{\expandafter\expandafter
   \expandafter\ld@short\csname ld@file@#1\endcsname\@nil:\csname ld@line@#1\endcsname}}}
 \def\ld@short PcpForPpadFormalizationAndCleanup/#1\@nil{#1}
-% \lean{Name1,Name2,...}: the box after a machine-checked statement
-\newcommand{\lean}[1]{\begin{leanbox}\textbf{Checked in Lean 4 / Mathlib:}
-  \@for\ld@x:=#1\do{\par\hspace*{1em}\expandafter\ld\expandafter{\ld@x}%
+% Every numbered statement (theorem, lemma, proposition, corollary, definition,
+% example) is followed by exactly one of the two boxes below; gen_lean_index.py
+% --check enforces this and builds the status table of Section 14 from them.
+% \lean[note]{Name1,Name2,...}: the statement is checked in Lean by these
+% declarations; the optional note says what the Lean version assumes or leaves out.
+\newcommand{\lean}[2][]{\begin{leanbox}\textbf{Checked in Lean 4 / Mathlib:}
+  \@for\ld@x:=#2\do{\par\hspace*{1em}\expandafter\ld\expandafter{\ld@x}%
   \ \ {\scriptsize\textcolor{gray}{(\expandafter\ldloc\expandafter{\ld@x})}}}%
+  \if\relax\detokenize{#1}\relax\else\par\smallskip\textit{Assumed or left out:} #1\fi
   \end{leanbox}}
+% \notformalized{reason}: the statement has no Lean counterpart, for this reason.
+\newtcolorbox{notleanbox}{colback=gray!3,colframe=gray!45,boxrule=0.4pt,arc=1pt,
+  left=5pt,right=5pt,top=1pt,bottom=1pt,fontupper=\small}
+\newcommand{\notformalized}[1]{\begin{notleanbox}\textbf{Not formalized in Lean:}
+  #1\end{notleanbox}}
+% one row of the generated status table: label, kind, title, Lean names, status, note
+\newcommand{\statusrow}[6]{\hyperref[#1]{#2~\ref*{#1}}\newline{\scriptsize #3} &
+  #4 & \textbf{#5}\if\relax\detokenize{#6}\relax\else\newline #6\fi}
 % appendix table helpers
 \newcommand{\leanfilehead}[2]{\rule{0pt}{2.6ex}\leanhref{#1}{1}{\textbf{\texttt{#2}}}}
 \newcommand{\leanindexrow}[3]{%
@@ -148,7 +161,9 @@ mathematical weight. Orange boxes introduce one of the twelve constructions
 C1--C12. A teal box, or a superscript \leanmark{} in a statement's title, means
 that the statement (or the stated part of it) is checked in Lean~4, and every
 Lean name printed in teal is a link to its declaration
-(Section~\ref{sec:lean}). The order follows the logic, not the data: we first
+(Section~\ref{sec:lean}). Every numbered statement is followed either by such a
+teal box or by a grey \emph{Not formalized in Lean} box that says why, and every
+Lean theorem's docstring links back to its statement and page here. The order follows the logic, not the data: we first
 show why the final circuit works, assuming two black boxes, and then build the
 black boxes. Forward references point only to statements of such black boxes.
 \end{origref}

@@ -33,6 +33,9 @@ A \emph{solution} is a string $v\neq 0^n$ with
 The input length $N\ge 2$ counts the full descriptions of both circuits.
 \end{definition}
 
+\lean[the circuits are cslib's De Morgan circuits, with fan-in at most two; $N$ is the length of a self-delimiting description of both circuits, in the format of Appendix~\ref{sec:encoding}]{EOLInstance,EOLInstance.Promise,EOLInstance.IsSolution,EOLCircuitInstance,EOLCircuitInstance.toEOL,EOLCircuitInstance.Promise,EOLCircuitInstance.IsSolution,encodeBoolCircuit,EOLCircuitInstance.encode,EOLCircuitInstance.N,EOLCircuitInstance.two_le_N}
+
+
 \begin{intuition}
 Think of the directed graph with an edge $u\to v$ whenever $S(u)=v$ and
 $P(v)=u$. The promise says $0^n$ is a source with a successor. A solution
@@ -60,15 +63,19 @@ For an assignment $x:V\to[0,1]$, write $x_a,x_b$ for the inputs and $x_z$
 for the output of a gate. Table~\ref{tab:gates} lists when a gate is
 \emph{$\eps$-satisfied}.
 
-\textbf{Encoding length $M$.} The circuit is written as the number $\abs V$
-followed by the list of its gates; each gate is written as its type, the
+\textbf{Encoding length $M$.} The circuit is written as its \emph{node list},
+one bit~\texttt{1} per node followed by a~\texttt{0} (the nodes are explicitly
+listed), and then the list of its gates; each gate is written as its type, the
 indices of its (at most three) nodes in binary, and, for Constant and Scale,
 the numerator and denominator of $\alpha$ in binary. The \emph{encoding
-length} $M=M(G)$ is the total number of bits of this description. Every node
-index and every gate contributes at least one bit, so
-$\abs V\le M$ and $\abs T\le M$, and every node index has at most
-$\lceil\log_2(M+1)\rceil$ bits.
+length} $M=M(G)$ is the total number of bits of this description. The node
+list costs one bit per node and every gate at least one bit, so
+$\abs V<M$ and $\abs T\le M$, and every node index has at most
+$\lceil\log_2(M+1)\rceil$ binary digits.
 \end{definition}
+
+\lean{Gate,Gate.Sat,GCircuit,GCircuit.encode,GCircuit.M,GCircuit.numNodes_lt_M}
+
 
 \begin{table}[!htbp]
 \centering
@@ -117,9 +124,15 @@ $0\le\eps<\tfrac14$. The Constant and Add gates hold exactly
 ($\min\{\tfrac34+0,1\}=\tfrac34$). The Not gate holds \emph{vacuously}: its input
 $x_1=\tfrac34$ is neither $\le\eps$ nor $\ge1-\eps$, so no antecedent of
 Table~\ref{tab:gates} applies and its output may be anything. The complete
-encoding of this circuit has $M=60$ bits (Figure~\ref{fig:encoding} in
+encoding of this circuit has $M=58$ bits (Figure~\ref{fig:encoding} in
 Appendix~\ref{sec:encoding}).
 \end{example}
+
+\lean{exSmall,exSmallX,ex_small_sat}
+\noindent (In Lean the parameter $\tfrac34$ is written \texttt{mkRat 3 4}, which
+equals $\tfrac34$, so that \texttt{decide} can evaluate its numerator and
+denominator.)
+
 
 \begin{definition}[Acceptable assignment]\label{def:acceptable}
 Let $M$ be the encoding length of $G$ (Definition~\ref{def:gcircuit}). Fix $\eps,\delta>0$ and a
@@ -133,6 +146,9 @@ $\lfloor\delta\abs{T}\rfloor$ gates may fail. A failed gate may violate its
 relation arbitrarily, but its nodes still carry one globally consistent value
 in $[0,1]$.
 \end{definition}
+
+\lean{GCircuit.failedCount,encodeAssignment,GCircuit.Acceptable}
+
 
 \begin{remark}[Non-monotonicity of the tolerance]
 Because Boolean gates are implications, increasing $\eps$ can switch on an
@@ -165,6 +181,9 @@ such that:
 All constants, polynomials and algorithms are chosen once; there is no advice
 depending on $N$ and no randomness in the construction.
 \end{theorem}
+
+\lean[\ld{MainStatement} is the whole theorem, for a given \ld{Reduction}: $R$ and $D$ are Lean functions in cslib's cost monad. It is stated for one explicit reduction because without the cost bounds the theorem would be trivial (Section~\ref{sec:lean}). Lean proves part~(i) assuming Brouwer's fixed point theorem for cubes (Lemma~\ref{lem:totality}), and the analytic core of part~(iv) (Corollary~\ref{cor:decoding-core}), whose hypotheses are the interfaces of Sections~\ref{sec:robust}--\ref{sec:soundness}. The reduction itself, and parts~(ii) and~(iii), are not formalized yet.]{EOLCircuitInstance,EOLCircuitInstance.N,GCircuit,GCircuit.M,GCircuit.Acceptable,Reduction,MainStatement,exists_acceptable,decoding_core}
+
 
 Three features of the statement deserve emphasis.
 \begin{itemize}

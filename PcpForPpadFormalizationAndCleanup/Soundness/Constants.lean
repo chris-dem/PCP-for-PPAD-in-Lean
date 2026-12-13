@@ -18,7 +18,9 @@ budget `2 C_ar ε + 6 √(C_tot δ) < β c_* κ / 20`, the bound obtained for th
 residual, `β (c_* κ / 20 + 6 B₁ √q₀) + (2 C_ar ε + 6 √(C_tot δ))`, is below
 `β c_* κ / 2`. Here `slack` stands for `2 C_ar ε + 6 √(C_tot δ)`.
 
-Paper: `lem:fine-residual`. -/
+Paper: `lem:fine-residual`.
+
+[Lemma 6.6 (Fine residual), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27) -/
 theorem fine_budget_closes {β cstar κ B₁ sq₀ slack : ℝ}
     (hβ : 0 < β) (hB : 0 ≤ B₁) (hq : 0 ≤ sq₀)
     (hq₀ : 20 * (B₁ + 1) * sq₀ < cstar * κ / 20)
@@ -37,7 +39,11 @@ size (`4 β B₁ / κ < d_sync / 2`), there are `ε, δ > 0` meeting both the co
 `(4 β B₁ + 2 C_ar ε + 6 √(C_tot δ)) / κ < d_sync` and the fine budget
 `2 C_ar ε + 6 √(C_tot δ) < β c_* κ / 20`.
 
-Paper: `eq:coarse-budget`, `eq:fine-budget`. -/
+Paper: `lem:budgets`, `eq:coarse-budget`, `eq:fine-budget`.
+
+[Lemma 6.4 (The last two budgets can be met), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27)
+[Eq. (6.2), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27)
+[Eq. (6.3), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27) -/
 theorem budgets_satisfiable {β cstar κ B₁ dsync Car Ctot : ℝ}
     (hβ : 0 < β) (hc : 0 < cstar) (hκ : 0 < κ) (hB₁ : 0 ≤ B₁) (hCar : 0 ≤ Car) (hCtot : 0 ≤ Ctot)
     (hstep : 4 * β * B₁ / κ < dsync / 2) :
@@ -79,7 +85,9 @@ theorem budgets_satisfiable {β cstar κ B₁ dsync Car Ctot : ℝ}
 `u` is below `δ₁/4` and the Cayley spectral bound satisfies `λ ≤ δ₁/16`, then the
 new uncertain density `2 λ² u / (δ₁/2 - u)²` is at most `u / 2` (in fact `u / 8`).
 
-Paper: `lem:outer-uncertainty`. -/
+Paper: `lem:outer-uncertainty`.
+
+[Lemma 8.4 (Outer uncertainty shrinkage; final inequality), p. 45](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=45) -/
 theorem uncertainty_halves {δ₁ lam u : ℝ} (hδ : 0 < δ₁) (hu : 0 ≤ u) (hu1 : u < δ₁ / 4)
     (hl : 0 ≤ lam) (hl1 : lam ≤ δ₁ / 16) :
     2 * lam ^ 2 * u / (δ₁ / 2 - u) ^ 2 ≤ u / 2 := by

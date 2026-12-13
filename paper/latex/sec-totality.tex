@@ -67,16 +67,14 @@ Theorem~\ref{thm:main}(i). (The original only asserts \emph{some} fixed
 polynomial; this linear bound is what the construction gives.)
 \end{proof}
 
-\lean{Gate,Gate.Sat,Gate.eval,Gate.sat_of_round,roundMesh_close,totality_of_fixed_point}
-\noindent The Lean file defines the nine gate types with the semantics of
-Table~\ref{tab:gates} and the map $F$ of the proof, and proves: for every fixed
-point $x^*$ of $F$, rounding to $\frac1q\mathbb Z$ with $q=\lceil20/\eps\rceil$
-$\eps$-satisfies every gate whose parameter lies in $[0,1]$. Brouwer's theorem
-(existence of $x^*$), which is not yet in Mathlib, and the size count are not
-formalized. Two differences from the statement here, both making the Lean
-version more general: Lean allows any real parameter $\alpha$ (only Scale
-parameters must lie in $[0,1]$), and it needs only the fixed-point equation at
-each gate's output node, not that $x^*$ lies in $[0,1]$.
+\lean[Brouwer's fixed point theorem for cubes, which is not in Mathlib, is the hypothesis \ld{BrouwerCube}]{Gate.ramp,Gate.hstep,Gate.eval,Gate.continuous_eval,Gate.eval_mem_Icc,GCircuit.totalityMap,GCircuit.continuous_totalityMap,GCircuit.mapsTo_totalityMap,GCircuit.totalityMap_out,Gate.sat_of_round,roundMesh,roundMesh_close,totality_of_fixed_point,BrouwerCube,meshDen,totality_of_brouwer,exists_acceptable}
+\noindent The Lean proof follows the one above. \ld{GCircuit.totalityMap} is the
+map $F$; it is continuous and maps the cube to itself, so Brouwer's theorem gives a
+fixed point, and \ld{Gate.sat_of_round} is the rounding step.
+\ld{totality_of_brouwer} also proves the size bound, with $C=4q+8$, in both
+formats, using the node list of Definition~\ref{def:gcircuit} for $\abs V<M$.
+\ld{exists_acceptable} restates the result as part~(i) of
+Theorem~\ref{thm:main}.
 
 \orig{Lemma ``A fixed rational mesh satisfies every gate'' at the end of \S6
 of~\cite{OAI}.}

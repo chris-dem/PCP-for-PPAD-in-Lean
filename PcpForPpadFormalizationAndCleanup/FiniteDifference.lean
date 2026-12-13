@@ -22,7 +22,9 @@ open MvPolynomial
 increment of a product whose factors are shifted is the sum over nonempty sets `A`
 of shifted factors.
 
-Paper: `lem:diff-closure`. -/
+Paper: `lem:diff-closure`.
+
+[Lemma 9.1 (Closure under finite differences; degree drop), p. 48](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=48) -/
 theorem prod_add_sub_prod {R ι : Type*} [CommRing R] [DecidableEq ι] (s : Finset ι)
     (ℓ c : ι → R) :
     ∏ a ∈ s, (ℓ a + c a) - ∏ a ∈ s, ℓ a =
@@ -38,7 +40,9 @@ polynomials of total degree `≤ 1` in the tape variables, and let an additive e
 shift each factor by a constant `cₐ` (so `ℓₐ(b + h) = ℓₐ(b) + cₐ`). Then the
 increment `F(b + h) - F(b)` has total degree at most `|S| - 1`.
 
-Paper: `lem:diff-closure`. -/
+Paper: `lem:diff-closure`.
+
+[Lemma 9.1 (Closure under finite differences; degree drop), p. 48](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=48) -/
 theorem totalDegree_increment_le {σ R ι : Type*} [CommRing R] [DecidableEq ι]
     (s : Finset ι) (ℓ : ι → MvPolynomial σ R) (c : ι → R)
     (hℓ : ∀ a ∈ s, (ℓ a).totalDegree ≤ 1) :

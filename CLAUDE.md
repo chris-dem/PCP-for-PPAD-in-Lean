@@ -5,6 +5,11 @@ imported from `PcpForPpadFormalizationAndCleanup.lean` to be built. `autoImplici
 
 - Build everything: `lake build`
 - Check one file: `lake env lean path/to/File.lean`
+- Paper ↔ Lean: every Lean `theorem` carries a `Paper: \`<label>\`` docstring line and every
+  numbered statement in `paper/latex` ends with `\lean{...}` or `\notformalized{...}`. After
+  editing either side, in `paper/latex`: `latexmk -pdf main.tex`, `python3 gen_lean_index.py`,
+  `latexmk -pdf main.tex`, then `python3 gen_lean_index.py --check` must exit 0. Copy `main.pdf`
+  to `paper/PCP-for-PPAD-readable.pdf`. No `sorry`: assumptions go in as explicit hypotheses.
 
 ## Dependencies: read this before running any `lake` command other than the two above
 

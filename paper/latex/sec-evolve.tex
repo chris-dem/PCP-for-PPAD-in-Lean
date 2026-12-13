@@ -65,7 +65,7 @@ where every term has lost at least one variable factor. So the increment of a
 degree-$d$ product has degree $\le d-1$, and after at most $d_2$ rounds of
 differencing only constants (public data) remain.
 
-\lean{prod_add_sub_prod,totalDegree_increment_le}
+\lean[only for products of affine factors; the certified programs that compute the increments are not modelled]{prod_add_sub_prod,totalDegree_increment_le}
 
 \subsection{Preparation and the extended graph}
 
@@ -81,6 +81,9 @@ local transition on a fixed neighbour list; and at full preparation, adding the
 stored increments changes the \emph{entire} retained tuple to its canonical
 value on $b+h_\sigma(c)$.
 \end{lemma}
+
+\notformalized{the reversible preparation schedule is not formalized.}
+
 
 The macrograph edge and its preparation are combined into one longer path.
 An extended label is $v=(c,b,\eta,j)$ with frame $c$, logical tape $b$, mode
@@ -105,6 +108,9 @@ implies $\dist(W,R_v)\le C_{\rm rep}\rej(W)$ for some valid $v$. It has
 perfect completeness, $\rej(W)\le \abs\Pi\dist(W,R_v)$, and distinct valid labels
 have distance $\ge\delta_{\rm raw}>0$.
 \end{lemma}
+
+\notformalized{the packed tester and its soundness are not formalized.}
+
 
 \begin{intuition}
 Note that the tester checks \emph{all} conditions at its center, not one
@@ -176,6 +182,9 @@ for any sufficiently large fixed integer $C_{\rm base}$, such that:
  before $t$ and before any port arity.
 \end{enumerate}
 \end{theorem}
+
+\notformalized{it summarizes Sections~\ref{sec:macrograph}--\ref{sec:evolve}; only the pieces marked there are formalized.}
+
 
 \begin{intuition}
 Parts (ii)--(iv) are exactly what a local field estimator needs: recognize a

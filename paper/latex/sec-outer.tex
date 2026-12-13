@@ -111,6 +111,9 @@ $\le\lambda$ on mean-zero functions. The labels are constructed
 deterministically in $\poly(N)$ time with $\polylog N$ bits of public data.
 \end{lemma}
 
+\notformalized{it rests on ternary Goldbach and Bourgain--Gamburd expansion, far outside Mathlib.}
+
+
 \begin{intuition}
 Why such a strange group? It must provide (1) \emph{commuting left and right
 moves} (two ``axes'', like rows and columns of a tensor code), (2)
@@ -191,6 +194,9 @@ cells are within $C_0z$ of a table valid in both directions) with $\lambda\le\mi
 All constants are independent of $N$ and of the number of slots.
 \end{theorem}
 
+\notformalized{the twisted square code and its tests are not formalized.}
+
+
 \begin{lemma}[Outer uncertainty shrinkage; final inequality\leanmark]\label{lem:outer-uncertainty}
 There is a deterministic synchronous local correction map $\mathcal C$ such
 that, if $V_0$ satisfies all A-constraints and $W$ agrees with $V_0$ outside
@@ -214,7 +220,7 @@ The last inequality uses $\lambda\le\delta_1/16$ and $u<\delta_1/4$: then
 $2\lambda^2u/(\delta_1/2-u)^2\le2(\delta_1/16)^2u/(\delta_1/4)^2=u/8$.
 \end{proofsketch}
 
-\lean{uncertainty_halves}
+\lean[only the final inequality; the spectral counting that bounds $\abs{S'}$ is not formalized]{uncertainty_halves}
 
 \orig{\S3 of~\cite{OAI}: ``A group of quasilinear order'', ``Common scalar
 local codes'', ``Twists and simultaneous systematic extension'', ``Proximity
@@ -272,6 +278,9 @@ next one is prepared (a two-buffer schedule), and auxiliary scratch is
 uncomputed afterwards in Bennett's reversible style.
 \end{proofsketch}
 
+\notformalized{certified programs and their reversible schedules are not formalized.}
+
+
 \begin{lemma}[Persistent wiring and certification]\label{lem:outer-wiring}
 There are $\poly(r)$ persistent full slots $P(b)$, with polynomial canonical
 payload formulas in $b\in J^{4h}$. A slot is \emph{primary} if its payload is a
@@ -287,6 +296,9 @@ included; (iv) on exact codes and a legal clock, either $b$ is a valid Boolean
 macrograph vertex at that clock, or some test rejects on a fixed fraction
 $\gamma_{\rm per}>0$ of centers.
 \end{lemma}
+
+\notformalized{as for Lemma~\ref{lem:outer-fill}; its part~(iv) rests on Lemma~\ref{lem:remainder}, which is.}
+
 
 Part~(iv) is where the remainder trick enters: the $h$ row equations of the
 macrograph's local rules are packed into one remainder, whose full encoding is

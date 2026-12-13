@@ -189,6 +189,9 @@ the designated $P$ outputs, and each occupied designated $S$ output must equal
 the corresponding bit of $y$.
 \end{definition}
 
+\lean{template,ValidPrefix}
+
+
 The extra conditions at designated outputs are \emph{comparisons} that are
 tested in addition to the computation rule; they never replace it.
 
@@ -216,7 +219,7 @@ initial interval. At length $h$ all comparisons are imposed, giving the two
 equivalences.
 \end{proof}
 
-\lean{template,ValidPrefix,exists_validPrefix_iff,ValidPrefix.eq_trunc,validPrefix_mono,first_obstruction}
+\lean[an abstract rule-and-comparison model; the two equivalences $k_{\mathrm f}(y)=h\iff P(S(y))=y$ and $k_{\mathrm r}(y)=h\iff S(P(y))=y$ need the concrete transcript layout and are not formalized]{template,ValidPrefix,exists_validPrefix_iff,ValidPrefix.eq_trunc,validPrefix_mono,first_obstruction}
 \noindent The Lean version is abstract: a rule \texttt{step i} computes position $i$
 from earlier positions, and a comparison \texttt{ok i} may be attached to position
 $i$. It proves that valid prefixes are unique (they equal the truncated template
@@ -315,6 +318,9 @@ valid full transcript; at $3h$ both give $A=B$ valid and full; at $4h=0$ both
 give $A$ full and $B$ empty.
 \end{proof}
 
+\notformalized{the tape and stage combinatorics of the four-phase schedule are not formalized (finite combinatorics; a good next target).}
+
+
 \paragraph{Proposals.} A \emph{proposal} is the one-cell edit that moves the
 simulation one stage forward ($F_c$) or one stage back ($R_c$); the table says which
 cell is edited and how. For each \emph{start frame} $c\in\{0,\ldots,4h-1\}$ (the stage at which a
@@ -339,11 +345,14 @@ and nothing else changes. A computed fill always writes its rule's value,
 even if the extra terminal comparison fails: the proposal is defined
 separately from the test of whether its result is valid.
 
-\begin{definition}[Macrograph]
+\begin{definition}[Macrograph]\label{def:macrograph}
 The \emph{macrograph} is the graph of all these simulations. Its vertex set is $\mathcal V=\{(s,b): s\in\mathbb Z/4h\mathbb Z,\ b\in\mathcal V_s\}$,
 and $(c,b)\to(c+1,b')$ is an edge iff $b'=F_c(b)$ and both endpoints are
 valid.
 \end{definition}
+
+\notformalized{as for Lemma~\ref{lem:boundary}.}
+
 
 \begin{lemma}[Reciprocity and local existence tests]\label{lem:reciprocity}
 If $b\in\mathcal V_c$ and $b'\in\mathcal V_{c+1}$, then
@@ -375,6 +384,9 @@ comparison, which needs one more specified bit. Reciprocity gives at most one
 predecessor, the definition at most one successor, and every edge moves the
 stage by one modulo $4h\ge4$.
 \end{proof}
+
+\notformalized{as for Lemma~\ref{lem:boundary}.}
+
 
 \subsection{Running the example}\label{sec:macro-example}
 
@@ -511,7 +523,7 @@ $4h\cdot2^{n}$ vertices, but the construction outputs only the $O(N)$-size
 rules, never the vertex list.
 \end{proof}
 
-\lean{EOLInstance,EOLInstance.IsSolution,EOLInstance.missing_successor_solution,EOLInstance.missing_predecessor_solution,EOLInstance.source_is_exception}
+\lean[only the \EOL{} logic of the endpoint analysis, for arbitrary maps $S,P$ (Definition~\ref{def:eol}); the tape and stage combinatorics, and that $v_*$ is the only exceptional endpoint, are not formalized]{EOLInstance.missing_successor_solution,EOLInstance.missing_predecessor_solution,EOLInstance.source_is_exception}
 \noindent These three lemmas check the \EOL{} logic of the endpoint analysis: a
 missing successor gives a solution (using the promise to rule out $y=0^n$), a
 missing predecessor gives a solution unless $y=0^n$, and $y=0^n$ really is a

@@ -15,7 +15,9 @@ namespace PcpForPpad
 
 /-- The replica mean of `x`, repeated over the replicas (the paper's `X̄`).
 
-Paper: `lem:replica-contraction`. -/
+Paper: `lem:replica-contraction`.
+
+[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24) -/
 noncomputable def replicaMean {I R : Type*} [Fintype I] [Fintype R]
     (x : EuclideanSpace ℝ (I × R)) : EuclideanSpace ℝ (I × R) :=
   WithLp.toLp 2 (fun p => (∑ r, x (p.1, r)) / Fintype.card R)
@@ -23,7 +25,9 @@ noncomputable def replicaMean {I R : Type*} [Fintype I] [Fintype R]
 /-- The replica mean is the orthogonal projection onto replica-constant vectors, so the
 abstract `starProjection` in `replica_contraction` is the paper's `Y ↦ Ȳ`.
 
-Paper: `lem:replica-contraction`. -/
+Paper: `lem:replica-contraction`.
+
+[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24) -/
 theorem starProjection_replicaConst {I R : Type*} [Fintype I] [Fintype R] [Nonempty R]
     (x : EuclideanSpace ℝ (I × R)) :
     (replicaConst I R).starProjection x = replicaMean x := by
@@ -51,7 +55,9 @@ theorem starProjection_replicaConst {I R : Type*} [Fintype I] [Fintype R] [Nonem
 `‖A Y^⊥‖ ≤ (1-κ)‖Y^⊥‖`, a replica-constant `c`, and `e = ‖X - clip(AX + c)‖`,
 `κ ‖X - X̄‖ ≤ e` and `κ ‖X̄ - clip(X̄ + c)‖ ≤ e`.
 
-Paper: `lem:replica-contraction`. -/
+Paper: `lem:replica-contraction`.
+
+[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24) -/
 theorem replica_contraction_clip {I R : Type*} [Fintype I] [Fintype R] [Nonempty R]
     (A : EuclideanSpace ℝ (I × R) →ₗ[ℝ] EuclideanSpace ℝ (I × R)) {κ : ℝ}
     (hκ : 0 < κ) (hκ1 : κ ≤ 1)
