@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=25mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,longtable,array,microtype,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{162E47}
+\definecolor{sea}{HTML}{006862}
+\definecolor{pale}{HTML}{E8F3F2}
+\definecolor{rust}{HTML}{953F22}
+\usepackage[colorlinks,linkcolor=sea,urlcolor=sea,bookmarksnumbered,
+ pdftitle={PCP for PPAD / Final Version / Work in progress}]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}PCP FOR PPAD\quad / \quad FINAL VERSION}
+\fancyhead[R]{\small\sffamily\color{rust}WORK IN PROGRESS}
+\fancyfoot[L]{\small\sffamily\color{sea}\hyperref[guide]{Guide}\quad
+  \hyperref[ledger]{Correspondence}\quad \hyperref[declarations]{Lean index}}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\eps}{\varepsilon}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcounter{claim}[section]
+\renewcommand{\theclaim}{\thesection.\arabic{claim}}
+\newcommand{\result}[2]{\par\addvspace{5pt}\refstepcounter{claim}\label{#1}%
+  \noindent\textbf{\sffamily\color{ink}\theclaim\enspace\hyperref[row:#1]{#2}}\enspace}
+\newcommand{\panel}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}%
+  \colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\par\endgroup\medskip}
+\newcommand{\chapterpage}[1]{\clearpage\section{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{document}
+\phantomsection\label{guide}
+{\color{sea}\sffamily\bfseries FORMALIZATION IN LEAN 4\quad / \quad MILESTONE 1}\par
+\vspace{7mm}
+{\sffamily\bfseries\color{ink}\fontsize{30}{34}\selectfont A quasilinear reduction\\from End of Line\par}
+\vspace{3mm}
+{\Large\sffamily The PCP-for-PPAD conjecture\par}
+\vspace{6mm}
+This third account follows the Lean development. The original paper supplies
+the constructions and the readable revision organizes their proof. Here each
+result is stated at the strength currently available to the next argument.
+The numbering belongs to this version.
+\panel{\textbf{What has been proved?} Given the construction laws and
+Brouwer's fixed point theorem for cubes, the assembled reduction meets all
+four clauses of Theorem 2.7 of the revision. The decoder is a composition
+of specified finite operations. The transcript graph and walk sampler are verified. The replica gap uses the MGG bound. The codes, geometry and
+physical circuit remain open. Machine verification has begun.}
+\textbf{\sffamily\color{ink}How the proof fits together}\par
+A good assignment of the physical circuit should reveal an endpoint. The
+circuit stores many copies of each coordinate. A spectral gap controls the
+variation among these copies. If their mean were far from every endpoint,
+a geometric field would move it appreciably. A small residual makes that
+impossible. The resulting nearby bits suffice to recover symbols, then a
+path label, then a nonzero solution. Only the first block of the mean has
+to be read by the decoder.
+
+\medskip
+\begin{tabular}{@{}L{0.25\linewidth}L{0.58\linewidth}r@{}}
+\toprule
+\textbf{Read} & \textbf{Question} & \textbf{Page}\\\midrule
+\hyperref[sec:problem]{The statement} & What must the reduction compute? & \pageref{sec:problem}\\
+\hyperref[sec:encoding]{Size and totality} & What is counted, and why is there a witness? & \pageref{sec:encoding}\\
+\hyperref[sec:algebra]{Graph and algebra} & Which local facts are already proved? & \pageref{sec:algebra}\\
+\hyperref[sec:mean]{Geometry} & Why is displacement at the mean enough? & \pageref{sec:mean}\\
+\hyperref[sec:error]{Error analysis} & Where do concentrated failures enter? & \pageref{sec:error}\\
+\hyperref[sec:choices]{Parameters} & Can all final choices be rational? & \pageref{sec:choices}\\
+\hyperref[sec:contracts]{Interfaces} & What must the constructions supply? & \pageref{sec:contracts}\\
+\hyperref[sec:assembly]{Assembly} & How does the actual decoder use proximity? & \pageref{sec:assembly}\\
+\hyperref[sec:changes]{Dependencies} & What changed, and which facts remain open? & \pageref{sec:changes}\\
+\hyperref[sec:finite]{Finite algorithms} & How are records parsed and primitive costs bounded? & \pageref{sec:finite}\\
+\hyperref[sec:transcript]{Transcript graph} & How does the graph give local steps and endpoints? & \pageref{sec:transcript}\\
+\hyperref[sec:walk]{Expansion} & What does a labelled walk control? & \pageref{sec:walk}\\
+\bottomrule
+\end{tabular}
+\medskip
+
+\textbf{Reading the links.} A numbered heading opens its correspondence row.
+Each row gives the source labels, task, status and a link to the declarations.
+Teal declaration names open the corresponding lines on the repository's
+main branch after publication. Use the local checkout for unpublished work.
+\input{sections/foundations}
+\input{sections/soundness}
+\input{sections/assembly}
+\input{sections/development}
+\input{sections/expanders}
+\appendix
+\chapterpage{Statement correspondence}\label{ledger}
+O denotes an original label and R a readable-revision label. Each row gives the
+Final Version label and the roadmap task responsible for its scope. A definition
+fixes a type. A partial result covers a subclaim. Conditional results use the
+listed mathematical inputs. An open row records future work.
+\begingroup\footnotesize
+\begin{longtable}{@{}L{0.145\linewidth}L{0.315\linewidth}L{0.48\linewidth}@{}}
+\toprule\textbf{Status / task}&\textbf{Final Version}&\textbf{Sources and scope}\\\midrule\endhead
+\bottomrule\endfoot
+\IfFileExists{generated/status.tex}{\input{generated/status}}{}
+\end{longtable}\endgroup
+\chapterpage{Lean declaration index}\label{declarations}
+Names are relative to the namespace \lean{PcpForPpad}. A declaration can
+serve several results. Auxiliary lemmas are checked with their parent proofs.
+\begingroup\footnotesize
+\begin{longtable}{@{}L{0.28\linewidth}L{0.68\linewidth}@{}}
+\toprule\textbf{Final Version}&\textbf{Lean declarations}\\\midrule\endhead
+\bottomrule\endfoot
+\IfFileExists{generated/index.tex}{\input{generated/index}}{}
+\end{longtable}\endgroup
+\end{document}

@@ -34,7 +34,7 @@ circuit form is `EOLCircuitInstance`; the endpoint lemmas need only the maps.
 
 Paper: `def:eol`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 structure EOLInstance (n : ℕ) where
   S : Word n → Word n
   P : Word n → Word n
@@ -47,14 +47,14 @@ variable {n : ℕ} (I : EOLInstance n)
 
 Paper: `def:eol`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def Promise : Prop := I.P 0 = 0 ∧ I.S 0 ≠ 0 ∧ I.P (I.S 0) = 0
 
 /-- A solution is a nonzero vertex without a consistent successor or predecessor.
 
 Paper: `def:eol`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def IsSolution (v : Word n) : Prop := v ≠ 0 ∧ (I.P (I.S v) ≠ v ∨ I.S (I.P v) ≠ v)
 
 end EOLInstance
@@ -66,8 +66,8 @@ fan-in at most two, unrestricted fan-out).
 
 Paper: `def:eol`, `thm:main`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7)
-[Theorem 2.7 (Quasilinear PCP for PPAD), p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2)
+[Final Version, Quasilinear PCP for PPAD, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 structure EOLCircuitInstance (n : ℕ) where
   S : Circuit Boolean.signature n n
   P : Circuit Boolean.signature n n
@@ -82,7 +82,7 @@ variable {n : ℕ} (I : EOLCircuitInstance n)
 
 Paper: `def:eol`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def toEOL : EOLInstance n :=
   ⟨I.S.eval Boolean.interpretation, I.P.eval Boolean.interpretation⟩
 
@@ -90,14 +90,14 @@ def toEOL : EOLInstance n :=
 
 Paper: `def:eol`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def Promise : Prop := I.toEOL.Promise
 
 /-- A solution of the circuit instance.
 
 Paper: `def:eol`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def IsSolution (v : Word n) : Prop := I.toEOL.IsSolution v
 
 end EOLCircuitInstance
@@ -109,8 +109,8 @@ argument is the output node. Circuits use `P = ℚ`; the semantics use `P = ℝ`
 
 Paper: `def:gcircuit`, `tab:gates`.
 
-[Definition 2.3 (Generalized circuit), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8)
-[Table 1, p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, Generalized circuits, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2)
+[Final Version, Gate semantics, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 inductive Gate (P : Type*) (V : Type*) where
   | const (α : P) (z : V)
   | scale (α : P) (a z : V)
@@ -165,8 +165,8 @@ lemma params_map (f : P → P') (g : Gate P V) : (g.map f).params = g.params.map
 
 Paper: `def:gcircuit`, `tab:gates`.
 
-[Definition 2.3 (Generalized circuit), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8)
-[Table 1, p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, Generalized circuits, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2)
+[Final Version, Gate semantics, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def Sat (ε : ℝ) (x : V → ℝ) : Gate ℝ V → Prop
   | const α z => |x z - α| ≤ ε
   | scale α a z => |x z - α * x a| ≤ ε
@@ -195,8 +195,8 @@ one gate. Cycles and unrestricted fan-out are allowed.
 
 Paper: `def:gcircuit`, `thm:main`.
 
-[Definition 2.3 (Generalized circuit), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8)
-[Theorem 2.7 (Quasilinear PCP for PPAD), p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, Generalized circuits, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2)
+[Final Version, Quasilinear PCP for PPAD, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 structure GCircuit where
   numNodes : ℕ
   gates : List (Gate ℚ (Fin numNodes))
@@ -223,14 +223,14 @@ the end marker `01`.
 
 Paper: `ex:encoding`.
 
-[Example A.1 (Encoding a small circuit), p. 72](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=72) -/
+[Final Version, Binary format, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 def selfDelim (n : ℕ) : List Bool := (binDigits n).flatMap (fun b => [b, b]) ++ [false, true]
 
 /-- A rational in `[0,1]` as numerator and denominator.
 
 Paper: `ex:encoding`.
 
-[Example A.1 (Encoding a small circuit), p. 72](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=72) -/
+[Final Version, Binary format, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 def encodeRat (α : ℚ) : List Bool := selfDelim α.num.toNat ++ selfDelim α.den
 
 /-- The 4-bit type codes: Constant `0000`, Scale `0001`, Copy `0010`, Add `0011`,
@@ -238,7 +238,7 @@ Subtract `0100`, Less `0101`, Or `0110`, And `0111`, Not `1000`.
 
 Paper: `ex:encoding`.
 
-[Example A.1 (Encoding a small circuit), p. 72](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=72) -/
+[Final Version, Binary format, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 def Gate.typeCode {P V : Type*} : Gate P V → List Bool
   | .const _ _ => [false, false, false, false]
   | .scale _ _ _ => [false, false, false, true]
@@ -255,7 +255,7 @@ numerator and denominator of its parameter.
 
 Paper: `ex:encoding`.
 
-[Example A.1 (Encoding a small circuit), p. 72](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=72) -/
+[Final Version, Binary format, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 def Gate.encode {n : ℕ} (g : Gate ℚ (Fin n)) : List Bool :=
   g.typeCode ++
   match g with
@@ -274,8 +274,8 @@ gates in order.
 
 Paper: `def:gcircuit`, `ex:encoding`.
 
-[Definition 2.3 (Generalized circuit), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8)
-[Example A.1 (Encoding a small circuit), p. 72](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=72) -/
+[Final Version, Generalized circuits, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2)
+[Final Version, Binary format, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 def encode : List Bool :=
   List.replicate G.numNodes true ++ [false] ++ G.gates.flatMap Gate.encode
 
@@ -283,15 +283,15 @@ def encode : List Bool :=
 
 Paper: `def:gcircuit`, `thm:main`.
 
-[Definition 2.3 (Generalized circuit), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8)
-[Theorem 2.7 (Quasilinear PCP for PPAD), p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, Generalized circuits, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2)
+[Final Version, Quasilinear PCP for PPAD, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def M : ℕ := G.encode.length
 
 /-- The node list alone already costs one bit per node: `|V| < M`.
 
 Paper: `def:gcircuit`.
 
-[Definition 2.3 (Generalized circuit), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8) -/
+[Final Version, Generalized circuits, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 theorem numNodes_lt_M : G.numNodes < G.M := by
   simp [M, encode]
 
@@ -299,7 +299,7 @@ theorem numNodes_lt_M : G.numNodes < G.M := by
 
 Paper: `def:acceptable`.
 
-[Definition 2.5 (Acceptable assignment), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8) -/
+[Final Version, Acceptable assignments, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 noncomputable def failedCount (ε : ℝ) (x : Fin G.numNodes → ℝ) : ℕ := by
   classical
   exact (G.gates.filter fun g => !decide (g.toReal.Sat ε x)).length
@@ -310,7 +310,7 @@ end GCircuit
 
 Paper: `def:acceptable`.
 
-[Definition 2.5 (Acceptable assignment), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8) -/
+[Final Version, Acceptable assignments, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def encodeAssignment (x : List ℚ) : List Bool := x.flatMap encodeRat
 
 /-- An assignment on the mesh `(1/q)ℤ`, written as the common denominator `q`
@@ -318,8 +318,8 @@ followed by the numerators in node order.
 
 Paper: `lem:totality`, `ex:encoding`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56)
-[Example A.1 (Encoding a small circuit), p. 72](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=72) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3)
+[Final Version, Binary format, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 def encodeMesh (q : ℕ) (ks : List ℕ) : List Bool := selfDelim q ++ ks.flatMap selfDelim
 
 namespace GCircuit
@@ -332,8 +332,8 @@ encoding length at most `p(M)`, and at most a `δ` fraction of the gates not
 
 Paper: `def:acceptable`, `thm:main`.
 
-[Definition 2.5 (Acceptable assignment), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8)
-[Theorem 2.7 (Quasilinear PCP for PPAD), p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, Acceptable assignments, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2)
+[Final Version, Quasilinear PCP for PPAD, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def Acceptable (ε δ : ℝ) (p : Polynomial ℕ) (x : Fin G.numNodes → ℚ) : Prop :=
   (∀ v, 0 ≤ x v ∧ x v ≤ 1) ∧
   (encodeAssignment (List.ofFn x)).length ≤ p.eval G.M ∧
@@ -381,7 +381,7 @@ def encodeLine {i g : ℕ} (l : Line Boolean.signature i g) : List Bool :=
 
 Paper: `def:eol`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def encodeBoolCircuit {n m : ℕ} (c : Circuit Boolean.signature n m) : List Bool :=
   selfDelim n ++ selfDelim m ++ selfDelim c.size ++
     c.program.foldl (fun acc l => acc ++ encodeLine l) [] ++
@@ -395,22 +395,22 @@ variable {n : ℕ} (I : EOLCircuitInstance n)
 
 Paper: `def:eol`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def encode : List Bool := encodeBoolCircuit I.S ++ encodeBoolCircuit I.P
 
 /-- The input length `N`.
 
 Paper: `def:eol`, `thm:main`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7)
-[Theorem 2.7 (Quasilinear PCP for PPAD), p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2)
+[Final Version, Quasilinear PCP for PPAD, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def N : ℕ := I.encode.length
 
 /-- Every instance has input length `N ≥ 2`.
 
 Paper: `def:eol`.
 
-[Definition 2.1 (End-of-Line), p. 7](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=7) -/
+[Final Version, End of Line, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 theorem two_le_N : 2 ≤ I.N := by
   have h : 2 ≤ (selfDelim n).length := by simp [selfDelim]
   simp only [N, encode, encodeBoolCircuit, List.length_append] at h ⊢
@@ -428,7 +428,7 @@ its numerator and denominator.)
 
 Paper: `ex:small`.
 
-[Example 2.4 (A small circuit), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8) -/
+[Final Version, Three-node example, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 abbrev exSmall : GCircuit where
   numNodes := 3
   gates := [.const (mkRat 3 4) 0, .add 0 2 1, .not 1 2]
@@ -440,7 +440,7 @@ abbrev exSmall : GCircuit where
 
 Paper: `ex:small`.
 
-[Example 2.4 (A small circuit), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8) -/
+[Final Version, Three-node example, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def exSmallX : Fin 3 → ℚ := ![3 / 4, 3 / 4, 0]
 
 /-- **Example 2.4.** `x = (3/4, 3/4, 0)` `ε`-satisfies all three gates for every
@@ -448,7 +448,7 @@ def exSmallX : Fin 3 → ℚ := ![3 / 4, 3 / 4, 0]
 
 Paper: `ex:small`.
 
-[Example 2.4 (A small circuit), p. 8](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=8) -/
+[Final Version, Three-node example, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 theorem ex_small_sat {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε < 1 / 4) :
     ∀ g ∈ exSmall.gates, g.toReal.Sat ε (fun v => (exSmallX v : ℝ)) := by
   have hq : ((mkRat 3 4 : ℚ) : ℝ) = 3 / 4 := by
@@ -471,7 +471,7 @@ bits.
 
 Paper: `ex:encoding`.
 
-[Example A.1 (Encoding a small circuit), p. 72](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=72) -/
+[Final Version, Binary format, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem ex_encoding_length : exSmall.M = 58 ∧ (encodeMesh 400 [300, 300, 0]).length = 64 := by
   decide
 

@@ -1,0 +1,174 @@
+\chapterpage{Expansion with labelled walks}\label{sec:walk}
+\result{lem:walk}{Uniform averaging.}
+Choose a label $d$ uniformly from a nonempty finite set. Each label
+acts on a finite set $V$ by a permutation $\sigma_d$. Labels have
+multiplicity even when their permutations coincide. Write
+$Pf(x)=\mathbb E_d f(\sigma_d x)$ and say that $P$ contracts by
+$\lambda$ when $\|Pf\|_2\le\lambda\|f\|_2$ for every mean-zero $f$.
+Here the norm is Euclidean, without a divisor.
+
+Each permutation preserves the uniform law and so does their average.
+Constants are fixed and every coordinatewise interval is preserved.
+The square of each average is at most the average square. Summing over
+$x$ and reindexing by $\sigma_d$ proves nonexpansiveness. In
+$\langle Pf,g\rangle$ the same substitution replaces $g(x)$ by
+$g(\sigma_d^{-1}x)$, so the adjoint uses the inverse labels. A pairing
+of labels with their inverses gives symmetry.
+
+A change of vertex names preserves means and norms by reindexing.
+On a rectangular array, apply the walk separately to each row.
+For arrays with zero row means, square the contraction estimate on
+each row and sum. The resulting factor is unchanged. The projection
+onto constant rows is exactly the \hyperref[lem:replica-contraction]{replica
+mean}, so subtraction of that projection produces such an array.
+
+\result{lem:spectrum}{The mean-zero restriction.}
+Restrict a symmetric walk to the invariant space of zero-mean functions.
+Its norm is the supremum of absolute Rayleigh quotients. The quotient
+at zero is zero, so a nonnegative form bound applies even when this
+is the only vector. The inverse walk has the same contraction bound
+by duality applied to $f$ and $P^*f$.
+
+Let $H=(I+P)/2$, realized by a fair bit and a label, keeping one
+identity for every original label. Nonexpansiveness gives
+$\langle Pf,f\rangle\ge-\|f\|^2$. Thus $H$ is positive semidefinite,
+and an upper form bound $\lambda$ on the centered space gives an
+absolute bound $(1+\lambda)/2$ there. Expanding the squares also gives
+\[
+ \mathbb E_d\|f\circ\sigma_d-f\|^2
+ =2(\|f\|^2-\langle Pf,f\rangle)=4\langle(I-H)f,f\rangle.
+\]
+A length-$t$ word applies its first label then its suffix. Averaging
+over these choices gives $P^t$ and exactly $|D|^t$ labels. The empty
+word is the identity. Since this is an operator power, symmetry of
+$P$ implies symmetry of the powered walk. Iterating stationarity and contraction yields
+$\lambda^t$, arbitrarily small for fixed $0\le\lambda<1$. Repeating
+labels uniformly leaves the operator unchanged.
+
+\result{lem:product}{Choosing one coordinate.}
+Draw independent labels from two walks $P,Q$ and use a fair bit to
+decide which coordinate to update. This weights the two walks equally
+even at different degrees. Split a centered array into repeated row
+means and deviations. The new row mean is the half-lazy $P$ step on
+the old means by stationarity of $Q$. Consequently both orthogonal
+components are invariant. On means the $P$ step contracts by $\lambda_P$.
+On deviations the $Q$ step contracts by $\lambda_Q$. In each case
+the other step is nonexpansive. The triangle inequality followed by
+Pythagoras bounds the product by $(1+\max(\lambda_P,\lambda_Q))/2$.
+
+\newpage
+\result{lem:mixing}{One correlation estimate.}
+Write $f^\circ=f-\mathbb E f$ and $v(f)=\mathbb E (f^\circ)^2$.
+Centering is the orthogonal projection onto mean-zero vectors.
+Indeed, $f^\circ$ has zero mean and $f-f^\circ$ is constant, hence
+orthogonal to every zero-mean vector. All expectations here are uniform. The finite-law proofs of Markov,
+Chebyshev and the variance identity now take observables in any
+linearly ordered field, retaining rational masses. Specializing to the
+reals allows the same inequalities to be used in the spectral argument.
+
+Stationarity gives $(Pg)^\circ=P(g^\circ)$. Squaring the contraction
+and dividing by $|V|$ gives $v(Pg)\le\lambda^2v(g)$. Center both
+functions and apply Cauchy--Schwarz to obtain
+\[
+ |\mathbb E[f\,Pg]-\mathbb E f\,\mathbb E g|
+ \le \lambda\sqrt{v(f)v(g)}.
+\]
+For an indicator of density $u$, the variance is $u(1-u)$. Thus the
+fraction of labelled edges from a set of density $u$ to one of density
+$w$ is at most $uw+\lambda\sqrt{uw}$.
+
+For four equal parts let $u_i$ be the densities and $p$ their mean.
+Suppose part $i$ walks to part $\pi(i)$ for a permutation $\pi$, with
+the same bound on each walk. Average the edge bound and use $u_i\le4p$
+in the product and $\sqrt{u_i u_{\pi(i)}}\le(u_i+u_{\pi(i)})/2$
+in the error. This gives $4p^2+\lambda p$.
+For a partition into value classes of densities $u_j$, use the exact
+variance on each class and sum. The probability of equal values is at
+most $\sum_j u_j^2+\lambda(1-\sum_j u_j^2)$.
+
+\result{lem:heavy}{Neighbors of a corrupted set.}
+Let $H_t(S)$ consist of sites with at least a fraction $t$ of labels
+entering $S$. At such sites $P1_S-u\ge t-u$. For $t>u$, Chebyshev gives
+\[
+ \Pr(H_t(S))\le\frac{\lambda^2 u(1-u)}{(t-u)^2}.
+\]
+For the outer code take $t=\delta_1/2$ and union the forward and inverse
+sets. With $u<\delta_1/4$ and $\lambda\le\delta_1/16$, the
+\hyperref[lem:outer-uncertainty]{arithmetic estimate} bounds this union by
+$u/2$. For the inner code use a single direction with $u\le t/2$. Its
+density is at most $(2\lambda/t)^2u$, hence at most $u/16$ when
+$t\ge1/8$ and $\lambda\le1/64$. This direct variance argument replaces
+division by the new bad fraction and includes zero. Both density
+estimates depend only on $S$. The code constructions still have to
+place all decoding errors inside the indicated sets.
+
+\result{lem:replicas}{Replica averaging.}
+Lift a walk independently to every row. It fixes repeated vectors,
+preserves each row mean and contracts the deviations by the same
+factor. Multiplying both norms by the common conversion factor gives
+the replica estimate. Each destination has exactly one incoming edge
+per label, obtained by applying that label's inverse.
+
+\result{lem:mgg}{A common walk for both scales.}
+On $(\mathbb Z/s\mathbb Z)^2$, take the eight moves
+$(x\pm2y,y),(x\pm(2y+1),y),(x,y\pm2x),(x,y\pm(2x+1))$.
+The two signs in each pair undo each other. Assume precisely the
+\hyperref[def:cited]{MGG numerical-radius bound} $5\sqrt2/8$ on
+centered vectors. Symmetry gives this norm bound. The half-lazy
+average uses eight more identity labels, hence sixteen inputs per site.
+Its contraction is at most $(1+5\sqrt2/8)/2\le99/100$. This supplies
+the \hyperref[def:mix]{mixing law} with $\kappa=1/100$. Every positive
+modulus works, including $s=1$, where all sixteen edges coincide.
+For $s^2$ replicas, quotient and remainder reindex the finite array.
+For the local code choose a positive power $n$ with $(99/100)^n<10^{-4}$
+before choosing $s$. The symmetric powered walk has $16^n$ labels with repetitions.
+
+\newpage
+\result{lem:pathlaw}{Two observations on one tape.}
+Let the start $X_0$ be a uniform output site. At slot $i$ draw a uniform
+label $d_i$ and an independent uniform auxiliary seed $u_i$, independently
+across slots. Observe $Z_i=f_i(X_i,u_i)$ and set
+$X_{i+1}=\sigma_{d_i} X_i$. The functions may differ by slot. Write
+$g_i(x)=\mathbb E_u f_i(x,u)$.
+
+For any fixed tape the prefix word is a permutation, so each site is
+uniform after averaging over starts. For a fixed start $x$ instead,
+the expected observation is $P^i g_i(x)$. Induct on the word, splitting
+it into the first fresh pair and the remaining independent word.
+
+For $i<j$, discard the first $i$ steps by stationarity. At slot $i$
+average its auxiliary seed separately and apply the fixed-start identity
+to the suffix. This gives
+\[
+ \mathbb E Z_i Z_j=\mathbb E_x\, g_i(x)(P^{j-i}g_j)(x).
+\]
+The independence used here concerns the new draws. The sites may even
+coincide. If $f_i(x,u)^2\le C$ then $v(g_i)\le C$ by the square-mean
+inequality. Applying \hyperref[lem:mixing]{mixing} to the powered walk
+bounds the absolute covariance by $C\lambda^{|j-i|}$. On the diagonal
+use the second moment bound $C$ directly.
+
+\result{lem:batch}{A common confidence guarantee.}
+For a batch of $q>0$ slots with $0\le\lambda<1$, expand the variance
+of the mean into a double sum. Adding a slot to the sum of decay
+factors adds one diagonal term and two geometric tails, each at most
+$\lambda/(1-\lambda)$. Thus
+\[
+ v\left(q^{-1}\sum_{i<q}Z_i\right)
+ \le\frac{C}{q^2}\sum_{i,j<q}\lambda^{|i-j|}
+ \le\frac{C(1+\lambda)}{(1-\lambda)q}.
+\]
+For $m$ candidate statistics on this same tape, take a positive integer
+$q>m C(1+\lambda)/(\varepsilon(1-\lambda)t^2)$. Chebyshev and a union
+bound give probability less than $\varepsilon$ that any mean differs
+from its own target $q^{-1}\sum_i\mathbb E_x g_i(x)$ by at least $t>0$.
+Choose $q$ before the graph and functions. This controls every candidate
+before an adaptive choice among them. It is an average over output sites.
+
+\result{lem:support}{How many tapes does one site need?}
+Fix the start. With degree $d$ and auxiliary choice sets $A_i$, there
+are $d^q\prod_i|A_i|$ choices, including the unused last label.
+An image can only decrease this count. At fixed $q,d$, multiply the
+polynomial size bounds of the choices and scale by $d^q$.
+It remains to instantiate the statistics, round the tape law and route
+the resulting reads in Phase 10.

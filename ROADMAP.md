@@ -4,15 +4,17 @@
 > **Write a third PDF, the Final Version. Leave both existing papers unchanged.**
 > The [original preprint](paper/original/paper.pdf) and the [readable revision](paper/PCP-for-PPAD-readable.pdf) are read-only references, including their source trees `paper/original/` and `paper/latex/`. Preserve the copies currently on disk, including uncommitted changes.
 >
-> The **Final Version** will be the natural-language account of the Lean development. Draw inspiration from both papers, but let the actual Lean definitions, proofs and algorithms determine what it says. Write it incrementally in `paper/final/main.tex` and its own section files. Build only to `paper/PCP-for-PPAD-final.pdf`. Never overwrite either reference PDF.
+> The [**Final Version**](paper/PCP-for-PPAD-final.pdf) is the natural-language account of the Lean development. Draw inspiration from both papers, but let the actual Lean definitions, proofs and algorithms determine what it says. Write it incrementally in `paper/final/main.tex` and its own section files. Build only to `paper/PCP-for-PPAD-final.pdf`. Never overwrite either reference PDF.
 
 **Goal.** Prove [Theorem 2.7](paper/PCP-for-PPAD-readable.pdf#page=9) end to end in Lean, including the actual deterministic algorithms and their runtime. Then finish the applications and extensions. Change the proof wherever necessary, preserve the mathematical conclusion and explain each change in the Final Version.
 
-**Start here.** Take **0.0** as the first documentation change and **0.1** as the first proof change. Use one checkbox per independently buildable increment, with its corresponding natural-language explanation. The first substantial proof target is **Lemma 7.6, the full macrograph interface**. It needs none of the eight external results.
+**Current position.** Phases 0–3 are complete. [Replica expansion](paper/PCP-for-PPAD-final.pdf#page=17) uses the explicit MGG hypothesis. The [walk sampler](paper/PCP-for-PPAD-final.pdf#page=18) gives confidence averaged over starting sites for any walk with the stated contraction. [The transcript graph](PcpForPpadFormalizationAndCleanup/Macrograph/Interface.lean) proves revised Lemma 7.6 for promised inputs of positive width. Its source, actual successor, local rules, validity test, decoder and size bounds are verified in Lean. The polynomial bounds refer to the annotated programs. [Conditional assembly](PcpForPpadFormalizationAndCleanup/Assembly/Conditional.lean) still requires the other construction laws and `BrouwerCube`. See [the complete macrograph proof](paper/PCP-for-PPAD-final.pdf#page=15) and the [proof ledger](paper/final/proof-ledger.json).
+
+**Next increment.** Start 4.1 with the four-block cube, the encoded path and the public source vertical. The machine work in 11.6 can proceed independently from the verified delimiter test.
 
 | Milestone | Evidence required | Status |
 |---|---|---|
-| M1 · Proof structure | Typed interfaces, a conditional assembly proof and an owner for every obligation | Open |
+| M1 · Proof structure | Typed interfaces, a conditional assembly proof and an owner for every obligation | Complete |
 | M2 · Main theorem relative to citations | A concrete reduction and decoder with all four clauses, assuming at most `CitedTheorems` | Open |
 | M3 · Verified runtime | Polynomial-time machines on encoded inputs that compute those same algorithms | Open |
 | M4 · Unconditional main theorem | M2 and M3 with every external mathematical assumption discharged | Open |
@@ -20,7 +22,7 @@
 
 All section and theorem numbers below refer to the two reference papers. The [statement map](#statement-map) links them to the work items. Follow the [Final Version workflow](#final-version-workflow) for every increment, including any departure from either paper.
 
-## Starting point
+## Starting point before Phase 0
 
 Baseline on 2026-12-13, including the working tree on `paper-top-down`. Lean, Mathlib and cslib are pinned to v4.36.0. The build and paper index check pass. The [generated status table](paper/latex/lean-status-table.tex) classifies the 43 revised entries as 8 proved, 5 definitions, 10 partial or conditional, and 20 unformalized. The index's 23 linked entries include definitions and conditional results. These counts do not measure proof completion.
 
@@ -72,52 +74,111 @@ The ranges below preserve the original planning milestones. They indicate sequen
 
 **Read** [§2](paper/latex/sec-prelim.tex), [§14](paper/latex/sec-lean.tex) and [Appendix A](paper/latex/sec-encoding.tex).
 
-- [ ] **0.0** Create the independent Final Version source tree, build and Lean index. Start with a natural-language account of the checked definitions, existing proofs and their open hypotheses. Add the source correspondence table and make the new workflow the one documented for future contributors.
-- [ ] **0.1** Add a version of the proximity and decoding chain requiring displacement only at replica means in the cube. Prove means remain in the cube and repeated vectors preserve the base norm. Keep the existing stronger-hypothesis theorems as wrappers.
-- [ ] **0.2** Prove a logarithmic length bound for `binDigits` and `selfDelim`, including zero. Derive wire, gate and rational encoding bounds. Preserve the linear estimate used by totality.
-- [ ] **0.3** Extend `budgets_satisfiable` to rational parameters meeting all strict bounds, including the gadget tolerance, physical margin, overload, synchronization and residual inequalities. Preserve one actual Boolean tolerance.
-- [ ] **0.4** Define `MacrographSpec`, `OuterRepresentationSpec`, `PortSpec`, `GeometrySpec`, `AccessSpec` and `RobustCircuitSpec`. Separate algorithm data from laws. Specify finite sizes, uniform constants, correctness domains and computational costs.
-- [ ] **0.5** Prove conditional assembly from these interfaces and totality. Record which later task provides each hypothesis. Start the declaration-level ledger from the statement map below, including unnumbered assembly and runtime obligations.
+- [x] **0.0** Create the independent Final Version source tree, build and Lean index. Start with a natural-language account of the checked definitions, existing proofs and their open hypotheses. Add the source correspondence table and make the new workflow the one documented for future contributors.
+- [x] **0.1** Add a version of the proximity and decoding chain requiring displacement only at replica means in the cube. Prove means remain in the cube and repeated vectors preserve the base norm. Keep the existing stronger-hypothesis theorems as wrappers.
+- [x] **0.2** Prove a logarithmic length bound for `binDigits` and `selfDelim`, including zero. Derive wire, gate and rational encoding bounds. Preserve the linear estimate used by totality.
+- [x] **0.3** Extend `budgets_satisfiable` to rational parameters meeting all strict bounds, including the gadget tolerance, physical margin, overload, synchronization and residual inequalities. Preserve one actual Boolean tolerance.
+- [x] **0.4** Define `MacrographSpec`, `OuterRepresentationSpec`, `PortSpec`, `GeometrySpec`, `AccessSpec` and `RobustCircuitSpec`. Separate algorithm data from laws. Specify finite sizes, uniform constants, correctness domains and computational costs.
+- [x] **0.5** Prove conditional assembly from these interfaces and totality. Record which later task provides each hypothesis. Start the declaration-level ledger from the statement map below, including unnumbered assembly and runtime obligations.
 
 **Exit M1.** Each premise of conditional assembly has a precise Lean type, a paper reference and a task that will prove it. No interface assumes the main conclusion.
+
+#### M1 evidence and remaining providers
+
+```lean
+theorem main_of_interfaces (D : AssemblyData) (h : AssemblyLaws D) (hB : BrouwerCube) :
+    MainStatement D.toReduction
+```
+
+[Data](PcpForPpadFormalizationAndCleanup/Interfaces/Data.lean) fixes the programs and a common finite layout. [Contracts](PcpForPpadFormalizationAndCleanup/Interfaces/Contracts.lean) quantifies the remaining laws. The six contracts describe what assembly consumes. Phase 2 now supplies the full macrograph guarantees. The remaining interfaces still require their constructions. The ledger assigns the individual fields to tasks in `providers`.
+
+| Premise | What supplies it | Where it enters |
+|---|---|---|
+| `MacrographSpec` | [`macrograph_of_build`](PcpForPpadFormalizationAndCleanup/Macrograph/Interface.lean) installs the concrete graph and extractor given their layout and cost budget | The projected endpoint gives a nonzero solution |
+| `OuterRepresentationSpec` | 5–6 prove exact raw recovery and endpoint projection | The recovered word identifies a valid macrograph endpoint |
+| `PortSpec` | 8.5 and 9.5 give global symbol recovery and block cost | [Block counting](PcpForPpadFormalizationAndCleanup/Foundations/Hamming.lean) converts bit errors to symbol errors |
+| `GeometrySpec` | 4.4 and 10.1 give displacement and the binary first block | [Mean restriction](PcpForPpadFormalizationAndCleanup/Soundness/BaseSpace.lean) and [rounding](PcpForPpadFormalizationAndCleanup/Soundness/Displacement.lean) |
+| `AccessSpec` | 4.5–4.6 and 10.2 give strict empirical estimator accuracy | Fine residual |
+| `RobustCircuitSpec` | [Replica mixing](PcpForPpadFormalizationAndCleanup/Expanders/Replica.lean) assumes MGG. Tasks 10.3–10.6 must supply the physical cone estimates | Real recovery before rational decoding |
+| `ResourceLaws` and stage costs | 11.2–11.4 count gates, parameters and annotated work on all typed inputs | [Complete bit length](PcpForPpadFormalizationAndCleanup/Foundations/EncodingBounds.lean) and the two polynomial bounds |
+| Numerical choices | 11.1 supplies the upstream data and radius gap, then [rational feasibility](PcpForPpadFormalizationAndCleanup/Soundness/RationalBudgets.lean) supplies the last choices | One gate tolerance and failure fraction across all clauses |
+| `BrouwerCube` | 12.1, used explicitly until proved | [Totality](PcpForPpadFormalizationAndCleanup/Totality.lean) for arbitrary circuits |
 
 ### Phase 1 · Shared foundations · 3–9
 
 **Modules** `Foundations/` and `Complexity/`. Build only the infrastructure required by the next consuming proof.
 
-- [ ] **1.1** Prove circuit size and output counts are bounded by `I.N`. Implement deterministic bit encodings and parsers, with round trips on valid inputs and total defaults. Restrict `encodeRat` round trips to its nonnegative domain.
-- [ ] **1.2** Prove normalized Hamming distance, joint error support, block-counting and concatenated-code recovery lemmas.
-- [ ] **1.3** Implement finite rational distributions, expectation, variance, Markov bounds, concentration, total variation and bounded answer trees. Track the unconditional distribution of each hypothetical query, including unused branches.
-- [ ] **1.4** Prove explicit polynomial and polylogarithmic bounds under composition. Track constants separately from input-dependent values.
-- [ ] **1.5** Build generalized circuits with fresh nodes, unique output ownership, disjoint gate sets, reusable wiring and exact gate counts. Allow cycles through preallocated replica nodes.
-- [ ] **1.6** Define charged bit operations, bounded loops, finite enumerations, arithmetic and linear systems. Start a verified simulation of these operations on cslib machines. Prove cost, output size and semantics together.
+- [x] **1.1** Prove circuit size and output counts are bounded by `I.N`. Implement deterministic bit encodings and parsers, with round trips on valid inputs and total defaults. Restrict `encodeRat` round trips to its nonnegative domain.
+- [x] **1.2** Extend `relDist` and `recover_blocks` from Phase 0 with metric laws, joint error support and the remaining concatenation results.
+- [x] **1.3** Implement finite rational distributions, expectation, variance, Markov bounds, concentration, total variation and bounded answer trees. Track the unconditional distribution of each hypothetical query, including unused branches.
+- [x] **1.4** Prove explicit polynomial and polylogarithmic bounds under composition. Track constants separately from input-dependent values.
+- [x] **1.5** Build generalized circuits with fresh nodes, unique output ownership, disjoint gate sets, reusable wiring and exact gate counts. Allow cycles through preallocated replica nodes.
+- [x] **1.6** Define charged bit operations, bounded loops, finite enumerations, arithmetic and linear systems. Start a verified simulation of these operations on cslib machines. Prove cost, output size and semantics together.
 
-**Exit.** Each primitive has reusable correctness and size lemmas. Every computational primitive has a charged implementation and a tracked machine proof.
+**Evidence.** [Parsing](PcpForPpadFormalizationAndCleanup/Foundations/Encoding.lean) includes a canonical whole-input check and suffix-preserving readers. [Charged primitives](PcpForPpadFormalizationAndCleanup/Complexity/Primitives.lean) include rational width bounds and rectangular elimination with an explicit field-operation charge. [The delimiter machine](PcpForPpadFormalizationAndCleanup/Complexity/Machine.lean) tests the two symbols at the head in three steps and composes with verified continuations. See [the finite algorithms](paper/PCP-for-PPAD-final.pdf#page=11).
+
+**Machine obligations for 11.6.** Extend the delimiter instruction to whole-record parsing, serialization, and rejection of malformed inputs. Simulate bit gates, integer and rational arithmetic, loops, search, enumeration, and elimination with bounds for the chosen field representation. Establish machine agreement and overhead for the graph construction, validity test, extractor and final assembled algorithms. The current charge proofs use `TimeM` and do not discharge M3.
 
 ### Phase 2 · Transcript macrograph · 9–16
 
 **Read** [original §2](paper/original/latex/sections/02-macrograph.tex) and [revised §7](paper/latex/sec-macrograph.tex). **Build** `Macrograph/` after 1.1.
 
-- [ ] **2.1** Normalize fan-out by copy trees and add a separate terminal copy for each listed output. Use cslib's `Program.trace` to prove evaluation is preserved. Bound the total number of positions by a constant times `N`.
-- [ ] **2.2** Pad to a power of two `h`. Define both position permutations, content and occupation arrays, full transcripts and forward and reconstruction templates.
-- [ ] **2.3** Instantiate `ValidPrefix`, `exists_validPrefix_iff` and `first_obstruction`. Prove `kf(y) = h ↔ P(S(y)) = y` and `kr(y) = h ↔ S(P(y)) = y`.
-- [ ] **2.4** Formalize the four phases. Prove boundary agreement at `h`, `2h`, `3h` and the wrap from `4h` to zero.
-- [ ] **2.5** Define total forward and reverse proposals. Prove reciprocity, local existence flags, in/out-degree at most one, no self-edges and no isolated vertices.
-- [ ] **2.6** Compute the unique exceptional source at stage `2h − kr(0)` and its actual successor. Use the existing endpoint lemmas to decode every other endpoint.
-- [ ] **2.7** Prove bounded operand multiplicity, sparse additive edits, public frame tables, linear label size and polynomial construction and decoding time.
+- [x] **2.1** Normalize fan-out by copy trees and add a separate terminal copy for each listed output. Use cslib's `Program.trace` to prove evaluation is preserved. Bound the total number of positions by a constant times `N`.
+- [x] **2.2** Pad to a power of two `h`. Define both position permutations, content and occupation arrays, full transcripts and forward and reconstruction templates.
+- [x] **2.3** Instantiate `ValidPrefix`, `exists_validPrefix_iff` and `first_obstruction`. Prove `kf(y) = h ↔ P(S(y)) = y` and `kr(y) = h ↔ S(P(y)) = y`.
+- [x] **2.4** Formalize the four phases. Prove boundary agreement at `h`, `2h`, `3h` and the wrap from `4h` to zero.
+- [x] **2.5** Define total forward and reverse proposals. Prove reciprocity, local existence flags, in/out-degree at most one, no self-edges and no isolated vertices.
+- [x] **2.6** Compute the unique exceptional source at stage `2h − kr(0)` and its actual successor. Use the existing endpoint lemmas to decode every other endpoint.
+- [x] **2.7** Prove bounded operand multiplicity, sparse additive edits, public frame tables, linear label size and polynomial construction and decoding time.
 
-**Exit.** Prove all of Lemma 7.6 for promised circuit instances. The algorithms manipulate individual labels and tables without enumerating the graph.
+**Evidence.** [`full_macrograph`](PcpForPpadFormalizationAndCleanup/Macrograph/Interface.lean) has only the width and promise hypotheses. [Copy trees](PcpForPpadFormalizationAndCleanup/Macrograph/Normalization.lean) route each operand through its previous occurrence. [The two orders](PcpForPpadFormalizationAndCleanup/Macrograph/Transcript.lean) swap equal padded blocks, so a single completion proof handles both directions. [The schedule](PcpForPpadFormalizationAndCleanup/Macrograph/Schedule.lean) uses one cancellation proof, [the labels](PcpForPpadFormalizationAndCleanup/Macrograph/Labels.lean) implement the finite graph, and [the public records](PcpForPpadFormalizationAndCleanup/Macrograph/Local.lean) implement the edits and tests. The algorithms never enumerate the graph.
+
+The [two-bit regression](tests/Phases12.lean) reads the serialized public records and follows all 485 steps from the source to the sink, which decodes to `11`.
+
+**Size review.** Cumulative library counts include generated doc links and exclude the import root and tests. The declaration count follows the ledger scanner. It counts definitions and proofs separately from structure fields.
+
+| Checkpoint | Lean lines | Declarations |
+|---|---:|---:|
+| Shared foundations | 4,783 | 332 |
+| Copy trees | 5,064 | 366 |
+| Both transcript orders | 5,311 | 407 |
+| Schedule and endpoints | 5,767 | 458 |
+| Finite labels | 5,986 | 485 |
+| Public records and edits | 6,393 | 536 |
+| Principal theorem and assembly adapter | 6,582 | 551 |
+| Final review including local validity, rational widths and exact-length parsing | 6,795 | 568 |
+
+At the end of Phase 2 the library had 137 theorems and 127 lemmas. Separate label and record modules keep serialization and the finite local rules out of the endpoint argument. The former polynomial monotonicity proof now uses cslib directly.
 
 ### Phase 3 · Spectral theory and replica expansion · 16–22
 
 **Read** [revised §5](paper/latex/sec-robust.tex) and original §§3, 6, 8 and 9. **Build** `Expanders/` using 1.3.
 
-- [ ] **3.1** Define labelled averaging operators, stationary measures, inverse pairs, orthogonal projections and contraction on mean-zero vectors.
-- [ ] **3.2** Prove mixing, half-lazy and powered walk bounds, product expansion and exceptional-neighborhood counting.
-- [ ] **3.3** Build the actual 16-label replica operator from `mggMove` and eight identities. Derive invariance, range preservation and contraction with `κ = 1/100` from `MGGNumericalRadius` for every positive modulus. Retain loops and repeated labels.
-- [ ] **3.4** Prove averaged expander-walk sampling with the required variance, support size and marginal bounds.
+- [x] **3.1** Define labelled averaging operators, stationary measures, inverse pairs, orthogonal projections and contraction on mean-zero vectors.
+- [x] **3.2** Prove mixing, half-lazy and powered walk bounds, product expansion and exceptional-neighborhood counting.
+- [x] **3.3** Build the actual 16-label replica operator from `mggMove` and eight identities. Derive invariance, range preservation and contraction with `κ = 1/100` from `MGGNumericalRadius` for every positive modulus. Retain loops and repeated labels.
+- [x] **3.4** Prove averaged expander-walk sampling with the required variance, support size and marginal bounds.
 
 **Exit.** The concrete operator supplies the spectral premises of `coarse_sync_lt` and the decoding chain. Only the MGG bound remains external for that operator.
+
+**Evidence.** [Labelled averaging](PcpForPpadFormalizationAndCleanup/Expanders/Averaging.lean) preserves uniform measure and coordinate intervals. The [spectral proofs](PcpForPpadFormalizationAndCleanup/Expanders/Spectral.lean) cover half-lazy steps, powers and products. One [variance estimate](PcpForPpadFormalizationAndCleanup/Expanders/Mixing.lean) gives outer halving and inner contraction by a factor of sixteen. Tasks 5.5 and 8.3 must still prove containment of the actual decoding errors.
+
+[`replica_mixing` and `layout_mixing`](PcpForPpadFormalizationAndCleanup/Expanders/Replica.lean) give the gap on the two-dimensional modular array and on a square finite layout. The [regressions](tests/Phase3.lean) instantiate `coarse_sync_lt` with that operator. The only external input is `MGGNumericalRadius`, due in 12.2.
+
+[Walk sampling](PcpForPpadFormalizationAndCleanup/Expanders/Sampling.lean) chooses the batch size before the graph and tests all candidate statistics before adaptive selection. Each observation uses a fresh auxiliary seed. The proof averages over starts and bounds the support separately at each fixed start. The estimator, tape rounding and routing remain in 4.6 and 10.2–10.3.
+
+**Size review.** Counts follow the same convention as Phase 2.
+
+| Checkpoint | Lean lines | Declarations |
+|---|---:|---:|
+| Labelled averages | 6,960 | 589 |
+| Spectral transformations and products | 7,240 | 611 |
+| Mixing, counting and probability | 7,531 | 646 |
+| Replica operator and layout | 7,719 | 665 |
+| Sampling | 8,013 | 688 |
+| Final review with the projection identity and symmetry of powers | 8,034 | 692 |
+
+At the end of Phase 3 the library has 183 theorems and 174 lemmas. The two factor bounds use one row contraction proof after swapping coordinates. The sampling and mixing arguments share one centered product identity. Rational and real versions of Chebyshev use the same proof with rational masses.
 
 ### Phase 4 · Encoded-path geometry · 22–34
 
@@ -140,7 +201,7 @@ The ranges below preserve the original planning milestones. They indicate sequen
 - [ ] **5.2** Prove translation seed existence, deterministic search bounds and uniform expansion, including the passage from the elementary subgroup to the projective product.
 - [ ] **5.3** Construct the outer field, roots of unity and scalar checking matrices. Prove local distance and tensor agreement for joint vector supports.
 - [ ] **5.4** Construct commuting twists and simultaneous systematic extensions. Prove full-code proximity, one-axis distance, exact comparisons and near-code estimates.
-- [ ] **5.5** Build the local corrector. Derive the spectral counting inequality needed by `uncertainty_halves` and prove its support depends only on corrupted positions.
+- [ ] **5.5** Build the local corrector. Use the spectral estimate from 3.2 and prove that the local decoder confines all errors to the neighborhoods determined by corrupted positions.
 
 **Exit.** Prove Theorem 8.3 and Lemma 8.4 with deterministic constructions. Initially isolate Goldbach, Linnik, Bourgain–Gamburd and MGG in the relevant lemmas.
 
@@ -277,36 +338,36 @@ The ranges below preserve the original planning milestones. They indicate sequen
 4. Include a short **Changes from the reference papers** entry whenever a proof, hypothesis, constant, algorithm or theorem statement changes. Explain the reason, the Lean result that validates it and the effect on callers. For a replacement, prove that all required guarantees survive and mark the superseded step as bypassed. A bypass is not a proof of the old lemma.
 5. In intermediate PDFs, distinguish definitions, proved statements, conditional results and open goals. Name every remaining hypothesis on a conditional result. Keep a generated index and status table in the Final Version. A reader should be able to follow the argument without opening Lean.
 
-The first entries to track are planned changes. Update each entry with the actual declaration and Final Version label when proved.
+Update these entries as their proofs land.
 
 | Task | Reference | What the Final Version should explain |
 |---|---|---|
-| 0.1 | Revised Thm. 4.1 and Cor. 6.9 | Why displacement at a repeated in-cube mean suffices for the contradiction |
-| 0.2 | Revised Appendix A and §12 | How logarithmic identifier lengths turn the structural count into a bit bound |
-| 0.3, 11.1 | Revised Lemma 6.4 and Table 3 | How rational choices meet every strict tolerance and failure budget simultaneously |
+| 0.1 | Revised Thm. 4.1 and Cor. 6.9 | [`lem:mean`](paper/PCP-for-PPAD-final.pdf#page=5) and [`cor:cube`](paper/PCP-for-PPAD-final.pdf#page=7) via `decoding_of_cone_bounds_in_cube` |
+| 0.2 | Revised Appendix A and §12 | [`lem:quasilinear`](paper/PCP-for-PPAD-final.pdf#page=3) via `GCircuit.quasilinear` |
+| 0.3, 11.1 | Revised Lemma 6.4 and Table 3 | [`lem:rational`](paper/PCP-for-PPAD-final.pdf#page=7) via `rational_budgets_satisfiable`, with upstream data still due in 11.1 |
+| 1.1–1.6 | Appendix A and computational primitives | [Finite algorithms](paper/PCP-for-PPAD-final.pdf#page=11) and [machine scope](paper/PCP-for-PPAD-final.pdf#page=12) |
+| 2.1–2.7 | Revised §7 | [Unified transcript proof](paper/PCP-for-PPAD-final.pdf#page=13) and [`full_macrograph`](paper/PCP-for-PPAD-final.pdf#page=15) |
+| 3.1–3.3 | Original §§3, 6, 8, 9 and revised §5 | [Spectral bounds](paper/PCP-for-PPAD-final.pdf#page=16) and [the concrete replica walk](paper/PCP-for-PPAD-final.pdf#page=17) |
+| 3.4 | Original §6 | [Sampling, confidence and support](paper/PCP-for-PPAD-final.pdf#page=18) |
 | 10.2 | Original §6 and revised Eq. 5.2 | The exact slack used before and after rounding the tape law |
 | 11.6 | Revised §14 | Which machines compute the encoded algorithms and where the polynomial overhead is proved |
 | 12.1–12.9 | Revised Def. 14.1 | For each citation, the proof or replacement that removes the dependency |
 
 ### Keep the builds independent
 
-These are planned steps for 0.0. The new build does not exist at the roadmap baseline.
-
-- Use `paper/final/` for the new LaTeX sources, figures, bibliography, generated index, status table and build artifacts. Adapt the index generator in that directory to read the new `main.aux`, link to the new PDF and write only the new tables and intended Lean documentation links. Keep existing labels resolvable during migration.
-- The legacy workflow in `CLAUDE.md` targets the readable revision. Replace those build instructions in 0.0. Do not run regeneration or copy commands targeting `paper/latex/` or `paper/PCP-for-PPAD-readable.pdf`. Changing only the generator's `--base-url` would still write beside the old generator.
-- For the first build, supply empty index inputs or guard their inclusion. Then run the sequence below from the repository root. Repeat the LaTeX and generation passes if pagination changes. Check for unresolved references and inspect changed pages and links.
+Use Python 3.9+, latexmk, pdfLaTeX with Latin Modern, microtype and the standard LaTeX packages, and MuPDF's `mutool`. Run from the repository root.
 
 ```sh
-(
-  set -e
-  cd paper/final
-  latexmk -pdf -halt-on-error main.tex
-  python3 gen_lean_index.py
-  latexmk -pdf -halt-on-error main.tex
-  python3 gen_lean_index.py --check
-  cp main.pdf ../PCP-for-PPAD-final.pdf
-)
+paper/final/build.sh
+lake build
+lake env lean tests/Phase0.lean
+lake env lean tests/Phases12.lean
+lake env lean tests/Phase3.lean
+paper/final/build.sh --check
+git diff --check
 ```
+
+Edit [the ledger](paper/final/proof-ledger.json) and `paper/final/sections/` together. The ledger's `depends` entries describe logical prerequisites or the planned route for open work. Its `scope` records qualifications and its `providers` assign fields to tasks. When adding or renaming tagged declarations, use `paper/final/build.sh --sync-declarations` instead of the first command and inspect the resulting ledger diff. For ordinary edits the build regenerates portable Lean links and both tables, then publishes only `paper/PCP-for-PPAD-final.pdf`. The check mode leaves tracked files untouched. It audits compiled declarations and fields, the two label inventories, source hashes and both rendered copies' Lean destinations. The read-only index check alone is `python3 paper/final/gen_lean_index.py --check` after typesetting.
 
 Verify that both reference PDFs retain these SHA-256 digests, captured from the working tree when this roadmap was written.
 

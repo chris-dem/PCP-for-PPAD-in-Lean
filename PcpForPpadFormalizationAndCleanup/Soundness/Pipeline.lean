@@ -26,7 +26,7 @@ word within relative Hamming distance `4(10τ)²` of an endpoint's word.
 
 Paper: `cor:decoding-core`.
 
-[Corollary 6.9 (Decoding core), p. 29](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=29) -/
+[Final Version, Original decoding chain, p. 7](../../paper/PCP-for-PPAD-final.pdf#page=7) -/
 theorem decoding_of_cone_bounds [Nonempty ι] [Nonempty R] [DecidableEq ι] [DecidableEq R]
     (A : EuclideanSpace ℝ ((Fin 4 × ι) × R) →ₗ[ℝ] EuclideanSpace ℝ ((Fin 4 × ι) × R))
     {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)

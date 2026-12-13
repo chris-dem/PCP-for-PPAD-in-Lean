@@ -12,3 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
+      - name: Check the Phase 0 theorem type and regressions
+        run: lake env lean tests/Phase0.lean
+      - name: Check foundation and macrograph regressions
+        run: lake env lean tests/Phases12.lean
+      - name: Check spectral and sampling regressions
+        run: lake env lean tests/Phase3.lean
+      - name: Install Final Version build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk texlive-latex-extra lmodern mupdf-tools
+      - name: Check proof ledger, references, PDF links and Lean axioms
+        run: paper/final/build.sh --check

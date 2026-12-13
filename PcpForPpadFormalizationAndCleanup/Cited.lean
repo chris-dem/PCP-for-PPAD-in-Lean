@@ -37,7 +37,7 @@ open Matrix MatrixGroups
 
 Paper: `def:cited`.
 
-[Definition 14.1 (Cited theorems), p. 68](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=68) -/
+[Final Version, External statements, p. 10](../paper/PCP-for-PPAD-final.pdf#page=10) -/
 def mggMove (s : ℕ) : Fin 8 → ZMod s × ZMod s → ZMod s × ZMod s :=
   ![fun z => (z.1 + 2 * z.2, z.2), fun z => (z.1 - 2 * z.2, z.2),
     fun z => (z.1 + (2 * z.2 + 1), z.2), fun z => (z.1 - (2 * z.2 + 1), z.2),
@@ -52,7 +52,7 @@ is also its norm there. This is the statement of the Isabelle AFP lemma
 
 Paper: `def:cited`.
 
-[Definition 14.1 (Cited theorems), p. 68](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=68) -/
+[Final Version, External statements, p. 10](../paper/PCP-for-PPAD-final.pdf#page=10) -/
 def MGGNumericalRadius : Prop :=
   ∀ (s : ℕ) [NeZero s] (f : ZMod s × ZMod s → ℝ), ∑ z, f z = 0 →
     |∑ z, f z * ((∑ i, f (mggMove s i z)) / 8)| ≤ 5 * Real.sqrt 2 / 8 * ∑ z, f z ^ 2
@@ -66,7 +66,7 @@ so this weaker form, which is Vinogradov's theorem, is enough.
 
 Paper: `def:cited`.
 
-[Definition 14.1 (Cited theorems), p. 68](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=68) -/
+[Final Version, External statements, p. 10](../paper/PCP-for-PPAD-final.pdf#page=10) -/
 def TernaryGoldbachEventually : Prop :=
   ∃ n₀ : ℕ, ∀ n, n₀ ≤ n → Odd n → ∃ p q r : ℕ, p.Prime ∧ q.Prime ∧ r.Prime ∧ p + q + r = n
 
@@ -77,7 +77,7 @@ it only for `m = M_o = 2ʳ`.
 
 Paper: `def:cited`.
 
-[Definition 14.1 (Cited theorems), p. 68](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=68) -/
+[Final Version, External statements, p. 10](../paper/PCP-for-PPAD-final.pdf#page=10) -/
 def LinnikPowTwo : Prop :=
   ∃ C L : ℕ, ∀ r : ℕ, ∃ p : ℕ, p.Prime ∧ p ≡ 1 [MOD 2 ^ r] ∧ 2 ^ r < p ∧ p ≤ C * (2 ^ r) ^ L
 
@@ -102,7 +102,7 @@ Selberg's theorem), as the original uses it.
 
 Paper: `def:cited`.
 
-[Definition 14.1 (Cited theorems), p. 68](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=68) -/
+[Final Version, External statements, p. 10](../paper/PCP-for-PPAD-final.pdf#page=10) -/
 def BGElementaryGap : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ (p : ℕ) [Fact p.Prime] (f : SL(2, ZMod p) → ℝ), ∑ g, f g = 0 →
     ∑ g, f g * ((f (g * slUpper _) + f (g * (slUpper _)⁻¹) + f (g * slLower _) +
@@ -133,7 +133,7 @@ independence of the field.
 
 Paper: `def:cited`.
 
-[Definition 14.1 (Cited theorems), p. 68](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=68) -/
+[Final Version, External statements, p. 10](../paper/PCP-for-PPAD-final.pdf#page=10) -/
 def KazhdanEL : Prop :=
   ∀ r : ℕ, 3 ≤ r → ∃ κ : ℝ, 0 < κ ∧
     ∀ (K : Type) [Field K] [Fintype K] [CharP K 2] (α : K), Subring.closure ({α} : Set K) = ⊤ →
@@ -153,7 +153,7 @@ original uses.
 
 Paper: `def:cited`.
 
-[Definition 14.1 (Cited theorems), p. 68](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=68) -/
+[Final Version, External statements, p. 10](../paper/PCP-for-PPAD-final.pdf#page=10) -/
 def ShalomDisplacement : Prop :=
   ∀ (K : Type) [Field K] [Fintype K] [CharP K 2] (α : K), Subring.closure ({α} : Set K) = ⊤ →
   ∀ (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
@@ -194,7 +194,7 @@ distance `2e` of `f`. The constant does not depend on `m`. The original uses
 
 Paper: `def:cited`.
 
-[Definition 14.1 (Cited theorems), p. 68](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=68) -/
+[Final Version, External statements, p. 10](../paper/PCP-for-PPAD-final.pdf#page=10) -/
 def FriedlSudanLowDegree : Prop :=
   ∀ η : ℝ, 0 < η → ∃ C : ℝ, ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (m D : ℕ),
     1 ≤ D → C * D ≤ Fintype.card F →
@@ -212,7 +212,7 @@ studied.
 
 Paper: `def:cited`.
 
-[Definition 14.1 (Cited theorems), p. 68](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=68) -/
+[Final Version, External statements, p. 10](../paper/PCP-for-PPAD-final.pdf#page=10) -/
 structure CitedTheorems : Prop where
   brouwer : BrouwerCube
   mgg : MGGNumericalRadius

@@ -5,11 +5,13 @@ imported from `PcpForPpadFormalizationAndCleanup.lean` to be built. `autoImplici
 
 - Build everything: `lake build`
 - Check one file: `lake env lean path/to/File.lean`
-- Paper ↔ Lean: every Lean `theorem` carries a `Paper: \`<label>\`` docstring line and every
-  numbered statement in `paper/latex` ends with `\lean{...}` or `\notformalized{...}`. After
-  editing either side, in `paper/latex`: `latexmk -pdf main.tex`, `python3 gen_lean_index.py`,
-  `latexmk -pdf main.tex`, then `python3 gen_lean_index.py --check` must exit 0. Copy `main.pdf`
-  to `paper/PCP-for-PPAD-readable.pdf`. No `sorry`: assumptions go in as explicit hypotheses.
+- Keep `paper/original/`, `paper/latex/` and `paper/PCP-for-PPAD-readable.pdf` unchanged.
+  Use only `paper/final/` and `paper/PCP-for-PPAD-final.pdf` for the natural-language proof.
+- Give every Lean theorem a `` Paper: `<label>` `` docstring line. Keep assumptions explicit.
+  Describe the result and changes in the Final Version and update `paper/final/proof-ledger.json`.
+  Run `paper/final/build.sh`, adding `--sync-declarations` when tagged declarations change.
+  Then run `lake build`, `lake env lean tests/Phase0.lean` and `paper/final/build.sh --check`.
+  See ROADMAP.md for the build tools, status conventions and remaining proof obligations.
 
 ## Dependencies: read this before running any `lake` command other than the two above
 

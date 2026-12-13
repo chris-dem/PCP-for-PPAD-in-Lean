@@ -25,7 +25,7 @@ variable {V : Type*}
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 noncomputable def ramp (ε t : ℝ): ℝ := min 1 (max 0 (t / ε + 1 / 2))
 
 
@@ -33,14 +33,14 @@ noncomputable def ramp (ε t : ℝ): ℝ := min 1 (max 0 (t / ε + 1 / 2))
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 noncomputable def hstep (ε t : ℝ) : ℝ := min 1 (max 0 ((t - 2 * ε) / (1 - 4 * ε)))
 
 /-- The value of the continuous map `F` at the output node of a gate.
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 noncomputable def eval (ε : ℝ) (x : V → ℝ) : Gate ℝ V → ℝ
   | const α _ => α
   | scale α a _ => α * x a
@@ -85,7 +85,7 @@ within `ε/40` of `x⋆` everywhere and agree with `x⋆` wherever `x⋆` is `0`
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem sat_of_round (g : Gate ℝ V) {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1 / 10)
     (xs xt : V → ℝ) (hfix : xs g.out = g.eval ε xs)
     (hclose : ∀ v, |xt v - xs v| ≤ ε / 40)
@@ -191,7 +191,7 @@ end Gate
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 noncomputable def roundMesh (q : ℕ) (t : ℝ) : ℝ := (⌊q * t + 1 / 2⌋ : ℝ) / q
 
 lemma abs_roundMesh_sub_le {q : ℕ} (hq : 0 < q) (t : ℝ) :
@@ -223,7 +223,7 @@ lemma roundMesh_one {q : ℕ} (hq : 0 < q) : roundMesh q 1 = 1 := by
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem roundMesh_close {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
     |roundMesh ⌈20 / ε⌉₊ t - t| ≤ ε / 40 := by
   have hq : 0 < ⌈20 / ε⌉₊ := Nat.ceil_pos.2 (by positivity)
@@ -242,7 +242,7 @@ parameters lie in `[0,1]`.
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem totality_of_fixed_point {V : Type*} (gates : Set (Gate ℝ V)) {ε : ℝ}
     (hε : 0 < ε) (hε1 : ε < 1 / 10) (xs : V → ℝ)
     (hfix : ∀ g ∈ gates, xs g.out = g.eval ε xs)
@@ -272,7 +272,7 @@ lemma hstep_mem_Icc (ε t : ℝ) : hstep ε t ∈ Set.Icc (0 : ℝ) 1 :=
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem continuous_eval (ε : ℝ) (g : Gate ℝ V) : Continuous fun x : V → ℝ => g.eval ε x := by
   have hr : Continuous (ramp ε) :=
     continuous_const.min (continuous_const.max ((continuous_id.div_const ε).add continuous_const))
@@ -294,7 +294,7 @@ theorem continuous_eval (ε : ℝ) (g : Gate ℝ V) : Continuous fun x : V → �
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem eval_mem_Icc (ε : ℝ) (g : Gate ℝ V) (hp : ∀ α ∈ g.params, 0 ≤ α ∧ α ≤ 1)
     {x : V → ℝ} (hx : ∀ v, x v ∈ Set.Icc (0 : ℝ) 1) : g.eval ε x ∈ Set.Icc (0 : ℝ) 1 := by
   cases g with
@@ -332,7 +332,7 @@ hypothesis.
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 def BrouwerCube : Prop :=
   ∀ (n : ℕ) (f : (Fin n → ℝ) → (Fin n → ℝ)), Continuous f →
     Set.MapsTo f (unitCube (Fin n)) (unitCube (Fin n)) → ∃ x ∈ unitCube (Fin n), f x = x
@@ -341,7 +341,7 @@ def BrouwerCube : Prop :=
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 noncomputable def meshDen (ε : ℚ) : ℕ := ⌈20 / (ε : ℝ)⌉₊
 
 namespace GCircuit
@@ -353,7 +353,7 @@ value of the gate's continuous version, and `0` at nodes that are no gate's outp
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 noncomputable def totalityMap (ε : ℝ) (x : Fin G.numNodes → ℝ) : Fin G.numNodes → ℝ :=
   fun z => match G.gates.find? (fun g => decide (g.out = z)) with
     | some g => g.toReal.eval ε x
@@ -363,7 +363,7 @@ noncomputable def totalityMap (ε : ℝ) (x : Fin G.numNodes → ℝ) : Fin G.nu
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem continuous_totalityMap (ε : ℝ) : Continuous (G.totalityMap ε) := by
   refine continuous_pi fun z => ?_
   cases h : G.gates.find? (fun g => decide (g.out = z)) with
@@ -374,7 +374,7 @@ theorem continuous_totalityMap (ε : ℝ) : Continuous (G.totalityMap ε) := by
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem mapsTo_totalityMap (ε : ℝ) :
     Set.MapsTo (G.totalityMap ε) (unitCube _) (unitCube _) := by
   intro x hx z _
@@ -403,7 +403,7 @@ lemma find?_out {g : Gate ℚ (Fin G.numNodes)} (hg : g ∈ G.gates) :
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem totalityMap_out (ε : ℝ) (x : Fin G.numNodes → ℝ) {g : Gate ℚ (Fin G.numNodes)}
     (hg : g ∈ G.gates) : G.totalityMap ε x g.out = g.toReal.eval ε x := by
   simp only [totalityMap, G.find?_out hg]
@@ -485,7 +485,7 @@ each value written as its own fraction.
 
 Paper: `lem:totality`.
 
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem totality_of_brouwer (hB : BrouwerCube) {ε : ℚ} (hε : 0 < ε) (hε1 : ε < 1 / 10)
     (G : GCircuit) :
     ∃ k : Fin G.numNodes → ℕ, (∀ v, k v ≤ meshDen ε) ∧
@@ -546,8 +546,8 @@ assignment (Definition 2.3).
 
 Paper: `thm:main`, `lem:totality`.
 
-[Theorem 2.7 (Quasilinear PCP for PPAD), p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9)
-[Lemma 11.1 (A fixed rational mesh satisfies every gate; rounding step), p. 56](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=56) -/
+[Final Version, Quasilinear PCP for PPAD, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2)
+[Final Version, Cube totality, p. 3](../paper/PCP-for-PPAD-final.pdf#page=3) -/
 theorem exists_acceptable (hB : BrouwerCube) {ε : ℚ} (hε : 0 < ε) (hε1 : ε < 1 / 10)
     {δ : ℝ} (hδ : 0 ≤ δ) :
     ∃ p : Polynomial ℕ, ∀ G : GCircuit, ∃ x, G.Acceptable ε δ p x := by

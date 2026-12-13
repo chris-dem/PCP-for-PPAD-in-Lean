@@ -24,7 +24,7 @@ of shifted factors.
 
 Paper: `lem:diff-closure`.
 
-[Lemma 9.1 (Closure under finite differences; degree drop), p. 48](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=48) -/
+[Final Version, Finite differences, p. 4](../paper/PCP-for-PPAD-final.pdf#page=4) -/
 theorem prod_add_sub_prod {R ι : Type*} [CommRing R] [DecidableEq ι] (s : Finset ι)
     (ℓ c : ι → R) :
     ∏ a ∈ s, (ℓ a + c a) - ∏ a ∈ s, ℓ a =
@@ -42,7 +42,7 @@ increment `F(b + h) - F(b)` has total degree at most `|S| - 1`.
 
 Paper: `lem:diff-closure`.
 
-[Lemma 9.1 (Closure under finite differences; degree drop), p. 48](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=48) -/
+[Final Version, Finite differences, p. 4](../paper/PCP-for-PPAD-final.pdf#page=4) -/
 theorem totalDegree_increment_le {σ R ι : Type*} [CommRing R] [DecidableEq ι]
     (s : Finset ι) (ℓ : ι → MvPolynomial σ R) (c : ι → R)
     (hℓ : ∀ a ∈ s, (ℓ a).totalDegree ≤ 1) :

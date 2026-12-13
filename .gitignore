@@ -8,3 +8,13 @@ paper/latex/*.fdb_latexmk
 paper/latex/*.out
 paper/latex/*.toc
 paper/latex/main.pdf
+
+# Final Version intermediates (the PDF in paper/ is tracked)
+paper/final/main.aux
+paper/final/main.log
+paper/final/main.fls
+paper/final/main.fdb_latexmk
+paper/final/main.out
+paper/final/main.toc
+paper/final/main.pdf
+paper/final/__pycache__/

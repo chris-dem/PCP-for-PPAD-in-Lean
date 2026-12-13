@@ -1,0 +1,304 @@
+\chapterpage{Finite algorithms and their bounds}\label{sec:finite}
+\result{lem:parse}{Reading a stream of records.}
+For a parser $p$ and encoder $e$, prove that $p(e(x)t)$ returns $x$ and
+the untouched suffix $t$. This invariant composes by substitution, even
+when a later field has a type determined by an earlier field. At the outer
+boundary require an empty suffix and check that re-encoding reproduces
+the original string. Failure returns no value. This last comparison rejects
+redundant leading zeros and unreduced fractions.
+
+Read doubled digits until $01$, reverse the digits, then evaluate the
+little-endian recurrence $v(bw)=b+2v(w)$. Division with remainder proves
+the inverse by induction on the encoder's fuel. For a nonnegative rational,
+the unsigned numerator is exact and the denominator is positive.
+Require exactly the supplied number of rational assignment records.
+A mesh uses a common denominator followed by unsigned numerators. A generalized
+circuit starts with its unary node list. Check the addresses, parameters,
+nonempty gate list and distinct outputs. At most one gate per remaining
+bit is needed as a recursion bound.
+
+For a Boolean circuit, the gate count determines the recursion depth,
+the operation determines the arity, and the number of earlier gates
+bounds every internal reference. Before recursing, reject a gate and
+output count whose minimum cost exceeds the remaining stream.
+Read both circuits using the first
+input count as the common dimension. Each operation costs three bits,
+each output at least one, and each header at least six. Thus
+$3(|S|+|P|)+2n+12\le N$, counting gates before normalization.
+
+\result{lem:distance}{Joint errors and concatenation.}
+Relative distance divides Hamming distance by the positive size of the
+domain. Its metric laws follow from the corresponding integer inequalities.
+The disagreement set for a tuple is the union of the component disagreement
+sets, so their relative distances add to an upper bound. If decoding one
+block correctly is guaranteed below radius $r$, each incorrectly decoded
+symbol accounts for at least an $r$ fraction of that block. Summing over
+equal-sized blocks shows that corruption strictly below $rt$ suffices for
+an outer decoder of radius $t$. This argument allows all errors to lie in
+a few blocks.
+
+\result{lem:sampling}{Finite sampling and hypothetical answers.}
+For nonnegative rational masses summing to one, write $E X=\sum_i p_i X_i$.
+Expanding the square gives $E(X-E X)^2=E X^2-(E X)^2$. For $X\ge0$, sum
+$t\mathbf1_{X\ge t}\le X$. Applying this to the squared deviation at
+threshold $t^2>0$ proves Chebyshev's bound. The difference in the probabilities
+of any event is at most half the sum of absolute mass differences. Indeed,
+subtract the zero total mass difference from twice the event difference
+and use the triangle inequality.
+
+At depth $i$, fix all $i$ hypothetical answers before sampling the tape.
+Push the original law through the query at this node, with a separate value
+for no query. This gives a law even for an impossible history. For each
+tape the indicator of an actual query is bounded by the sum of the
+corresponding indicators over all histories. Summing first over tapes
+bounds adaptive load without conditioning. In the actual traversal a
+missing query stops the branch permanently, even if an unused descendant
+has a nonzero query probability.
+
+\result{lem:builder}{Wiring with feedback.}
+Maintain a list of gates on an allocated interval, with distinct outputs
+and parameters in range. An injective renaming carries the ownership
+invariant along and pulls assignments back along the same map.
+Enlarge the interval before adding a cycle. Every read can now refer
+to an allocated address, including one whose defining gate is added
+later. Gates on a common interval can be concatenated when their output
+sets are disjoint. For independent circuits, embed their intervals as
+the two disjoint parts of the sum. Reservation costs zero gates,
+emission one, and parallel composition adds the counts.
+
+\newpage
+\result{lem:bounds}{Size under composition.}
+Compose polynomial bounds using monotonicity on natural arguments.
+If $m\le CnL^a$ with $L=\lceil\log_2(n+2)\rceil$, $n\ge2$, then
+$\lceil\log_2(m+2)\rceil\le(C+3+a)L$. Substitution in a second
+bound $Dm\lceil\log_2(m+2)\rceil^b$ gives
+$DC(C+3+a)^b nL^{a+b}$.
+
+\result{lem:machine}{The first machine instruction.}
+A single-tape machine marks whether the next pair is $01$. It remembers
+whether the first symbol was zero, moves right, checks for one, returns
+left and writes the answer. The suffix is preserved. Empty input yields
+one rejection bit. These three steps work on every input, so cslib's
+composition theorem can attach any verified polynomial-time continuation.
+Scanning a whole string and simulating arithmetic, loops, search and
+linear algebra on encoded inputs remain machine obligations for 11.6.
+
+\result{lem:charged}{Charged primitives.}
+A binary Boolean gate reads twice and writes once. For two naturals of
+combined width $w$ charge $64w^2$ for the bundle of schoolbook operations
+with truncated subtraction and total division. Each result $z$ satisfies
+$z+2\le(x+2)(y+2)\le2^w$. If a step preserves a size invariant and costs
+at most $B$, then $k$ iterations preserve it and cost at most $kB$.
+Search charges a test and one control step for every listed candidate,
+including those past the first success. Tabulation returns the vector
+of answers in order and sums the charges, so $m$ entries at cost at most
+$B$ each cost at most $mB$.
+
+For a signed rational $x$ put $H(x)=\max(|\operatorname{num}(x)|,
+\operatorname{den}(x))$. The rational height inequalities give
+$H(z)\le2H(x)H(y)$ for $z=x\pm y,xy,x/y$ with total division. Therefore
+$L(H(z))$ is at most
+$u=L(H(x))+L(H(y))+1$. Charge $256u^3$ for the bundle of cross-products,
+reductions and comparison. The input and output encodings still use
+unsigned numerators on their specified nonnegative domain.
+
+For $m$ equations in $n$ variables choose the first row with nonzero
+leading entry, or the zero row if none exists. Subtract the corresponding
+multiple from each row, drop the first column and recurse, retaining
+all $m$ rows. A solution projects to a solution of this smaller system.
+Conversely substitute the first variable from the pivot, taking zero
+for a free variable. Each original residual equals the reduced residual.
+Testing the result detects inconsistency even for zero columns.
+For a supplied field-operation and storage charge $B$, elimination and
+verification cost at most $8B(m+1)n^2+4Bm(n+1)$ with $n$ field
+elements in a successful result. As elsewhere these charges are annotations.
+Instantiating $B$ requires a representation and bounds on intermediate
+values, particularly for rational elimination.
+
+\chapterpage{The transcript graph}\label{sec:transcript}
+\result{lem:normalize}{One copy tree per wire.}
+List the inputs, the gates in program order and a separate copy for each
+listed output. Replace record $i$ by slots $3i,3i+1,3i+2$. The first two
+are operand relays and the last is the result. Give the result tag $i$ and
+each used relay the tag of its operand. Unused slots contain zero. Unary
+rules may take their argument twice and ignore the second copy.
+
+A relay reads the last earlier slot with its tag. This exists because the
+original result with that tag occurs earlier. The resulting copy tree has
+a chain of relays, with one branch at each use. A slot supplies at most
+one later relay, since an intervening relay would supersede it. It also
+supplies at most one result, in its own record. Output records have distinct
+result slots, and none of their tags occurs on a relay.
+
+Assign each tagged slot the value of its tag in the original circuit trace.
+Every relay equation holds by construction. At each result the two relays
+supply precisely the operands of the original line, so the trace equation
+of cslib verifies this rule too. The designated values are therefore exactly
+the circuit evaluation, including repeated outputs. There are
+$3(n+g+m)$ slots for $n$ inputs, $g$ gates and $m$ outputs.
+
+\textbf{Two orders of the same tape.}
+Let $b=2^{L(3(2n+|S|+|P|))}$ and $h=2b$. Each circuit fits in a
+block of $b$ slots. Pad each block with zeros. Rounding up costs less
+than a factor of two on the argument of the logarithm, so $h\le12N$.
+This symmetric padding makes the change of order an involution.
+Forward uses the physical order $S,P$ and reconstruction swaps the blocks.
+
+Call the ordered circuits $C,D$. Write $y$ at the input sites of $C$
+and read its terminals as the inputs of $D$. Each rule reads only earlier
+slots. By induction the template is the pair of normalized traces on
+$y$ and $C(y)$. The extra comparison at terminal $i$ of $D$ tests its
+value against $y_i$. Store the occupied slots as pairs $(v,1)$, the rest
+as $(0,0)$. The \hyperref[lem:prefix]{prefix lemma} identifies exactly
+which truncations are valid. Find the greatest passing length $k$ up to
+$h$. Then
+\[
+ k=h\quad\Longleftrightarrow\quad D(C(y))=y.
+\]
+If $k<h$, the next slot is a terminal at which equality fails. For
+reconstruction with $S(P(y))=y$, swapping back gives precisely the
+forward tape for $P(y)$, including the occupation of padded zeros.
+
+\result{lem:boundary}{Boundary agreement.}
+Keep one full tape fixed and prescribe the other tape by a length and a
+sequence. In stage order the prescriptions are
+\[
+\begin{array}{cclc}
+\text{stage}&\text{fixed}&\text{sequence on the other tape}&\text{length}\\
+{}[0,h]&A&\text{forward from the } S\text{ outputs of } A&s\\
+{}[h,2h]&B&\text{reconstruction from the } S\text{ inputs of } B&2h-s\\
+{}[2h,3h]&B&\text{copy }B&s-2h\\
+{}[3h,4h]&A&\text{copy }A&4h-s
+\end{array}
+\]
+A full tape $Q_x$ requires $P(S(x))=x$. For a computed sequence require
+the length to be at most its cut. At $h$, if $A=Q_x$ and $B=Q_{S(x)}$,
+then reconstruction from $y=S(x)$ returns $A$ because $P(y)=x$.
+Conversely a completed reconstruction from $y$ supplies $x=P(y)$ with
+$S(x)=y$, hence both forward tapes. At $2h$ both descriptions have
+empty $A$, at $3h$ the tapes are equal, and at $4h=0$ both have empty $B$.
+
+\result{def:macrograph}{One public frame per step.}
+The frame for $s\to s+1$ stores the phase and the shorter length $k$.
+It edits slot $k$ in the phase order. Increasing length writes the
+computed or copied bit and sets occupation. Decreasing length writes
+two zeros. Reversal exchanges the operations. Define both even when the
+new comparison fails. An edge requires two valid vertices.
+
+\newpage
+\result{lem:reciprocity}{Edges and endpoints.}
+The unchanged tape determines the sequence. Earlier occupied bits give the
+prescribed next bit by causality. Thus either operation gives the indicated
+truncation, and its inverse recovers the original tape. Extension succeeds
+precisely when the new comparison passes. Erasure always succeeds.
+Boundary agreement transfers this calculation to the next frame, including
+the wrap. Both degrees are at most one and a step changes the stage.
+A missing successor requires $s<h$ and a missing predecessor requires
+$h<s\le2h$, so neither endpoint is isolated.
+
+In the first case read $y=S(x)$ from $A$. The forward cut is below $h$,
+so the \hyperref[lem:macrograph]{endpoint implication} gives a solution.
+In the second case read $y$ from the input sites of $B$. Here
+$s=2h-k_{\rm r}(y)$ and $S(P(y))\ne y$. The only exception is $y=0$,
+which determines $B=Q_0$ and exactly the length-$k_{\rm r}(0)$
+reconstruction on $A$. The promise gives both its validity and its failed
+comparison. Its actual successor is the forward proposal.
+
+\result{lem:labels}{Finite vertex labels.}
+Write the stage in $\lceil\log_2(4h)\rceil$ bits followed by the content
+and occupation arrays of $A$ and $B$. Parsing extends both tapes with blanks
+after position $h-1$. Valid vertices already have those blanks. The stage
+is strictly below $4h$, so parsing the binary numeral also recovers the
+original stage. Thus label length is exactly
+$4h+\lceil\log_2(4h)\rceil\le96N$. To check a label, check the stage,
+the reconstructed full tape and the prescribed prefix on the first $h$
+sites of each tape, and verify canonical packing. This finite check is
+equivalent to validity. Consequently the two partial neighbor functions
+on bit strings have the same edges and endpoint decoder as the tape graph.
+
+\result{lem:tables}{Public addresses and bounded multiplicity.}
+The start frame specifies a destination, a direction bit, two optional
+operands, a two-input truth table and an optional comparison address.
+Unused operands read zero. In the first block an input reads the indicated
+site of the fixed tape. In the second it reads the corresponding terminal
+of the first block. The comparison, if present, reads the same external
+vector used for the inputs. Distinct terminal addresses make this lookup
+unique. The decoded record therefore reproduces both the write and the
+test, even on arbitrary Boolean tapes. Reverse steps use the preceding
+frame with its write bit complemented.
+
+Fix the phase and the address read. Classify each reading slot by three
+bits indicating the block, whether it is an input and whether it is a
+result slot. Within each class a given operand determines the slot.
+For internal gates this follows from the relay chain. For the other
+cases it follows from injectivity of input sites, terminals, the physical
+order and the copy map. Thus at most eight rows read this operand,
+with at most two ports per row. At most one additional comparison
+uses it. The destination itself occurs once per phase, so its old content
+and occupation also have bounded multiplicity. The same rows check a full tape using its input vector and a partial
+tape using the fixed tape. Require each occupation bit to equal the
+indicator of the prescribed initial interval and each empty content bit
+to be zero. In traversal order the remaining local equations are exactly
+the valid-prefix predicate. Prefix uniqueness forces the required
+truncation, and conversely each allowed truncation satisfies all these
+equations. This proves equivalence to the stage definition.
+
+There are $4h$ records. Each of four address fields has presence and
+tape bits and $L(h)$ index bits. The write bit and four truth-table
+bits bring the total to $13+4L(h)\le73L(N)$ bits per row. Decoding the
+fixed-width fields recovers every record.
+
+\result{lem:edits}{Sparse field edits.}
+Each of four arrays has a coefficient in $\{-1,0,1\}$. Use zero on the
+two inactive arrays, allotting them address zero. On the active pair use
+the new bit minus the old bit at the public destination. Checking both
+Boolean values gives the desired update by addition over any field,
+including characteristic two. Once the four coefficients are chosen,
+the vector can be added to arbitrary field arrays.
+
+\newpage
+\result{lem:full}{The complete macrograph interface (revised Lemma 7.6).}
+For each promised instance with $n>0$, the construction returns the graph
+on finite labels, its public table and the actual successor of its source.
+The \hyperref[lem:labels]{label proof} gives the path laws, the absence
+of self-edges and isolated vertices and the solution guarantee.
+The \hyperref[lem:tables]{table proof} gives the local decision rules,
+bounded operand multiplicity and description size. The
+\hyperref[lem:edits]{field calculation} supplies the sparse edits.
+All of these conclusions concern the same construction. Installing this
+graph and extractor with the indicated width and a sufficient extraction
+budget proves the \hyperref[spec:macro]{assembly contract}.
+
+\textbf{Annotated running time.}
+Let $b$ be the label length, $l=L(h)$ and $w=\lceil\log_2(4h)\rceil$.
+The following charges allow repeated scans instead of requiring a
+random-access cost assumption.
+\[
+\begin{aligned}
+ a&=(N+1)64(l+1)^2, &
+ r&=(2h+n+4)a+13+4l,\\
+ t&=(h+1)(n+4)(4a+r)+2b.
+\end{aligned}
+\]
+Here $a$ budgets one program scan with address arithmetic. A public row
+costs $r$ for two searches for earlier relays, a terminal lookup, fixed
+fields and emission. Allow $t$ for trying the possible cuts and comparing
+the terminals, reconstructing the tapes and reading or writing labels.
+Construction costs $4hr+2t$, including the two source labels. A validity
+test costs $t$. Extraction reads the stage and the designated sites for
+$b+n(w+2)$ units. Substituting $h\le12N$, $b\le96N$, $w\le b$,
+$l\le h+1$ and $n\le N$ gives uniform polynomials. These are bounds
+on the annotated programs. Only the delimiter instruction currently has
+a separate machine proof. No procedure enumerates all vertices.
+
+\textbf{Two-bit check.}
+For inputs $(a,b)$ take $S=(a\lor b,\neg a\lor b)$ and
+$P=(a\land\neg b,a\land b)$. Then $00\to01\to11$ ends at a failed
+forward comparison, and $10$ maps consistently to itself. The executable
+test uses the actual three-gate programs and their relays. Its tape has
+$64$ slots for a $128$-bit input. The source stage is $76$, and the forward
+cut for $11$ is $49$. The illustration in the revision omits internal
+gates and shows eight slots. Starting at the source, the public table
+takes $256-76$ steps to stage zero with $Q_{00}$, one full cycle to
+$Q_{01}$ and $49$ further fills to the sink. The test checks all $485$
+proposals and the sink decodes to $11$.

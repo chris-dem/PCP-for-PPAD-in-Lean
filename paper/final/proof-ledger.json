@@ -1,0 +1,2252 @@
+[
+  {
+    "label": "def:eol",
+    "title": "End of Line",
+    "status": "defined",
+    "task": "1.1",
+    "original": [
+      "def:eol"
+    ],
+    "revised": [
+      "def:eol"
+    ],
+    "scope": "De Morgan circuits, source promise and encoded input length.",
+    "depends": [],
+    "declarations": [
+      "EOLInstance",
+      "EOLInstance.Promise",
+      "EOLInstance.IsSolution",
+      "EOLCircuitInstance",
+      "EOLCircuitInstance.toEOL",
+      "EOLCircuitInstance.Promise",
+      "EOLCircuitInstance.IsSolution",
+      "encodeBoolCircuit",
+      "EOLCircuitInstance.encode",
+      "EOLCircuitInstance.N",
+      "EOLCircuitInstance.two_le_N"
+    ]
+  },
+  {
+    "label": "def:gcircuit",
+    "title": "Generalized circuits",
+    "status": "defined",
+    "task": "1.1",
+    "original": [
+      "def:gcircuit"
+    ],
+    "revised": [
+      "def:gcircuit"
+    ],
+    "scope": "Nonempty gate list and distinct outputs.",
+    "depends": [],
+    "declarations": [
+      "Gate",
+      "Gate.Sat",
+      "GCircuit",
+      "GCircuit.encode",
+      "GCircuit.M",
+      "GCircuit.numNodes_lt_M"
+    ]
+  },
+  {
+    "label": "tab:gates",
+    "title": "Gate semantics",
+    "status": "defined",
+    "task": "1.1",
+    "original": [],
+    "revised": [],
+    "scope": "Strict comparison and inclusive Boolean thresholds.",
+    "depends": [
+      "def:gcircuit"
+    ],
+    "declarations": [
+      "Gate",
+      "Gate.Sat"
+    ]
+  },
+  {
+    "label": "ex:small",
+    "title": "Three-node example",
+    "status": "proved",
+    "task": "1.1",
+    "original": [],
+    "revised": [
+      "ex:small"
+    ],
+    "scope": "The assignment satisfies every gate for tolerance below one quarter.",
+    "depends": [
+      "tab:gates"
+    ],
+    "declarations": [
+      "exSmall",
+      "exSmallX",
+      "ex_small_sat"
+    ]
+  },
+  {
+    "label": "def:acceptable",
+    "title": "Acceptable assignments",
+    "status": "defined",
+    "task": "1.1",
+    "original": [],
+    "revised": [
+      "def:acceptable"
+    ],
+    "scope": "Range, polynomial length and a global failure budget.",
+    "depends": [
+      "tab:gates"
+    ],
+    "declarations": [
+      "GCircuit.failedCount",
+      "encodeAssignment",
+      "GCircuit.Acceptable"
+    ]
+  },
+  {
+    "label": "thm:main",
+    "title": "Quasilinear PCP for PPAD",
+    "status": "partial",
+    "task": "11.5",
+    "original": [
+      "thm:main"
+    ],
+    "revised": [
+      "thm:main"
+    ],
+    "scope": "Concrete algorithms, uniform bounds and totality remain.",
+    "depends": [
+      "thm:conditional"
+    ],
+    "declarations": [
+      "Reduction",
+      "MainStatement",
+      "EOLCircuitInstance",
+      "GCircuit",
+      "GCircuit.M",
+      "GCircuit.Acceptable",
+      "EOLCircuitInstance.N",
+      "decoding_core",
+      "exists_acceptable"
+    ]
+  },
+  {
+    "label": "ex:encoding",
+    "title": "Binary format",
+    "status": "proved",
+    "task": "1.1",
+    "original": [],
+    "revised": [
+      "ex:encoding"
+    ],
+    "scope": "The example has 58 circuit bits and 64 mesh bits.",
+    "depends": [
+      "ex:small"
+    ],
+    "declarations": [
+      "selfDelim",
+      "encodeRat",
+      "Gate.typeCode",
+      "Gate.encode",
+      "GCircuit.encode",
+      "encodeMesh",
+      "ex_encoding_length"
+    ]
+  },
+  {
+    "label": "lem:length",
+    "title": "Logarithmic lengths",
+    "status": "proved",
+    "task": "0.2",
+    "original": [],
+    "revised": [],
+    "scope": "Includes zero, wire tags, rational parameters and the unary node header.",
+    "depends": [
+      "ex:encoding"
+    ],
+    "declarations": [
+      "bitBound",
+      "length_binDigits_le_clog",
+      "length_selfDelim_le_clog",
+      "length_encodeWire_le",
+      "length_encodeRat_le_bits",
+      "length_encodeGate_le",
+      "GCircuit.encoding_length_bound",
+      "EOLCircuitInstance.size_bound"
+    ]
+  },
+  {
+    "label": "lem:quasilinear",
+    "title": "Complete size bound",
+    "status": "conditional",
+    "task": "0.2",
+    "original": [],
+    "revised": [],
+    "scope": "Requires volume and per-parameter bit bounds from 11.4.",
+    "depends": [
+      "lem:length"
+    ],
+    "declarations": [
+      "GCircuit.quasilinear"
+    ]
+  },
+  {
+    "label": "lem:poly",
+    "title": "Polynomial composition",
+    "status": "proved",
+    "task": "11.4",
+    "original": [],
+    "revised": [],
+    "scope": "Bind adds declared times. Intermediate sizes must also be bounded.",
+    "depends": [],
+    "declarations": [
+      "PolyCost.pure",
+      "PolyCost.mono",
+      "PolyCost.bind"
+    ]
+  },
+  {
+    "label": "lem:totality",
+    "title": "Cube totality",
+    "status": "conditional",
+    "task": "12.1",
+    "original": [
+      "out:totality"
+    ],
+    "revised": [
+      "lem:totality"
+    ],
+    "scope": "Requires BrouwerCube. The mesh satisfies all gates.",
+    "depends": [
+      "def:acceptable"
+    ],
+    "declarations": [
+      "encodeMesh",
+      "Gate.ramp",
+      "Gate.hstep",
+      "Gate.eval",
+      "Gate.sat_of_round",
+      "roundMesh",
+      "roundMesh_close",
+      "totality_of_fixed_point",
+      "Gate.continuous_eval",
+      "Gate.eval_mem_Icc",
+      "BrouwerCube",
+      "meshDen",
+      "GCircuit.totalityMap",
+      "GCircuit.continuous_totalityMap",
+      "GCircuit.mapsTo_totalityMap",
+      "GCircuit.totalityMap_out",
+      "totality_of_brouwer",
+      "exists_acceptable"
+    ]
+  },
+  {
+    "label": "def:prefixes",
+    "title": "Computed prefixes",
+    "status": "defined",
+    "task": "2.2",
+    "original": [
+      "macro:prefixes"
+    ],
+    "revised": [
+      "def:prefixes"
+    ],
+    "scope": "Equal padded circuit blocks, separate content and occupation, and two traversal orders.",
+    "depends": [
+      "lem:normalize"
+    ],
+    "declarations": [
+      "Macro.Direction",
+      "Macro.run",
+      "Macro.Tape",
+      "template",
+      "ValidPrefix"
+    ]
+  },
+  {
+    "label": "lem:prefix",
+    "title": "First obstruction",
+    "status": "proved",
+    "task": "2.3",
+    "original": [
+      "macro:prefix-uniqueness"
+    ],
+    "revised": [
+      "lem:prefix"
+    ],
+    "scope": "Both round trips characterize completion. Failure identifies a terminal.",
+    "depends": [
+      "def:prefixes"
+    ],
+    "declarations": [
+      "Macro.prefix_iff",
+      "Macro.cut",
+      "Macro.completion",
+      "Macro.obstruction",
+      "Macro.reconstruction_full",
+      "template",
+      "ValidPrefix",
+      "ValidPrefix.eq_trunc",
+      "exists_validPrefix_iff",
+      "validPrefix_mono",
+      "first_obstruction"
+    ]
+  },
+  {
+    "label": "lem:boundary",
+    "title": "Boundary agreement",
+    "status": "proved",
+    "task": "2.4",
+    "original": [
+      "macro:boundaries"
+    ],
+    "revised": [
+      "lem:boundary"
+    ],
+    "scope": "The four phase descriptions agree at adjoining stages and at wrap.",
+    "depends": [
+      "lem:prefix"
+    ],
+    "declarations": [
+      "Macro.boundary"
+    ]
+  },
+  {
+    "label": "def:macrograph",
+    "title": "Cyclic macrograph",
+    "status": "defined",
+    "task": "2.5",
+    "original": [],
+    "revised": [
+      "def:macrograph"
+    ],
+    "scope": "Total proposals for each start frame.",
+    "depends": [
+      "lem:boundary"
+    ],
+    "declarations": [
+      "Macro.Phase",
+      "Macro.At",
+      "Macro.edit",
+      "Macro.Flag",
+      "Macro.frame",
+      "Macro.Valid",
+      "Macro.proposal"
+    ]
+  },
+  {
+    "label": "lem:reciprocity",
+    "title": "Reciprocal edges",
+    "status": "proved",
+    "task": "2.5",
+    "original": [
+      "macro:local-edges"
+    ],
+    "revised": [
+      "lem:reciprocity"
+    ],
+    "scope": "Mutual inversion, local existence tests and no isolated vertices.",
+    "depends": [
+      "def:macrograph"
+    ],
+    "declarations": [
+      "Macro.transition",
+      "Macro.local_edges",
+      "Macro.reciprocity",
+      "Macro.no_isolated"
+    ]
+  },
+  {
+    "label": "lem:macrograph",
+    "title": "Macrograph endpoints",
+    "status": "proved",
+    "task": "2.6",
+    "original": [],
+    "revised": [],
+    "scope": "Exceptional source and solution extraction from each other endpoint.",
+    "depends": [
+      "lem:prefix",
+      "lem:reciprocity",
+      "def:eol"
+    ],
+    "declarations": [
+      "Macro.source_spec",
+      "Macro.endpoint",
+      "EOLInstance.missing_successor_solution",
+      "EOLInstance.missing_predecessor_solution",
+      "EOLInstance.source_is_exception"
+    ]
+  },
+  {
+    "label": "lem:remainder",
+    "title": "Vanishing on roots",
+    "status": "proved",
+    "task": "6.3",
+    "original": [],
+    "revised": [
+      "lem:remainder"
+    ],
+    "scope": "A primitive root of positive order is required for the equivalence.",
+    "depends": [],
+    "declarations": [
+      "modByMonic_X_pow_sub_one_eq_zero_iff",
+      "card_filter_eval_eq_zero_le"
+    ]
+  },
+  {
+    "label": "lem:expansion",
+    "title": "Uniform expansion",
+    "status": "open",
+    "task": "5.2",
+    "original": [
+      "oc:expansion"
+    ],
+    "revised": [
+      "lem:expansion"
+    ],
+    "scope": "Construct the actions and search for suitable translations.",
+    "depends": [],
+    "declarations": []
+  },
+  {
+    "label": "thm:outer-codes",
+    "title": "Outer codes",
+    "status": "open",
+    "task": "5.4",
+    "original": [
+      "oc:local-agreement",
+      "oc:systematic",
+      "oc:full-proximity",
+      "oc:one-axis",
+      "oc:near-code",
+      "thm:outer-codes"
+    ],
+    "revised": [
+      "thm:outer-codes"
+    ],
+    "scope": "Tensor agreement, systematic extension and near-code estimates.",
+    "depends": [
+      "lem:expansion"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:outer-uncertainty",
+    "title": "Uncertainty shrinkage",
+    "status": "partial",
+    "task": "5.5",
+    "original": [
+      "lem:outer-uncertainty"
+    ],
+    "revised": [
+      "lem:outer-uncertainty"
+    ],
+    "scope": "Numerical halving and spectral counting are proved. The local decoder must contain all errors in the exceptional set.",
+    "depends": [],
+    "declarations": [
+      "uncertainty_halves"
+    ]
+  },
+  {
+    "label": "lem:outer-fill",
+    "title": "Reversible filling",
+    "status": "open",
+    "task": "6.2",
+    "original": [
+      "op:full-operation",
+      "op:scalar-programs",
+      "op:scratch-restoration",
+      "lem:outer-fill"
+    ],
+    "revised": [
+      "lem:outer-fill"
+    ],
+    "scope": "Construct local programs and restore scratch registers.",
+    "depends": [
+      "thm:outer-codes"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:outer-wiring",
+    "title": "Wiring certificates",
+    "status": "open",
+    "task": "6.3",
+    "original": [
+      "lem:outer-wiring"
+    ],
+    "revised": [
+      "lem:outer-wiring"
+    ],
+    "scope": "Encode the row system and prove a gap for false equations.",
+    "depends": [
+      "lem:remainder",
+      "lem:outer-fill"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:diff-closure",
+    "title": "Finite differences",
+    "status": "partial",
+    "task": "6.4",
+    "original": [
+      "oe:derivative-closure"
+    ],
+    "revised": [
+      "lem:diff-closure"
+    ],
+    "scope": "Degree drop proved. Extend it to every certificate.",
+    "depends": [],
+    "declarations": [
+      "prod_add_sub_prod",
+      "totalDegree_increment_le"
+    ]
+  },
+  {
+    "label": "lem:preparation",
+    "title": "Local evolution",
+    "status": "open",
+    "task": "6.4",
+    "original": [
+      "oe:preparation"
+    ],
+    "revised": [
+      "lem:preparation"
+    ],
+    "scope": "Implement reversible preparation and updates.",
+    "depends": [
+      "lem:diff-closure",
+      "lem:outer-wiring"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:valid-testing",
+    "title": "Validity testing",
+    "status": "open",
+    "task": "6.5",
+    "original": [
+      "oe:valid-testing"
+    ],
+    "revised": [
+      "lem:valid-testing"
+    ],
+    "scope": "Prove distance, completeness and proximity.",
+    "depends": [
+      "lem:preparation"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "thm:outer-rep",
+    "title": "Outer representation",
+    "status": "open",
+    "task": "6.6",
+    "original": [
+      "thm:outer-representation"
+    ],
+    "revised": [
+      "thm:outer-rep"
+    ],
+    "scope": "Recover exact labels and prove uniform local costs.",
+    "depends": [
+      "lem:valid-testing",
+      "lem:outer-uncertainty",
+      "lem:full"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:inner-path",
+    "title": "Inner paths",
+    "status": "open",
+    "task": "7.1",
+    "original": [
+      "ia:validity",
+      "ia:extended-path",
+      "ia:path-endpoints"
+    ],
+    "revised": [
+      "lem:inner-path"
+    ],
+    "scope": "Prove endpoint and output correspondence for every input tuple.",
+    "depends": [],
+    "declarations": []
+  },
+  {
+    "label": "inner:tags",
+    "title": "Clock and ancestry",
+    "status": "open",
+    "task": "7.3",
+    "original": [
+      "ia:cyclic-lift",
+      "ia:linear-tool",
+      "ia:clock-formula",
+      "ia:derivative-closure",
+      "ia:port-ancestry",
+      "ia:placements"
+    ],
+    "revised": [],
+    "scope": "Prove cyclic interpolation and inheritance of full labels.",
+    "depends": [
+      "lem:inner-path"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "inner:algebra",
+    "title": "Inner algebra",
+    "status": "open",
+    "task": "7.5",
+    "original": [
+      "ia:projection",
+      "ia:stacks",
+      "ia:exact-validator",
+      "ia:evolution",
+      "ia:source-data",
+      "lem:inner-algebra-interface"
+    ],
+    "revised": [],
+    "scope": "Validate projections and show uniform polynomial bounds.",
+    "depends": [
+      "inner:tags"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "inner:tester",
+    "title": "Inner tests",
+    "status": "open",
+    "task": "8.3",
+    "original": [
+      "ib:affine-expansion",
+      "ib:row-extension",
+      "ib:vector-ld",
+      "ib:axis-replacement",
+      "ib:tester"
+    ],
+    "revised": [],
+    "scope": "Expansion, scalar to vector testing and axis replacement.",
+    "depends": [
+      "inner:algebra"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "inner:correction",
+    "title": "Inner correction",
+    "status": "open",
+    "task": "8.4",
+    "original": [
+      "ib:one-axis-support",
+      "ib:two-axis-support",
+      "ib:inner-table-prediction",
+      "ib:bit-simulation",
+      "ib:average-correction",
+      "ib:all-branch-density",
+      "ib:neighbors"
+    ],
+    "revised": [],
+    "scope": "Control all branches, including repeated addresses.",
+    "depends": [
+      "inner:tester"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:inner-binary",
+    "title": "Binary recovery",
+    "status": "open",
+    "task": "8.5",
+    "original": [
+      "ib:global-recovery",
+      "lem:inner-binary-interface"
+    ],
+    "revised": [
+      "lem:inner-binary"
+    ],
+    "scope": "Recover by plurality and majority within a fixed radius.",
+    "depends": [
+      "inner:correction"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "prop:dummy-port",
+    "title": "Dummy port",
+    "status": "open",
+    "task": "9.1",
+    "original": [
+      "prop:dummy-port"
+    ],
+    "revised": [
+      "prop:dummy-port"
+    ],
+    "scope": "Fix the code independently of future arity and loss.",
+    "depends": [
+      "lem:inner-binary"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "inner:validation",
+    "title": "Virtual source and validation",
+    "status": "open",
+    "task": "9.2",
+    "original": [
+      "ig:virtual-source",
+      "ig:validation"
+    ],
+    "revised": [],
+    "scope": "Validate using the original port indices.",
+    "depends": [
+      "prop:dummy-port"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "inner:gadget",
+    "title": "Gadget construction",
+    "status": "open",
+    "task": "9.3",
+    "original": [],
+    "revised": [],
+    "scope": "Enumerate tapes and route all physical occurrences.",
+    "depends": [
+      "inner:validation",
+      "lem:geo-procedures"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "thm:port",
+    "title": "Robust decision gadget",
+    "status": "open",
+    "task": "9.5",
+    "original": [
+      "thm:port-gadget"
+    ],
+    "revised": [
+      "thm:port"
+    ],
+    "scope": "Prove the output loss, load, size and time guarantees.",
+    "depends": [
+      "inner:gadget"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "thm:geometry",
+    "title": "Encoded path field",
+    "status": "open",
+    "task": "4.4",
+    "original": [
+      "thm:geometry",
+      "geo:separation",
+      "geo:projection",
+      "geo:interface"
+    ],
+    "revised": [
+      "thm:geometry"
+    ],
+    "scope": "Prove separation, local formulas and clipped displacement on the cube.",
+    "depends": [],
+    "declarations": []
+  },
+  {
+    "label": "def:access",
+    "title": "Local access model",
+    "status": "open",
+    "task": "4.5",
+    "original": [
+      "geo:access-contract"
+    ],
+    "revised": [
+      "def:access"
+    ],
+    "scope": "Define the randomized query model and density requirements.",
+    "depends": [
+      "thm:geometry"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:geo-procedures",
+    "title": "Geometric procedures",
+    "status": "open",
+    "task": "4.6",
+    "original": [
+      "lem:geometric-procedures",
+      "geo:coverage",
+      "geo:stability"
+    ],
+    "revised": [
+      "lem:geo-procedures"
+    ],
+    "scope": "Show coverage and stability on ideal answers.",
+    "depends": [
+      "def:access"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "outer:validation",
+    "title": "Binary word validation",
+    "status": "open",
+    "task": "10.1",
+    "original": [
+      "out:flags",
+      "out:validation",
+      "out:average-correction"
+    ],
+    "revised": [],
+    "scope": "Flags, substitution and correction for each role.",
+    "depends": [
+      "thm:outer-rep",
+      "thm:port"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "outer:tapes",
+    "title": "Tape rounding and routing",
+    "status": "open",
+    "task": "10.3",
+    "original": [
+      "out:tapes",
+      "out:routing"
+    ],
+    "revised": [],
+    "scope": "Prove empirical slack, load bounds and cohort disjointness.",
+    "depends": [
+      "outer:validation",
+      "lem:geo-procedures",
+      "lem:support"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:direct-cone",
+    "title": "Direct cone simulation",
+    "status": "open",
+    "task": "10.6",
+    "original": [
+      "out:direct-cone"
+    ],
+    "revised": [
+      "lem:direct-cone"
+    ],
+    "scope": "Prove coarse estimates first, then stable-branch simulation.",
+    "depends": [
+      "outer:tapes"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "def:mix",
+    "title": "Mixing operator",
+    "status": "defined",
+    "task": "3.3",
+    "original": [],
+    "revised": [],
+    "scope": "The fixed subspace and spectral gap must hold for the same operator.",
+    "depends": [],
+    "declarations": [
+      "Mixing"
+    ],
+    "providers": {
+      "Mixing.fixed": "3.3",
+      "Mixing.gap": "3.3"
+    }
+  },
+  {
+    "label": "lem:replica-contraction",
+    "title": "Replica contraction",
+    "status": "conditional",
+    "task": "3.3",
+    "original": [],
+    "revised": [
+      "lem:replica-contraction"
+    ],
+    "scope": "Requires the gap. Clipping is nonexpansive and preserves repeated vectors.",
+    "depends": [
+      "def:mix"
+    ],
+    "declarations": [
+      "clipE",
+      "clipE_nonexpansive",
+      "replicaConst",
+      "clipE_mem_replicaConst",
+      "replicaMean",
+      "starProjection_replicaConst",
+      "replica_contraction_clip",
+      "replica_contraction",
+      "coarse_sync"
+    ]
+  },
+  {
+    "label": "lem:rms",
+    "title": "Sparse errors",
+    "status": "proved",
+    "task": "10.5",
+    "original": [],
+    "revised": [
+      "lem:rms"
+    ],
+    "scope": "Square and sum the two pointwise bounds.",
+    "depends": [],
+    "declarations": [
+      "sum_sq_le_of_few_bad",
+      "rms_le_of_few_bad"
+    ]
+  },
+  {
+    "label": "lem:charges",
+    "title": "Counting bad outputs",
+    "status": "partial",
+    "task": "10.5",
+    "original": [
+      "out:charges"
+    ],
+    "revised": [
+      "lem:charges"
+    ],
+    "scope": "Counting proved under disjointness, load and threshold hypotheses.",
+    "depends": [
+      "lem:rms"
+    ],
+    "declarations": [
+      "card_many_bad_le",
+      "card_many_bad_le_real",
+      "charges_failed_cones",
+      "charges_overloaded_cohorts",
+      "charges_excessive_deviation",
+      "grid_near_count",
+      "charges_spoiled_cohorts"
+    ]
+  },
+  {
+    "label": "lem:budgets",
+    "title": "Real budgets",
+    "status": "proved",
+    "task": "0.3",
+    "original": [],
+    "revised": [
+      "lem:budgets"
+    ],
+    "scope": "Positive upstream constants and strict step slack.",
+    "depends": [],
+    "declarations": [
+      "budgets_satisfiable"
+    ]
+  },
+  {
+    "label": "eq:coarse-budget",
+    "title": "Synchronization budget",
+    "status": "proved",
+    "task": "0.3",
+    "original": [],
+    "revised": [],
+    "scope": "Reserve room for the direct errors and failed outputs.",
+    "depends": [
+      "lem:budgets"
+    ],
+    "declarations": [
+      "coarse_sync_lt",
+      "budgets_satisfiable"
+    ]
+  },
+  {
+    "label": "eq:fine-budget",
+    "title": "Residual budget",
+    "status": "proved",
+    "task": "0.3",
+    "original": [],
+    "revised": [],
+    "scope": "Bound arithmetic and failure terms by a fraction of displacement.",
+    "depends": [
+      "lem:budgets"
+    ],
+    "declarations": [
+      "budgets_satisfiable"
+    ]
+  },
+  {
+    "label": "def:budget-data",
+    "title": "Uniform tolerances",
+    "status": "defined",
+    "task": "0.3",
+    "original": [],
+    "revised": [],
+    "scope": "One gate tolerance throughout. Upstream data are fixed first.",
+    "depends": [],
+    "declarations": [
+      "BudgetInputs",
+      "RationalBudgets",
+      "BudgetConditions"
+    ],
+    "providers": {
+      "BudgetConditions.beta_pos": "0.3",
+      "BudgetConditions.beta_le": "0.3",
+      "BudgetConditions.scale": "0.3",
+      "BudgetConditions.step": "0.3",
+      "BudgetConditions.eps_pos": "0.3",
+      "BudgetConditions.eps_small": "0.3",
+      "BudgetConditions.tol": "0.3",
+      "BudgetConditions.margin": "0.3",
+      "BudgetConditions.delta_pos": "0.3",
+      "BudgetConditions.delta_small": "0.3",
+      "BudgetConditions.overload": "0.3",
+      "BudgetConditions.coarse": "0.3",
+      "BudgetConditions.fine": "0.3"
+    }
+  },
+  {
+    "label": "lem:rational",
+    "title": "Rational budgets",
+    "status": "proved",
+    "task": "0.3",
+    "original": [],
+    "revised": [],
+    "scope": "Choose positive rational step, gate tolerance and failure fraction.",
+    "depends": [
+      "def:budget-data",
+      "lem:budgets"
+    ],
+    "declarations": [
+      "rational_budgets_satisfiable"
+    ]
+  },
+  {
+    "label": "lem:coarse-sync",
+    "title": "Coarse synchronization",
+    "status": "conditional",
+    "task": "10.4",
+    "original": [
+      "out:coarse-sync"
+    ],
+    "revised": [
+      "lem:coarse-sync"
+    ],
+    "scope": "Requires a pointwise coarse estimate and a bound on failed outputs.",
+    "depends": [
+      "lem:replica-contraction",
+      "eq:coarse-budget"
+    ],
+    "declarations": [
+      "repNorm",
+      "coarse_sync_bound",
+      "coarse_sync_lt",
+      "coarse_sync"
+    ]
+  },
+  {
+    "label": "lem:fine-residual",
+    "title": "Fine residual",
+    "status": "conditional",
+    "task": "10.6",
+    "original": [
+      "out:fine-residual"
+    ],
+    "revised": [
+      "lem:fine-residual"
+    ],
+    "scope": "Needs pointwise, cardinality, estimator and smallness bounds.",
+    "depends": [
+      "lem:rms",
+      "eq:fine-budget"
+    ],
+    "declarations": [
+      "fine_residual_bound",
+      "fine_budget_closes"
+    ]
+  },
+  {
+    "label": "thm:proximity",
+    "title": "Endpoint proximity",
+    "status": "conditional",
+    "task": "4.4",
+    "original": [
+      "out:clip-mean"
+    ],
+    "revised": [
+      "thm:proximity"
+    ],
+    "scope": "Requires displacement and small residual away from endpoints.",
+    "depends": [
+      "lem:replica-contraction"
+    ],
+    "declarations": [
+      "endpoint_proximity_concrete",
+      "endpoint_proximity"
+    ]
+  },
+  {
+    "label": "lem:round",
+    "title": "Rounding error",
+    "status": "proved",
+    "task": "10.7",
+    "original": [],
+    "revised": [
+      "lem:round"
+    ],
+    "scope": "Each mistaken bit costs at least a quarter in squared error.",
+    "depends": [],
+    "declarations": [
+      "roundHalf",
+      "card_round_ne_le",
+      "rel_hamming_round_le"
+    ]
+  },
+  {
+    "label": "cor:decoding-core",
+    "title": "Original decoding chain",
+    "status": "conditional",
+    "task": "10.7",
+    "original": [],
+    "revised": [
+      "cor:decoding-core"
+    ],
+    "scope": "Original lifted displacement, endpoint words, mixing and error bounds.",
+    "depends": [
+      "thm:proximity",
+      "lem:round",
+      "lem:fine-residual"
+    ],
+    "declarations": [
+      "decoding_core",
+      "decoding_of_cone_bounds"
+    ]
+  },
+  {
+    "label": "def:base",
+    "title": "Four-block cube",
+    "status": "defined",
+    "task": "0.1",
+    "original": [],
+    "revised": [],
+    "scope": "Normalize by the number of bits in a single block.",
+    "depends": [],
+    "declarations": [
+      "inCube",
+      "repeatVector",
+      "baseMean",
+      "liftField",
+      "baseNorm",
+      "FarFromEndpoints"
+    ]
+  },
+  {
+    "label": "lem:mean",
+    "title": "Displacement at the mean",
+    "status": "conditional",
+    "task": "0.1",
+    "original": [],
+    "revised": [],
+    "scope": "Use mixing, range, base displacement and the small residual at a far mean.",
+    "depends": [
+      "def:base",
+      "thm:proximity"
+    ],
+    "declarations": [
+      "baseMean_repeat",
+      "baseMean_inCube",
+      "repNorm_repeat",
+      "endpoint_proximity_in_cube",
+      "endpoint_proximity_at_mean"
+    ]
+  },
+  {
+    "label": "def:cones",
+    "title": "Local error contract",
+    "status": "defined",
+    "task": "10.6",
+    "original": [],
+    "revised": [],
+    "scope": "Bound pointwise deviations and both exceptional sets.",
+    "depends": [
+      "def:budget-data"
+    ],
+    "declarations": [
+      "ConeBounds"
+    ],
+    "providers": {
+      "ConeBounds.pointwise": "10.6",
+      "ConeBounds.few_unstable": "10.5",
+      "ConeBounds.few_failed": "10.5"
+    }
+  },
+  {
+    "label": "cor:cube",
+    "title": "In-cube decoding",
+    "status": "conditional",
+    "task": "0.1",
+    "original": [],
+    "revised": [],
+    "scope": "Needs the gap, endpoint bits, displacement, ideal accuracy, budgets and cones.",
+    "depends": [
+      "lem:mean",
+      "lem:round",
+      "lem:fine-residual",
+      "def:cones"
+    ],
+    "declarations": [
+      "decoding_core_in_cube",
+      "decoding_of_cone_bounds_in_cube"
+    ]
+  },
+  {
+    "label": "lem:blocks",
+    "title": "Block error counting",
+    "status": "proved",
+    "task": "10.1",
+    "original": [],
+    "revised": [],
+    "scope": "A wrong symbol consumes at least a full port radius of errors.",
+    "depends": [],
+    "declarations": [
+      "block_bound",
+      "recover_blocks"
+    ]
+  },
+  {
+    "label": "def:interfaces",
+    "title": "Data and laws",
+    "status": "defined",
+    "task": "0.4",
+    "original": [],
+    "revised": [],
+    "scope": "Finite layouts and programs are separate from analytic witnesses.",
+    "depends": [],
+    "declarations": [
+      "PathLaws",
+      "PathData",
+      "Layout",
+      "InstanceData",
+      "AnalysisData",
+      "UniformBounds",
+      "AssemblyData"
+    ],
+    "providers": {
+      "PathLaws.source_valid": "2.6",
+      "PathLaws.start": "2.6",
+      "PathLaws.outgoing": "2.6",
+      "PathLaws.forward": "2.5",
+      "PathLaws.backward": "2.5"
+    }
+  },
+  {
+    "label": "spec:macro",
+    "title": "Macrograph contract",
+    "status": "defined",
+    "task": "2.7",
+    "original": [],
+    "revised": [],
+    "scope": "Path laws, extraction and its cost. The complete macrograph supplies this contract.",
+    "depends": [
+      "def:interfaces"
+    ],
+    "declarations": [
+      "MacrographSpec"
+    ],
+    "providers": {
+      "MacrographSpec.paths": "2.5",
+      "MacrographSpec.solution": "2.6",
+      "MacrographSpec.cost": "2.7"
+    }
+  },
+  {
+    "label": "spec:outer",
+    "title": "Outer contract",
+    "status": "defined",
+    "task": "6.6",
+    "original": [],
+    "revised": [],
+    "scope": "Prove path laws, source preservation, projection, raw recovery and costs.",
+    "depends": [
+      "def:interfaces"
+    ],
+    "declarations": [
+      "OuterRepresentationSpec"
+    ],
+    "providers": {
+      "OuterRepresentationSpec.paths": "6.4",
+      "OuterRepresentationSpec.source": "6.5",
+      "OuterRepresentationSpec.endpoint": "6.5",
+      "OuterRepresentationSpec.recover": "6.5",
+      "OuterRepresentationSpec.recover_cost": "6.6",
+      "OuterRepresentationSpec.project_cost": "6.6"
+    }
+  },
+  {
+    "label": "spec:port",
+    "title": "Port contract",
+    "status": "defined",
+    "task": "9.5",
+    "original": [],
+    "revised": [],
+    "scope": "Prove fixed-radius symbol recovery and total block cost.",
+    "depends": [
+      "def:interfaces"
+    ],
+    "declarations": [
+      "PortSpec"
+    ],
+    "providers": {
+      "PortSpec.decode": "8.5",
+      "PortSpec.cost": "9.5"
+    }
+  },
+  {
+    "label": "spec:geometry",
+    "title": "Geometry contract",
+    "status": "defined",
+    "task": "4.4",
+    "original": [],
+    "revised": [],
+    "scope": "Prove the first block and displacement for actual endpoints.",
+    "depends": [
+      "def:base"
+    ],
+    "declarations": [
+      "GeometrySpec"
+    ],
+    "providers": {
+      "GeometrySpec.first": "10.1",
+      "GeometrySpec.displacement": "4.4"
+    }
+  },
+  {
+    "label": "spec:access",
+    "title": "Estimator contract",
+    "status": "defined",
+    "task": "10.2",
+    "original": [],
+    "revised": [],
+    "scope": "Prove the strict ideal error bound after tape discretization.",
+    "depends": [
+      "def:base",
+      "lem:support"
+    ],
+    "declarations": [
+      "AccessSpec"
+    ],
+    "providers": {
+      "AccessSpec.accuracy": "10.2"
+    }
+  },
+  {
+    "label": "spec:robust",
+    "title": "Physical circuit contract",
+    "status": "defined",
+    "task": "10.6",
+    "original": [],
+    "revised": [],
+    "scope": "Replica mixing follows from MGG. Prove the physical cone estimates and install the same walk.",
+    "depends": [
+      "def:cones",
+      "def:mix",
+      "lem:mgg"
+    ],
+    "declarations": [
+      "RobustCircuitSpec"
+    ],
+    "providers": {
+      "RobustCircuitSpec.mixing": "3.3",
+      "RobustCircuitSpec.cones": "10.6"
+    }
+  },
+  {
+    "label": "spec:cost",
+    "title": "Resource contract",
+    "status": "defined",
+    "task": "11.4",
+    "original": [],
+    "revised": [],
+    "scope": "Prove volume, parameter, construction and read bounds on all inputs.",
+    "depends": [
+      "def:interfaces"
+    ],
+    "declarations": [
+      "ResourceLaws"
+    ],
+    "providers": {
+      "ResourceLaws.volume": "11.4",
+      "ResourceLaws.parameters": "11.4",
+      "ResourceLaws.build": "11.4",
+      "ResourceLaws.read": "11.4"
+    }
+  },
+  {
+    "label": "spec:assembly",
+    "title": "Uniform assembly contract",
+    "status": "defined",
+    "task": "11.1",
+    "original": [],
+    "revised": [],
+    "scope": "Fix budgets and positive constants and prove the radius inequality.",
+    "depends": [
+      "spec:macro",
+      "spec:outer",
+      "spec:port",
+      "spec:geometry",
+      "spec:access",
+      "spec:robust",
+      "spec:cost"
+    ],
+    "declarations": [
+      "AssemblyLaws"
+    ],
+    "providers": {
+      "AssemblyLaws.budgets": "11.1",
+      "AssemblyLaws.C_pos": "11.4",
+      "AssemblyLaws.tau_pos": "4.4",
+      "AssemblyLaws.port_pos": "9.1",
+      "AssemblyLaws.raw_pos": "6.5",
+      "AssemblyLaws.radius": "11.1",
+      "AssemblyLaws.macrograph": "2.7",
+      "AssemblyLaws.outer": "6.6",
+      "AssemblyLaws.port": "9.5",
+      "AssemblyLaws.resources": "11.4",
+      "AssemblyLaws.analysis": "10.7"
+    }
+  },
+  {
+    "label": "def:read",
+    "title": "Rational decoder",
+    "status": "defined",
+    "task": "0.5",
+    "original": [],
+    "revised": [],
+    "scope": "Compose reads, port recovery, raw recovery, projection and extraction.",
+    "depends": [
+      "def:interfaces"
+    ],
+    "declarations": [
+      "InstanceData.binary",
+      "InstanceData.readBits",
+      "InstanceData.blocks",
+      "InstanceData.decode",
+      "AssemblyData.toReduction"
+    ]
+  },
+  {
+    "label": "lem:read",
+    "title": "Exact agreement",
+    "status": "proved",
+    "task": "0.5",
+    "original": [],
+    "revised": [],
+    "scope": "Casting rational sums and the inclusive comparison preserves every bit.",
+    "depends": [
+      "def:read"
+    ],
+    "declarations": [
+      "InstanceData.readBits_eq"
+    ]
+  },
+  {
+    "label": "lem:real",
+    "title": "Real recovery",
+    "status": "conditional",
+    "task": "0.5",
+    "original": [],
+    "revised": [],
+    "scope": "Requires assembly laws, positive width, promise, range and failure bound.",
+    "depends": [
+      "cor:cube",
+      "spec:assembly"
+    ],
+    "declarations": [
+      "real_recovery"
+    ]
+  },
+  {
+    "label": "lem:recover",
+    "title": "Solution recovery",
+    "status": "conditional",
+    "task": "0.5",
+    "original": [],
+    "revised": [],
+    "scope": "Requires the assembly laws and an acceptable assignment on a promised input.",
+    "depends": [
+      "lem:blocks",
+      "lem:read",
+      "lem:real"
+    ],
+    "declarations": [
+      "decode_correct"
+    ]
+  },
+  {
+    "label": "lem:cost",
+    "title": "Annotated decoder time",
+    "status": "conditional",
+    "task": "0.5",
+    "original": [],
+    "revised": [],
+    "scope": "Sum the five component bounds on every typed assignment.",
+    "depends": [
+      "spec:assembly",
+      "def:read"
+    ],
+    "declarations": [
+      "decode_time"
+    ]
+  },
+  {
+    "label": "thm:conditional",
+    "title": "Conditional assembly",
+    "status": "conditional",
+    "task": "0.5",
+    "original": [],
+    "revised": [],
+    "scope": "AssemblyLaws for one family and BrouwerCube.",
+    "depends": [
+      "lem:totality",
+      "lem:quasilinear",
+      "lem:recover",
+      "lem:cost"
+    ],
+    "declarations": [
+      "main_of_interfaces"
+    ]
+  },
+  {
+    "label": "new:uniform",
+    "title": "Uniform implementation",
+    "status": "open",
+    "task": "11.2",
+    "original": [],
+    "revised": [],
+    "scope": "Choose constants in order, construct the family and handle invalid inputs.",
+    "depends": [
+      "thm:port",
+      "thm:outer-rep",
+      "lem:direct-cone"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "new:machines",
+    "title": "Verified machine execution",
+    "status": "open",
+    "task": "11.6",
+    "original": [],
+    "revised": [],
+    "scope": "Verify parsers, arithmetic, algorithms and polynomial overhead.",
+    "depends": [
+      "new:uniform"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "def:cited",
+    "title": "External statements",
+    "status": "defined",
+    "task": "12.9",
+    "original": [],
+    "revised": [
+      "def:cited"
+    ],
+    "scope": "Eight explicit propositions. Each still needs proof or a verified replacement.",
+    "depends": [],
+    "declarations": [
+      "mggMove",
+      "MGGNumericalRadius",
+      "TernaryGoldbachEventually",
+      "LinnikPowTwo",
+      "BGElementaryGap",
+      "KazhdanEL",
+      "ShalomDisplacement",
+      "FriedlSudanLowDegree",
+      "CitedTheorems"
+    ],
+    "providers": {
+      "CitedTheorems.brouwer": "12.1",
+      "CitedTheorems.mgg": "12.2",
+      "CitedTheorems.goldbach": "12.7",
+      "CitedTheorems.linnik": "12.8",
+      "CitedTheorems.bgElementary": "12.6",
+      "CitedTheorems.kazhdanEL": "12.5",
+      "CitedTheorems.shalom": "12.4",
+      "CitedTheorems.friedlSudan": "12.3"
+    }
+  },
+  {
+    "label": "lem:app-circuits",
+    "title": "Application interfaces",
+    "status": "open",
+    "task": "13.1",
+    "original": [
+      "lem:application-circuits"
+    ],
+    "revised": [
+      "lem:app-circuits"
+    ],
+    "scope": "Preserve approximation and witness sizes.",
+    "depends": [
+      "thm:main"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:pure-circuit",
+    "title": "Pure Circuit",
+    "status": "open",
+    "task": "13.2",
+    "original": [
+      "lem:application-pure-circuit"
+    ],
+    "revised": [
+      "lem:pure-circuit"
+    ],
+    "scope": "Verify the input-once conversion.",
+    "depends": [
+      "lem:app-circuits"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:3",
+    "title": "Weak Nash",
+    "status": "open",
+    "task": "13.3",
+    "original": [
+      "cor:weak-nash"
+    ],
+    "revised": [],
+    "scope": "Verify the reduction, approximation parameters and all external dependencies.",
+    "depends": [
+      "lem:app-circuits"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:4",
+    "title": "Relative Nash",
+    "status": "open",
+    "task": "13.4",
+    "original": [
+      "cor:relative-nash"
+    ],
+    "revised": [],
+    "scope": "Verify the reduction, approximation parameters and all external dependencies.",
+    "depends": [
+      "lem:app-circuits"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:5",
+    "title": "Course allocation",
+    "status": "open",
+    "task": "13.5",
+    "original": [
+      "cor:course-allocation"
+    ],
+    "revised": [],
+    "scope": "Verify the reduction, approximation parameters and all external dependencies.",
+    "depends": [
+      "lem:app-circuits"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:6",
+    "title": "Markets",
+    "status": "open",
+    "task": "13.6",
+    "original": [
+      "cor:market-hardness"
+    ],
+    "revised": [],
+    "scope": "Verify the reduction, approximation parameters and all external dependencies.",
+    "depends": [
+      "lem:app-circuits"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:7",
+    "title": "Stationary games",
+    "status": "open",
+    "task": "13.7",
+    "original": [
+      "cor:stationary-game-hardness"
+    ],
+    "revised": [],
+    "scope": "Verify the reduction, approximation parameters and all external dependencies.",
+    "depends": [
+      "lem:app-circuits"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:8",
+    "title": "Triangular games",
+    "status": "open",
+    "task": "13.8",
+    "original": [
+      "cor:triangle-stationary-hardness"
+    ],
+    "revised": [],
+    "scope": "Verify the reduction, approximation parameters and all external dependencies.",
+    "depends": [
+      "lem:app-circuits"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:9",
+    "title": "Single controller",
+    "status": "open",
+    "task": "13.9",
+    "original": [
+      "cor:single-controller-hardness"
+    ],
+    "revised": [],
+    "scope": "Verify the reduction, approximation parameters and all external dependencies.",
+    "depends": [
+      "lem:app-circuits"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:10",
+    "title": "Hylland--Zeckhauser",
+    "status": "open",
+    "task": "13.10",
+    "original": [
+      "cor:hz-hardness"
+    ],
+    "revised": [],
+    "scope": "Verify the reduction, approximation parameters and all external dependencies.",
+    "depends": [
+      "lem:app-circuits"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:11",
+    "title": "Polynomial charts",
+    "status": "open",
+    "task": "13.11",
+    "original": [
+      "ia:eol-algebra-interface"
+    ],
+    "revised": [],
+    "scope": "Include other paths and cycles.",
+    "depends": [
+      "lem:full"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:12",
+    "title": "Ordered products",
+    "status": "open",
+    "task": "13.12",
+    "original": [
+      "ib:all-pairs-interface"
+    ],
+    "revised": [],
+    "scope": "Recover the full logical data.",
+    "depends": [
+      "lem:inner-binary"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "future:13",
+    "title": "Proposal validation",
+    "status": "open",
+    "task": "13.13",
+    "original": [
+      "ib:proposal-validation"
+    ],
+    "revised": [],
+    "scope": "Predict even on invalid proposed targets.",
+    "depends": [
+      "inner:validation"
+    ],
+    "declarations": []
+  },
+  {
+    "label": "lem:parse",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "Parse.complete",
+      "Parse.nat_read",
+      "Parse.rat_read",
+      "Parse.circuit_read",
+      "Parse.instance_read",
+      "Parse.assignment_read",
+      "Parse.generalized",
+      "Parse.generalized_read",
+      "Parse.assignment",
+      "Parse.assignment_round",
+      "Parse.mesh_read"
+    ],
+    "title": "Parsing bit streams",
+    "status": "proved",
+    "task": "1.1",
+    "scope": "Suffix-preserving round trips, fixed-width assignments, meshes and canonical whole-input checks.",
+    "depends": [
+      "def:eol",
+      "def:gcircuit"
+    ]
+  },
+  {
+    "label": "lem:distance",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "relDist_metric",
+      "joint_errors",
+      "recover_concat"
+    ],
+    "title": "Joint error bounds",
+    "status": "proved",
+    "task": "1.2",
+    "scope": "Metric laws, joint support and product decoding radius.",
+    "depends": [
+      "lem:blocks"
+    ]
+  },
+  {
+    "label": "lem:sampling",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "Law",
+      "Law.deviation",
+      "Law.variance_eq",
+      "Law.markov",
+      "Law.chebyshev",
+      "Law.event_le_tv",
+      "AnswerTree",
+      "AnswerTree.query_mass",
+      "AnswerTree.adaptive_bound",
+      "AnswerTree.history",
+      "AnswerTree.query_bound"
+    ],
+    "title": "Finite sampling",
+    "status": "proved",
+    "task": "1.3",
+    "scope": "Variance, concentration, total variation and unconditional query laws.",
+    "depends": []
+  },
+  {
+    "label": "lem:bounds",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "PolySize.comp",
+      "polylog_comp",
+      "bitBound_linear"
+    ],
+    "title": "Composition of sizes",
+    "status": "proved",
+    "task": "1.4",
+    "scope": "Explicit constants for iterated size bounds.",
+    "depends": [
+      "lem:length"
+    ]
+  },
+  {
+    "label": "lem:builder",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "Gate.wire_sat",
+      "Builder",
+      "Builder.reserve",
+      "Builder.parallel",
+      "Builder.counts",
+      "Builder.count_emit"
+    ],
+    "title": "Wiring with feedback",
+    "status": "proved",
+    "task": "1.5",
+    "scope": "Fresh addresses, ownership, disjoint composition and gate counts.",
+    "depends": [
+      "def:gcircuit"
+    ]
+  },
+  {
+    "label": "lem:machine",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "markDelimiter",
+      "delimiter_steps",
+      "delimiterComputer",
+      "afterDelimiter"
+    ],
+    "title": "Delimiter recognition",
+    "status": "proved",
+    "task": "1.6",
+    "scope": "Three steps at the head and polynomial composition.",
+    "depends": []
+  },
+  {
+    "label": "lem:charged",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "Charged.arithmetic_spec",
+      "Charged.loop_spec",
+      "Charged.search_spec",
+      "Charged.candidate",
+      "Charged.candidate_spec",
+      "Charged.solve_spec",
+      "Charged.rational",
+      "Charged.rational_spec",
+      "Charged.enumerate",
+      "Charged.enumerate_spec"
+    ],
+    "title": "Charged primitives",
+    "status": "proved",
+    "task": "1.6",
+    "scope": "Integer and rational arithmetic, iteration, tabulation, search and elimination at a supplied field-operation cost.",
+    "depends": [
+      "lem:bounds"
+    ]
+  },
+  {
+    "label": "lem:normalize",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "Macro.Rule",
+      "Macro.normalize",
+      "Macro.normalize_eval",
+      "Macro.fanout",
+      "Macro.terminal_value",
+      "Macro.terminal_unused",
+      "Macro.height_bound"
+    ],
+    "title": "Copy trees",
+    "status": "proved",
+    "task": "2.1",
+    "scope": "One relay per port and a distinct unused terminal per listed output.",
+    "depends": [
+      "def:eol",
+      "lem:length"
+    ]
+  },
+  {
+    "label": "lem:labels",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "Macro.label_size",
+      "Macro.pack",
+      "Macro.unpack_pack",
+      "Macro.graph",
+      "Macro.paths",
+      "Macro.extract_solution",
+      "Macro.degrees"
+    ],
+    "title": "Finite vertex labels",
+    "status": "proved",
+    "task": "2.7",
+    "scope": "Binary stage and two tapes with exact size and finite validity test.",
+    "depends": [
+      "lem:macrograph",
+      "lem:normalize"
+    ]
+  },
+  {
+    "label": "lem:tables",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "Macro.Record",
+      "Macro.record",
+      "Macro.record_spec",
+      "Macro.multiplicity",
+      "Macro.Record.Code",
+      "Macro.table",
+      "Macro.table_spec",
+      "Macro.table_action",
+      "Macro.Conforms",
+      "Macro.Requirements",
+      "Macro.requirements_iff"
+    ],
+    "title": "Frame tables",
+    "status": "proved",
+    "task": "2.7",
+    "scope": "Record encoding, local tests and bounded operand multiplicity.",
+    "depends": [
+      "lem:normalize",
+      "lem:reciprocity"
+    ]
+  },
+  {
+    "label": "lem:edits",
+    "original": [],
+    "revised": [],
+    "declarations": [
+      "Macro.Record.vector",
+      "Macro.additive"
+    ],
+    "title": "Sparse edits",
+    "status": "proved",
+    "task": "2.7",
+    "scope": "A fixed ternary alphabet acts additively over each field.",
+    "depends": [
+      "lem:tables"
+    ]
+  },
+  {
+    "label": "lem:full",
+    "original": [
+      "lem:macrograph"
+    ],
+    "revised": [
+      "lem:macrograph"
+    ],
+    "declarations": [
+      "Macro.extract",
+      "Macro.workPoly",
+      "buildMacrograph",
+      "macrograph_cost",
+      "FullMacrographSpec",
+      "full_macrograph",
+      "macrograph_of_build"
+    ],
+    "title": "Complete macrograph",
+    "status": "proved",
+    "task": "2.7",
+    "scope": "Revised Lemma 7.6 with annotated polynomial costs and the assembly adapter.",
+    "depends": [
+      "lem:labels",
+      "lem:tables",
+      "lem:edits",
+      "lem:bounds",
+      "spec:macro",
+      "lem:charged"
+    ],
+    "providers": {
+      "FullMacrographSpec.paths": "2.7",
+      "FullMacrographSpec.source": "2.7",
+      "FullMacrographSpec.successor": "2.7",
+      "FullMacrographSpec.answer": "2.7",
+      "FullMacrographSpec.degrees": "2.7",
+      "FullMacrographSpec.validity": "2.7",
+      "FullMacrographSpec.reciprocal": "2.7",
+      "FullMacrographSpec.localRule": "2.7",
+      "FullMacrographSpec.edits": "2.7",
+      "FullMacrographSpec.load": "2.7",
+      "FullMacrographSpec.layout": "2.7",
+      "FullMacrographSpec.tables": "2.7",
+      "FullMacrographSpec.cost": "2.7",
+      "FullMacrographSpec.localValidity": "2.7",
+      "FullMacrographSpec.neighbors": "2.7"
+    }
+  },
+  {
+    "label": "lem:walk",
+    "title": "Labelled averages",
+    "status": "proved",
+    "task": "3.1",
+    "original": [],
+    "revised": [],
+    "scope": "Uniform stationarity, adjoints, reindexing and contraction on rows.",
+    "depends": [
+      "lem:replica-contraction"
+    ],
+    "declarations": [
+      "Walk",
+      "Walk.op",
+      "Walk.dual",
+      "Walk.symmetric",
+      "Walk.stationary",
+      "Walk.nonexpansive",
+      "Walk.Contracts",
+      "Walk.Contracts.transport",
+      "Walk.Contracts.rows"
+    ]
+  },
+  {
+    "label": "lem:spectrum",
+    "title": "Powers and laziness",
+    "status": "proved",
+    "task": "3.2",
+    "original": [],
+    "revised": [],
+    "scope": "Rayleigh bound on the centered space, inverses, powers and half-lazy steps.",
+    "depends": [
+      "lem:walk"
+    ],
+    "declarations": [
+      "Walk.power_op",
+      "Walk.contracts_iff_radius",
+      "Walk.displacement",
+      "Walk.half_nonneg",
+      "Walk.half_contracts",
+      "Walk.Contracts.back",
+      "Walk.Contracts.power",
+      "Walk.power_length"
+    ]
+  },
+  {
+    "label": "lem:product",
+    "title": "Product expansion",
+    "status": "proved",
+    "task": "3.2",
+    "original": [],
+    "revised": [],
+    "scope": "Randomly update one coordinate, allowing unequal degrees.",
+    "depends": [
+      "lem:spectrum"
+    ],
+    "declarations": [
+      "Walk.product_contracts"
+    ]
+  },
+  {
+    "label": "lem:mixing",
+    "title": "Mixing and collisions",
+    "status": "proved",
+    "task": "3.2",
+    "original": [],
+    "revised": [],
+    "scope": "Indicator, four-part and equal-value estimates for labelled edges.",
+    "depends": [
+      "lem:spectrum",
+      "lem:sampling"
+    ],
+    "declarations": [
+      "Walk.center_projection",
+      "Walk.Contracts.variance",
+      "Walk.Contracts.bilinear",
+      "Walk.Contracts.edges",
+      "Walk.four_parts",
+      "Walk.Contracts.collision"
+    ]
+  },
+  {
+    "label": "lem:heavy",
+    "title": "Exceptional neighborhoods",
+    "status": "proved",
+    "task": "3.2",
+    "original": [],
+    "revised": [],
+    "scope": "Density bounds for both correction steps. Local decoding remains open.",
+    "depends": [
+      "lem:mixing",
+      "lem:outer-uncertainty"
+    ],
+    "declarations": [
+      "Walk.Contracts.threshold",
+      "Walk.Contracts.outer",
+      "Walk.Contracts.inner",
+      "Walk.Contracts.sixteenth"
+    ]
+  },
+  {
+    "label": "lem:replicas",
+    "title": "Lifting to replicas",
+    "status": "proved",
+    "task": "3.3",
+    "original": [],
+    "revised": [],
+    "scope": "Row averaging preserves the replica mean and gives the mixing law.",
+    "depends": [
+      "lem:walk",
+      "def:mix"
+    ],
+    "declarations": [
+      "Walk.incoming",
+      "Walk.preserves_mean",
+      "Walk.Contracts.gap",
+      "Walk.Contracts.mixing"
+    ]
+  },
+  {
+    "label": "lem:mgg",
+    "title": "Replica expansion",
+    "status": "conditional",
+    "task": "3.3",
+    "original": [],
+    "revised": [],
+    "scope": "The gap and powered bound require MGGNumericalRadius for the eight moves.",
+    "depends": [
+      "lem:replicas",
+      "lem:spectrum",
+      "def:cited"
+    ],
+    "declarations": [
+      "mgg",
+      "mgg_symmetric",
+      "mgg_contraction",
+      "mgg_lazy",
+      "mgg_power",
+      "replicaOperator",
+      "replica_mixing",
+      "replica_inputs",
+      "layout_mixing"
+    ]
+  },
+  {
+    "label": "lem:pathlaw",
+    "title": "Walk marginals",
+    "status": "proved",
+    "task": "3.4",
+    "original": [],
+    "revised": [],
+    "scope": "Auxiliary draws and two-time laws with a uniform starting vertex.",
+    "depends": [
+      "lem:mixing"
+    ],
+    "declarations": [
+      "Walk.fixed_word",
+      "Walk.observe",
+      "Walk.conditional_mean",
+      "Walk.marginal",
+      "Walk.two_times",
+      "Walk.Contracts.covariance"
+    ]
+  },
+  {
+    "label": "lem:batch",
+    "title": "Averaged sampling",
+    "status": "proved",
+    "task": "3.4",
+    "original": [
+      "out:walk"
+    ],
+    "revised": [],
+    "scope": "Uniform confidence for a finite collection of bounded statistics before selection.",
+    "depends": [
+      "lem:pathlaw",
+      "lem:sampling"
+    ],
+    "declarations": [
+      "Walk.Contracts.batch_variance",
+      "Walk.confidence"
+    ]
+  },
+  {
+    "label": "lem:support",
+    "title": "Tape support",
+    "status": "proved",
+    "task": "3.4",
+    "original": [],
+    "revised": [],
+    "scope": "Polynomial support at each fixed start for fixed lengths, degrees and polynomial auxiliary sizes.",
+    "depends": [
+      "lem:bounds",
+      "lem:batch"
+    ],
+    "declarations": [
+      "Walk.support_bound",
+      "Walk.polynomial_support"
+    ]
+  }
+]

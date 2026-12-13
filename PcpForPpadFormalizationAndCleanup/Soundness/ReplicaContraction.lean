@@ -45,7 +45,7 @@ The argument never exchanges averaging and clipping.
 
 Paper: `lem:replica-contraction`.
 
-[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24) -/
+[Final Version, Replica contraction, p. 5](../../paper/PCP-for-PPAD-final.pdf#page=5) -/
 theorem replica_contraction (K : Submodule ℝ E) [K.HasOrthogonalProjection]
     (A : E →ₗ[ℝ] E) {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     (hAK : ∀ y ∈ K, A y = y)
@@ -101,8 +101,8 @@ the coarse direct-cone bound, so no decision needs to be correct.
 
 Paper: `lem:replica-contraction`, `lem:coarse-sync`.
 
-[Lemma 6.1 (Replica contraction), p. 24](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=24)
-[Lemma 6.5 (Coarse synchronization), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27) -/
+[Final Version, Replica contraction, p. 5](../../paper/PCP-for-PPAD-final.pdf#page=5)
+[Final Version, Coarse synchronization, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem coarse_sync (K : Submodule ℝ E) [K.HasOrthogonalProjection]
     (A : E →ₗ[ℝ] E) {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     (hAK : ∀ y ∈ K, A y = y)
@@ -120,7 +120,7 @@ If, whenever the mean `X̄` is far, the fine residual
 
 Paper: `thm:proximity`.
 
-[Theorem 6.7 (Endpoint proximity), p. 28](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=28) -/
+[Final Version, Endpoint proximity, p. 5](../../paper/PCP-for-PPAD-final.pdf#page=5) -/
 theorem endpoint_proximity (K : Submodule ℝ E) [K.HasOrthogonalProjection]
     (A : E →ₗ[ℝ] E) {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     (hAK : ∀ y ∈ K, A y = y)

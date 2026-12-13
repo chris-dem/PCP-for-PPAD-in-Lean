@@ -16,7 +16,7 @@ the index set, then `∑ fᵢ² ≤ (a + B √θ)² · n`.
 
 Paper: `lem:rms`.
 
-[Lemma 6.2 (Charging in root mean square), p. 25](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=25) -/
+[Final Version, Sparse errors, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem sum_sq_le_of_few_bad {ι : Type*} [Fintype ι] (f : ι → ℝ) (S : Finset ι)
     {a B θ : ℝ} (ha : 0 ≤ a) (hB : 0 ≤ B) (hθ : 0 ≤ θ)
     (hgood : ∀ i ∉ S, |f i| ≤ a) (hbad : ∀ i ∈ S, |f i| ≤ B)
@@ -57,7 +57,7 @@ nonempty index set, `√(mean fᵢ²) ≤ a + B √θ`.
 
 Paper: `lem:rms`.
 
-[Lemma 6.2 (Charging in root mean square), p. 25](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=25) -/
+[Final Version, Sparse errors, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem rms_le_of_few_bad {ι : Type*} [Fintype ι] [Nonempty ι] (f : ι → ℝ) (S : Finset ι)
     {a B θ : ℝ} (ha : 0 ≤ a) (hB : 0 ≤ B) (hθ : 0 ≤ θ)
     (hgood : ∀ i ∉ S, |f i| ≤ a) (hbad : ∀ i ∈ S, |f i| ≤ B)

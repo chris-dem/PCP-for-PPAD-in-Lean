@@ -14,7 +14,7 @@ namespace PcpForPpad
 
 Paper: `lem:round`.
 
-[Lemma 6.8 (Rounding), p. 29](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=29) -/
+[Final Version, Rounding error, p. 6](../paper/PCP-for-PPAD-final.pdf#page=6) -/
 noncomputable def roundHalf (t : ℝ) : Bool := decide (1 / 2 ≤ t)
 
 /-- A bit as a real number.
@@ -34,7 +34,7 @@ Hamming distance `4 r²` of `e`.
 
 Paper: `lem:round`.
 
-[Lemma 6.8 (Rounding), p. 29](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=29) -/
+[Final Version, Rounding error, p. 6](../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem card_round_ne_le {ι : Type*} [Fintype ι] (x : ι → ℝ) (e : ι → Bool) :
     ((Finset.univ.filter fun j => roundHalf (x j) ≠ e j).card : ℝ) ≤
       4 * ∑ j, (x j - bitR (e j)) ^ 2 := by
@@ -56,7 +56,7 @@ distance is `≤ r²`.
 
 Paper: `lem:round`.
 
-[Lemma 6.8 (Rounding), p. 29](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=29) -/
+[Final Version, Rounding error, p. 6](../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem rel_hamming_round_le {ι : Type*} [Fintype ι] [Nonempty ι] (x : ι → ℝ)
     (e : ι → Bool) {r : ℝ}
     (hr : (∑ j, (x j - bitR (e j)) ^ 2) / Fintype.card ι ≤ r ^ 2) :

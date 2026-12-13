@@ -30,7 +30,7 @@ vertex. Both carry cost annotations.
 
 Paper: `thm:main`.
 
-[Theorem 2.7 (Quasilinear PCP for PPAD), p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, Quasilinear PCP for PPAD, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 structure Reduction where
   R : ∀ {n : ℕ}, EOLCircuitInstance n → TimeM ℕ GCircuit
   D : ∀ {n : ℕ} (I : EOLCircuitInstance n), (Fin (R I).ret.numNodes → ℚ) → TimeM ℕ (Word n)
@@ -50,7 +50,7 @@ The constants do not depend on the instance.
 
 Paper: `thm:main`.
 
-[Theorem 2.7 (Quasilinear PCP for PPAD), p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, Quasilinear PCP for PPAD, p. 2](../paper/PCP-for-PPAD-final.pdf#page=2) -/
 def MainStatement (red : Reduction) : Prop :=
   ∃ (ε δ : ℚ) (A b : ℕ) (p : Polynomial ℕ),
     0 < ε ∧ ε < 1 / 10 ∧ 0 < δ ∧ δ < 1 ∧ 0 < A ∧

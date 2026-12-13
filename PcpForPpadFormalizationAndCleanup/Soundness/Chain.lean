@@ -30,7 +30,7 @@ coordinates: twice the root mean square.
 
 Paper: `lem:coarse-sync`.
 
-[Lemma 6.5 (Coarse synchronization), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27) -/
+[Final Version, Coarse synchronization, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 noncomputable def repNorm (Y : EuclideanSpace ℝ (I × R)) : ℝ :=
   2 * Real.sqrt ((∑ p, Y p ^ 2) / Fintype.card (I × R))
 
@@ -84,7 +84,7 @@ the coarse budget.
 
 Paper: `lem:coarse-sync`.
 
-[Lemma 6.5 (Coarse synchronization), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27) -/
+[Final Version, Coarse synchronization, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem coarse_sync_bound [Nonempty I] [Nonempty R] (A : EuclideanSpace ℝ (I × R) →ₗ[ℝ] EuclideanSpace ℝ (I × R))
     {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     (hAK : ∀ y ∈ replicaConst I R, A y = y)
@@ -117,8 +117,8 @@ theorem coarse_sync_bound [Nonempty I] [Nonempty R] (A : EuclideanSpace ℝ (I �
 
 Paper: `lem:coarse-sync`, `eq:coarse-budget`.
 
-[Lemma 6.5 (Coarse synchronization), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27)
-[Eq. (6.2), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27) -/
+[Final Version, Coarse synchronization, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6)
+[Final Version, Synchronization budget, p. 7](../../paper/PCP-for-PPAD-final.pdf#page=7) -/
 theorem coarse_sync_lt [Nonempty I] [Nonempty R] (A : EuclideanSpace ℝ (I × R) →ₗ[ℝ] EuclideanSpace ℝ (I × R))
     {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
     (hAK : ∀ y ∈ replicaConst I R, A y = y)
@@ -146,7 +146,7 @@ the direct-cone bounds (first two paragraphs of its proof); here it is a hypothe
 
 Paper: `lem:fine-residual`.
 
-[Lemma 6.6 (Fine residual), p. 27](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=27) -/
+[Final Version, Fine residual, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem fine_residual_bound [Nonempty I] [Nonempty R] [DecidableEq I] [DecidableEq R]
     (f w vbar : EuclideanSpace ℝ (I × R))
     (failed unstable : Finset (I × R)) {Car ε β B₁ q₀ θ cstar κ : ℝ}
@@ -222,6 +222,44 @@ theorem fine_residual_bound [Nonempty I] [Nonempty R] [DecidableEq I] [Decidable
     apply mul_le_mul_of_nonneg_left _ hβ.le; linarith
   linarith [hfg, htri, b1, b2, b3, b4, hclose, hest']
 
+/-- The contradiction tests displacement only at the given replica mean.
+Paper: `lem:mean`.
+
+[Final Version, Displacement at the mean, p. 5](../../paper/PCP-for-PPAD-final.pdf#page=5) -/
+theorem endpoint_proximity_at_mean [Nonempty I] [Nonempty R]
+    (A : EuclideanSpace ℝ (I × R) →ₗ[ℝ] EuclideanSpace ℝ (I × R))
+    {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
+    (hAK : ∀ y ∈ replicaConst I R, A y = y)
+    (hgap : ∀ y, ‖A (y - replicaMean y)‖ ≤ (1 - κ) * ‖y - replicaMean y‖)
+    (v : EuclideanSpace ℝ (I × R) → EuclideanSpace ℝ (I × R))
+    (hvK : ∀ y ∈ replicaConst I R, v y ∈ replicaConst I R)
+    (X : EuclideanSpace ℝ (I × R)) {β cstar : ℝ}
+    (hdisp : cstar * β ≤ repNorm (clipE (-1) 2 (replicaMean X + β • v (replicaMean X)) -
+      replicaMean X))
+    (hres : repNorm (X - clipE (-1) 2 (A X + β • v (replicaMean X))) < β * cstar * κ) :
+    False := by
+  set c := 2 / Real.sqrt (Fintype.card (I × R)) with hc
+  have hc0 : 0 < c := repNorm_const_pos
+  have h := endpoint_proximity (replicaConst I R) A hκ hκ1 hAK
+    (fun y => by rw [starProjection_replicaConst]; exact hgap y) (clipE (-1) 2)
+    (clipE_nonexpansive _ _) (fun y hy => clipE_mem_replicaConst _ _ y hy) v hvK
+    (fun Y => Y = replicaMean X)
+    (β := β) (cstar := cstar / c)
+    (fun Y hY => by
+      subst Y
+      have := hdisp
+      rw [repNorm_eq] at this
+      rw [div_mul_eq_mul_div, div_le_iff₀ hc0]; linarith)
+    X (by
+      rw [starProjection_replicaConst]
+      intro _
+      have := hres
+      rw [repNorm_eq] at this
+      rw [show β * (cstar / c) * κ = β * cstar * κ / c by ring, lt_div_iff₀ hc0]
+      linarith)
+  rw [starProjection_replicaConst] at h
+  exact h rfl
+
 /-- **Theorem 6.6 (endpoint proximity), in the replica space.** If the field `v`
 maps repeated vectors to repeated vectors and has the displacement property (the
 clipped step moves every far point by at least `c_* β` in `‖·‖_rep`), and if the
@@ -230,7 +268,7 @@ far.
 
 Paper: `thm:proximity`.
 
-[Theorem 6.7 (Endpoint proximity), p. 28](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=28) -/
+[Final Version, Endpoint proximity, p. 5](../../paper/PCP-for-PPAD-final.pdf#page=5) -/
 theorem endpoint_proximity_concrete [Nonempty I] [Nonempty R]
     (A : EuclideanSpace ℝ (I × R) →ₗ[ℝ] EuclideanSpace ℝ (I × R))
     {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)
@@ -244,24 +282,8 @@ theorem endpoint_proximity_concrete [Nonempty I] [Nonempty R]
     (hres : far (replicaMean X) →
       repNorm (X - clipE (-1) 2 (A X + β • v (replicaMean X))) < β * cstar * κ) :
     ¬ far (replicaMean X) := by
-  set c := 2 / Real.sqrt (Fintype.card (I × R)) with hc
-  have hc0 : 0 < c := repNorm_const_pos
-  have h := endpoint_proximity (replicaConst I R) A hκ hκ1 hAK
-    (fun y => by rw [starProjection_replicaConst]; exact hgap y) (clipE (-1) 2)
-    (clipE_nonexpansive _ _) (fun y hy => clipE_mem_replicaConst _ _ y hy) v hvK far
-    (β := β) (cstar := cstar / c)
-    (fun Y hY => by
-      have := hdisp Y hY
-      rw [repNorm_eq] at this
-      rw [div_mul_eq_mul_div, div_le_iff₀ hc0]; linarith)
-    X (by
-      rw [starProjection_replicaConst]
-      intro hfar
-      have := hres hfar
-      rw [repNorm_eq] at this
-      rw [show β * (cstar / c) * κ = β * cstar * κ / c by ring, lt_div_iff₀ hc0]
-      linarith)
-  rwa [starProjection_replicaConst] at h
+  intro hf
+  exact endpoint_proximity_at_mean A hκ hκ1 hAK hgap v hvK X (hdisp _ hf) (hres hf)
 
 /-- **Corollary 6.7 (decoding core).** Base coordinates are `(block, position)` with
 four blocks. Let the desired endpoints be finitely many repeated vectors, each with
@@ -272,8 +294,8 @@ the word of some endpoint.
 
 Paper: `cor:decoding-core`, `thm:main`.
 
-[Corollary 6.9 (Decoding core), p. 29](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=29)
-[Theorem 2.7 (Quasilinear PCP for PPAD), p. 9](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=9) -/
+[Final Version, Original decoding chain, p. 7](../../paper/PCP-for-PPAD-final.pdf#page=7)
+[Final Version, Quasilinear PCP for PPAD, p. 2](../../paper/PCP-for-PPAD-final.pdf#page=2) -/
 theorem decoding_core [Nonempty R] {ι : Type*} [Fintype ι] [Nonempty ι]
     (A : EuclideanSpace ℝ ((Fin 4 × ι) × R) →ₗ[ℝ] EuclideanSpace ℝ ((Fin 4 × ι) × R))
     {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1)

@@ -32,7 +32,7 @@ elements is at most `|bad|`.
 
 Paper: `lem:charges`.
 
-[Lemma 6.3 (Deterministic charges), p. 26](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=26) -/
+[Final Version, Counting bad outputs, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem card_many_bad_le (items : Finset ι) (badOf : ι → Finset G)
     (hdisj : (items : Set ι).PairwiseDisjoint badOf) (bad : Finset G)
     (hsub : ∀ i ∈ items, badOf i ⊆ bad) (t : ℕ) :
@@ -51,7 +51,7 @@ items with more than `t` bad elements is at most `|bad|`.
 
 Paper: `lem:charges`.
 
-[Lemma 6.3 (Deterministic charges), p. 26](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=26) -/
+[Final Version, Counting bad outputs, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem card_many_bad_le_real (items : Finset ι) (badOf : ι → Finset G)
     (hdisj : (items : Set ι).PairwiseDisjoint badOf) (bad : Finset G)
     (hsub : ∀ i ∈ items, badOf i ⊆ bad) {t : ℝ} (ht : 0 ≤ t) :
@@ -78,7 +78,7 @@ contain a failed gate.
 
 Paper: `lem:charges`.
 
-[Lemma 6.3 (Deterministic charges), p. 26](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=26) -/
+[Final Version, Counting bad outputs, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem charges_failed_cones {Cone G : Type*} [DecidableEq G] (cones : Finset Cone)
     (gatesOf : Cone → Finset G) (hdisj : (cones : Set Cone).PairwiseDisjoint gatesOf)
     (failed : Finset G) {δ Ctot : ℝ} {T : ℕ}
@@ -108,7 +108,7 @@ charges the `K_c ≤ C_K G₀` outputs of its cohort. If at most `δ |T|` gates 
 
 Paper: `lem:charges`.
 
-[Lemma 6.3 (Deterministic charges), p. 26](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=26) -/
+[Final Version, Counting bad outputs, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem charges_overloaded_cohorts {Inv G : Type*} [DecidableEq G] (invs : Finset Inv)
     (gatesOf : Inv → Finset G) (hdisj : (invs : Set Inv).PairwiseDisjoint gatesOf)
     (failed : Finset G) {δ δg G₀ Kc CK Ctot : ℝ} {T outputs : ℕ}
@@ -140,7 +140,7 @@ the excessive-deviation reads.
 
 Paper: `lem:charges`.
 
-[Lemma 6.3 (Deterministic charges), p. 26](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=26) -/
+[Final Version, Counting bad outputs, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem charges_excessive_deviation {ι : Type*} [Fintype ι] (Y : ι → ℝ) {ω : ℝ} (hω : 0 < ω) :
     ((univ.filter fun p => ω < |Y p|).card : ℝ) ≤ (∑ p, Y p ^ 2) / ω ^ 2 := by
   rw [le_div_iff₀ (by positivity), card_eq_sum_ones, Nat.cast_sum, sum_mul]
@@ -161,7 +161,7 @@ probability at most `(8ω/s + 1)/D`.
 
 Paper: `lem:charges`.
 
-[Lemma 6.3 (Deterministic charges), p. 26](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=26) -/
+[Final Version, Counting bad outputs, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem grid_near_count (a s t r : ℝ) (hs : 0 < s) (hr : 0 ≤ r) (D : ℕ) :
     (((range D).filter fun j : ℕ => |t - (a + (j : ℝ) * s)| ≤ r).card : ℝ) ≤ 2 * r / s + 1 := by
   set S := (range D).filter fun j : ℕ => |t - (a + (j : ℝ) * s)| ≤ r
@@ -196,7 +196,7 @@ charged for invocations with more than `γ_g G₀` spoiled reads number at most
 
 Paper: `lem:charges`.
 
-[Lemma 6.3 (Deterministic charges), p. 26](file:///Users/christosdemetriou/projects/lean-projects/pcp-for-ppad-formalization-and-cleanup/paper/PCP-for-PPAD-readable.pdf#page=26) -/
+[Final Version, Counting bad outputs, p. 6](../../paper/PCP-for-PPAD-final.pdf#page=6) -/
 theorem charges_spoiled_cohorts {Inv O : Type*} [DecidableEq O] (invs : Finset Inv)
     (readsOf : Inv → Finset O) (hdisj : (invs : Set Inv).PairwiseDisjoint readsOf)
     (spoiled : Finset O) {γg G₀ Kc CK : ℝ}

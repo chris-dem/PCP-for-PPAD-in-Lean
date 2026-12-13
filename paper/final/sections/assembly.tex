@@ -1,0 +1,172 @@
+\chapterpage{The contracts consumed by assembly}\label{sec:contracts}
+\result{def:interfaces}{Data before proofs.}
+An \lean{AssemblyData} value fixes numerical bounds and maps each input
+to finite data. Labels and symbols are fixed-width bit strings for that input.
+Sites, bits per port and replicas have positive finite sizes. A site and a
+port position index one bit. The circuit provides an address for every
+block, bit and replica. Analysis witnesses consist of points, field, estimator
+and mixing operator. The computation can be defined without these witnesses.
+The six contracts below specify what assembly uses. The stronger local
+testing, tape routing and gadget results in the references remain construction
+obligations.
+
+\result{spec:macro}{MacrographSpec, Phase 2.}
+On promised positive widths the public source is valid, has a successor and
+has no predecessor. Partial successor and predecessor preserve validity and
+are reciprocal. An endpoint is a valid vertex other than the source lacking
+one of its two neighbors. Extracting from any such vertex must give a
+solution. The \hyperref[lem:full]{verified construction} bounds extraction
+on every input and vertex.
+
+\result{spec:outer}{OuterRepresentationSpec, Phases 5--6.}
+The outer graph has the same path laws. Projection preserves the source and
+maps each endpoint to a macrograph endpoint. From any symbol word within
+relative distance strictly below $\rho$ of a valid raw encoding, recovery
+must return the exact outer label. Bound recovery and projection times
+on arbitrary words. The graph and recovery guarantees require the promise
+and positive width.
+
+\result{spec:port}{PortSpec, Phases 7--9.}
+Decode every symbol from any block at relative distance below $r_B$ from
+its port encoding on promised positive widths. Bound the sum of decoding
+times over all blocks on every bit string. The decision gadget's separate
+local output-loss guarantee is needed to derive the physical estimates.
+
+\result{spec:geometry}{GeometrySpec, Phase 4.}
+For each outer endpoint the first block of its point equals its binary
+word, obtained by applying the port encoder to each raw symbol. Displacement
+holds on far points of the four-block cube.
+
+\result{spec:access}{AccessSpec, tasks 4.5--4.6 and 10.2.}
+For every in-cube state whose mean is far, the ideal estimator has error
+strictly below $c\kappa/100$ in replica norm. The finite tape list has to
+achieve this after discretization.
+
+\result{spec:robust}{RobustCircuitSpec, Phases 3 and 10.}
+Require mixing and the \hyperref[def:cones]{local error contract} for
+every real node assignment in $[0,1]$ within the gate failure budget when
+the mean is far. The physical vector reads $3x-1$ at the specified addresses.
+
+\result{spec:cost}{ResourceLaws, task 11.4.}
+For all inputs require the two structural size bounds, polynomial construction
+time and a polynomial read cost in the full decoder input length.
+
+\result{spec:assembly}{AssemblyLaws, task 11.1.}
+Fix all bounds independently of input, including a positive volume constant,
+the rational budgets and $\tau,r_B,\rho>0$ with $4(10\tau)^2<r_B\rho/2$.
+Require the first three contracts and resources for each instance. For each
+promised positive width require joint witnesses for the last three contracts.
+
+\chapterpage{Conditional assembly}\label{sec:assembly}
+\result{def:read}{The decoder.}
+Build the circuit supplied by the family. For each bit position $i$ compute
+the following comparison in the rationals using the first block,
+\[
+ y_i={\bf1}\left\{\frac12\le
+ \frac1r\sum_{j=1}^r (3x_{\mathrm{address}(0,i,j)}-1)\right\}.
+\]
+Decode each port, recover the outer label from the symbol word, project to
+the macrograph and extract the original vertex. All routines return values
+on all typed inputs. Only the proof needs a nearby endpoint.
+
+\result{lem:read}{Agreement with real rounding.}
+The rational embedding into the reals preserves finite sums, subtraction,
+division and order. Moving it through the displayed comparison identifies
+each computed bit with the rounding of the real mean. Equality gives one
+on both sides.
+
+\result{lem:real}{Real recovery.}
+Assume the assembly laws, a positive width and the source promise. Take
+any real assignment in range meeting the failure bound. The transformation
+$3x-1$ maps the storage into $[-1,2]$. Apply the three analytic contracts
+to this same vector. The in-cube result gives an outer endpoint whose word
+is at distance at most $4(10\tau)^2<r_B\rho/2$ from the rounded mean.
+There is no encoding-length assumption in this step.
+
+\result{lem:blocks}{Concentrated errors.}
+If a port decodes to the wrong symbol, at least an $r_B$ fraction of its
+bits are wrong, by contraposition of the recovery guarantee. Summing over
+the equally sized ports gives
+\[
+ r_B\,\dist(\text{decoded symbols},\text{true symbols})
+ \le \dist(\text{read bits},\text{true bits}).
+\]
+Here distances are fractions of unequal entries. Even complete corruption
+of some ports leaves symbol error below $\rho$ under the preceding bound.
+
+\result{lem:recover}{Solution recovery.}
+An acceptable assignment supplies range and failure bounds after casting.
+Exact agreement and block counting put the computed symbol word inside
+the raw recovery radius. The endpoint is valid, so the recovered label
+equals the witness. Projection takes it to a macrograph endpoint. Extraction
+therefore returns a nonzero solution.
+
+\result{lem:poly}{Polynomial composition.}
+The cost monad adds declared times on sequential composition. If the first
+stage has output size bounded by $s(N)$, a next-stage bound $q$ on the
+combined input can be evaluated at $N+s(N)$ by monotonicity.
+
+\result{lem:cost}{Decoder time.}
+The read cost uses $N$ plus assignment length. Bound the other four stages
+at this same argument by monotonicity and sum all five polynomials. No
+promise or success hypothesis enters this calculation.
+
+\result{thm:conditional}{Conditional assembly theorem.}
+For every family $D$, \lean{AssemblyLaws} for $D$ and \lean{BrouwerCube}
+imply \lean{MainStatement} for $D$'s reduction. Use the same $\eps,\delta$
+for cube totality and all gate tests. Take the mesh length polynomial, the
+complete bit bound, construction cost, solution recovery and decoder cost
+proved above. These give the four clauses for the very same programs.
+
+\chapterpage{Dependencies and changes from the references}\label{sec:changes}
+\result{def:cited}{External statements.}
+Lean groups eight external propositions in
+\lean{CitedTheorems}. Only the first is a direct input to conditional assembly.
+The others describe the intended route to its construction hypotheses.
+The following tasks each require a proof or a verified replacement.
+
+\smallskip
+\begin{tabular}{@{}L{0.09\linewidth}L{0.31\linewidth}L{0.53\linewidth}@{}}
+\toprule
+Task & Proposition & Use in the intended proof\\\midrule
+12.1 & \lean{BrouwerCube} & A fixed point of the continuous gate map gives totality.\\[4pt]
+12.2 & \lean{MGGNumericalRadius} & A mean-zero numerical radius at most $5\sqrt{2}/8$ supplies a mixing ingredient for both scales.\\[4pt]
+12.3 & \lean{FriedlSudanLowDegree} & The scalar line test below $1/8-\eta$ feeds vector and deleted-domain tests in Phase 8.\\[4pt]
+12.4 & \lean{ShalomDisplacement} & Control rank-two translations over finite characteristic-two fields in the inner walk.\\[4pt]
+12.5 & \lean{KazhdanEL} & Uniform elementary-generator displacement at fixed rank at least three supports inner expansion.\\[4pt]
+12.6 & \lean{BGElementaryGap} & Expansion from elementary moves in prime-field special linear groups feeds the outer action.\\[4pt]
+12.7 & \lean{TernaryGoldbachEventually} & Split sufficiently large odd sizes into three primes for the outer block layout.\\[4pt]
+12.8 & \lean{LinnikPowTwo} & Find a polynomially bounded prime congruent to one modulo a power of two for the outer field.\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\textbf{\sffamily\color{ink}Changes from the reference papers}\par
+\textbf{Domain of displacement.} For revised Theorem 4.1 and Corollary 6.9,
+\hyperref[lem:mean]{restriction to the mean} and
+\hyperref[cor:cube]{in-cube decoding} remove the need to extend geometric
+estimates to arbitrary replica states. The older lifted lemmas remain available.
+
+\textbf{Lengths and choices.} Revised Appendix A and Section 12 now have
+an explicit \hyperref[lem:quasilinear]{conversion from counts to bits}.
+The original linear estimate still serves totality. The
+\hyperref[lem:rational]{last choices} strengthen the real feasibility
+calculation of revised Lemma 6.4 and Table 3 to rational parameters.
+The earlier choices, including the comparison radius, are still outstanding.
+
+\textbf{Transcript layout.} The \hyperref[sec:transcript]{proof of revised
+Lemma 7.6} uses chains of operand relays and equal padded blocks. A single
+involution exchanges the orders, so a single argument handles both
+computations. These choices preserve linear label length.
+
+\textbf{Expansion.} One \hyperref[lem:heavy]{variance bound} treats
+both correction scales. The \hyperref[lem:batch]{walk proof} draws a
+label even at the last observation to keep all slots identical.
+
+\textbf{What assembly establishes.} We split the argument of revised
+Section 12 into \hyperref[lem:real]{real soundness} and a
+\hyperref[lem:recover]{finite decoder proof}. The logical interfaces expose
+the missing constructions. The time fields are trusted annotations.
+Task 11.6 must verify machines computing the same programs, including
+parsing and bit complexity. The applications and three further extensions
+in the correspondence table remain open.

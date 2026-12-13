@@ -1,0 +1,163 @@
+\chapterpage{Why displacement at the mean suffices}\label{sec:mean}
+\result{def:base}{The four-block cube.}
+Let $m>0$ denote the number of bits in a word and $r>0$ the number of
+replicas. Each coordinate of a four-block vector is stored $r$ times.
+Write $T$ for repetition, $\bar X$ for the vector of replica means and
+$JX=T\bar X$. Set
+\[
+  \|y\|_b^2=\frac{1}{m}\sum_{a=0}^3\sum_i y_{ai}^2,\qquad
+  \|X\|_r^2=\frac{1}{mr}\sum_{a,i,j}X_{aij}^2.
+\]
+The second norm is twice the root mean square over all $4mr$ coordinates.
+Repeating a vector multiplies the sum by $r$, so $\|Ty\|_r=\|y\|_b$.
+Averages preserve both endpoints of the interval $[-1,2]$ as bounds.
+Thus an in-cube state has an in-cube mean. On each fiber the deviations
+sum to zero. This proves orthogonality to every repeated vector and identifies
+$J$ as orthogonal projection.
+
+\result{def:mix}{The mixing law.}
+A linear map $A$ fixes repeated vectors and satisfies
+$\|A(X-JX)\|_r\le(1-\kappa)\|X-JX\|_r$ with $0<\kappa\le1$.
+See the \hyperref[lem:mgg]{concrete walk} for the proof assuming the MGG bound.
+
+\result{lem:replica-contraction}{Two consequences of one residual.}
+For a repeated drift $d$, put $F=\clip(AX+d)$ and $g=\clip(JX+d)$,
+where clipping acts coordinatewise on $[-1,2]$. It preserves repeated vectors
+and cannot increase distance. Write $e=\|X-F\|_r$ and $s=\|X-JX\|_r$.
+Then $\|F-g\|_r\le(1-\kappa)s$. Project $X-F+F-g$ first perpendicular
+to the repeated subspace, then onto it. Since $Jg=g$, this gives
+\[
+ s\le e+(1-\kappa)s,\qquad
+ \|JX-g\|_r\le e+(1-\kappa)s.
+\]
+Multiplying by $\kappa$ and using $\kappa s\le e$ in the second inequality
+bounds both $\kappa s$ and $\kappa\|JX-g\|_r$ by $e$.
+
+\result{thm:proximity}{The contradiction.}
+If a point is far from all desired endpoints, the geometric construction
+is required to move it by at least $c\beta$ after clipping. At the repeated
+mean this contradicts the second bound when $e<\beta c\kappa$.
+The earlier theorem allowed a field on the whole replica space and asked
+for displacement wherever its far predicate held.
+
+\result{lem:mean}{Restricting the hypothesis.}
+The only point tested in this argument is $JX$. Apply the abstract projection argument
+with its predicate restricted to equality with this point. For a base field
+$v$ use the lifted field $Y\mapsto T v(\bar Y)$. Repetition commutes
+with clipping and $\overline{Ty}=y$. With $y=\bar X$, the entire
+displacement obligation is therefore
+\[
+  c\beta\le\|\clip(y+\beta v(y))-y\|_b
+  \quad\text{when }y\in[-1,2]^{4m}\text{ is far}.
+\]
+Thus Phase 4 can work on its intended cube. No estimate at an arbitrary
+nonconstant replica vector enters the new proof.
+
+\chapterpage{From gate failures to a nearby word}\label{sec:error}
+\result{lem:rms}{Sparse errors.}
+If the magnitude of an error is at most $a$ outside a set of fraction
+$\theta$ and at most $B$ inside, summing squares gives mean square at most
+$a^2+B^2\theta$. Taking square roots bounds the root mean square by
+$a+B\sqrt\theta$. This estimate allows all failures to occur together.
+
+\result{lem:charges}{Five counting arguments.}
+For disjoint bad sets inside a common set of size $b$, at most $b/(t+1)$
+items have more than $t$ bad elements for integral $t$. Sum the sizes over
+the offending items. The corresponding real-threshold bound is used for
+overloaded invocations and spoiled reads. The same disjointness argument
+counts failed direct cones. A sum of squares bounds the number of
+deviations above a positive threshold. A grid of spacing $s>0$ has at most
+$2h/s+1$ points within distance $h\ge0$ of a threshold, by comparing the first
+and last such points. Phase 10 must establish disjointness, loads, grid
+frequencies and the ratio of gates to outputs in the actual circuit.
+
+\result{lem:coarse-sync}{Synchronization before decision correctness.}
+With zero drift and the identity in place of clipping,
+$\kappa\|X-JX\|_r\le\|X-AX\|_r$. Assume $X,AX$ are in the cube, the
+coordinate difference is at most $a$ off the failed set and that set has
+fraction at most $\theta$. The cube bounds the remaining differences by
+three. The right side is at most $2a+6\sqrt\theta$. A coarse gate proof
+must supply $a=2\beta B+C_{\rm ar}\eps$ even for wrong decisions. This
+avoids using accurate reads to justify their own synchronization.
+
+\result{def:cones}{The fine error hypothesis.}
+Write $y=\bar X$, $V=T v(y)$, $W$ for the ideal estimator and
+$f=X-\clip(AX+\beta V)$. For a far mean require sets $U,F$ of unstable and
+failed outputs with fractions at most $q_0$ and $C_{\rm tot}\delta$, and
+\[
+ |f_i|\le C_{\rm ar}\eps+\beta|W_i-V_i|
+          +3\beta B\,{\bf1}_{i\in U}+3\,{\bf1}_{i\in F}.
+\]
+Here $B$ bounds the field scale in the estimates. The sets may overlap.
+
+\result{lem:fine-residual}{Residual bound.}
+Apply the triangle inequality and the sparse error estimate to get
+\[
+ \|f\|_r\le 2C_{\rm ar}\eps+\beta\|W-V\|_r+
+  6\beta B\sqrt{q_0}+6\sqrt{C_{\rm tot}\delta}.
+\]
+With $\|W-V\|_r<c\kappa/100$ and the
+\hyperref[sec:choices]{budgets below}, the right side is below
+$\beta c\kappa/2$. This supplies strict slack for the contradiction.
+
+\result{lem:round}{Rounding.}
+Each wrong bit costs at least $1/4$ in squared distance to its true Boolean
+value, even at a tie. Hence relative Hamming error is at most four times the
+first block's mean squared error, bounded in turn by four times the squared
+base norm. The denominator here is the number of bits in one block.
+
+\chapterpage{The last numerical choices}\label{sec:choices}
+\result{def:budget-data}{Upstream data.}
+Fix $0<\kappa\le1$, displacement constant $c>0$, bound $B\ge0$,
+positive step cap $\beta_0$, synchronization radius $d$, margin $\omega$,
+gadget tolerances $\eps_g,\delta_g>0$ and nonnegative coefficients
+$C_{\rm ar},C_{\rm tot},C$. The overload coefficient $C$ includes the cohort
+loss. Require $q_0>0$ and
+$20(B+1)\sqrt{q_0}<c\kappa/20$. These are inputs to the last choices.
+Obtaining them in the right order belongs to task 11.1.
+
+\result{eq:coarse-budget}{Synchronization budget.}
+The first inequality leaves room to identify unstable outputs after the
+coarse estimate,
+\[
+ (4\beta B+2C_{\rm ar}\eps+6\sqrt{C_{\rm tot}\delta})/\kappa<d.
+\]
+\result{eq:fine-budget}{Residual budget.}
+The second controls the arithmetic and failed terms independently of the
+ideal estimator,
+\[
+  2C_{\rm ar}\eps+6\sqrt{C_{\rm tot}\delta}<\beta c\kappa/20.
+\]
+\result{lem:budgets}{Real feasibility.}
+After reserving $4\beta B/\kappa<d/2$ for the step, both inequalities
+have positive slack at zero. Take a positive common allowance below both
+remaining slacks. Bound the linear error by half the allowance and the
+square-root error by the other half. Increasing coefficients by one in the
+denominators also covers vanishing coefficients.
+
+\result{lem:rational}{Rational feasibility.}
+Take rational $\beta$ between zero and
+$\min\{\beta_0,3/(B+1),d\kappa/(8(B+1))\}$. This ensures the preceding
+step condition and $\beta B/3\le1$. Let $e,t$ be the resulting positive
+real tolerances. Density of the rationals gives
+\[
+ 0<\eps<\min\{e,1/10,\eps_g,\omega/1000\},\qquad
+ 0<\delta<\min\{t,1,q_0\delta_g/(20(C+1))\}.
+\]
+Both budgets are monotone in these tolerances. Also
+$C\delta/\delta_g<q_0/20$. The same $\eps$ is used in every gate test.
+This existence proof supplies no algorithm for choosing the upstream data.
+
+\result{cor:decoding-core}{The earlier decoding chain.}
+With the lifted displacement assumption, the gap, the residual estimate
+and repeated endpoints carrying Boolean first blocks, proximity and
+rounding produce a nearby endpoint word.
+
+\result{cor:cube}{The in-cube version.}
+Define \emph{far} by distance strictly greater than $10\tau$ from every
+desired endpoint. Assume the mixing and displacement laws, in-cube storage,
+endpoint first blocks, the above budgets, estimator accuracy and cone bounds.
+If the mean were far, the fine estimate would contradict displacement
+at that mean. Negating the universal inequality supplies an endpoint within
+$10\tau$, hence a word with error at most $4(10\tau)^2$. This existential
+witness is used in the proof only.

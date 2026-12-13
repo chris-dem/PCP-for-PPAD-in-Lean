@@ -1,12 +1,6 @@
--- This module serves as the root of the `PcpForPpadFormalizationAndCleanup` library.
--- Import modules here that should be built as part of the library.
--- Verified lemmas from "The PCP-for-PPAD conjecture: a quasilinear reduction"
--- (see paper/latex, Section "What is machine-checked").
--- A docstring line "Paper: `lem:...`" names the LaTeX label of the statement a declaration
--- formalizes, followed by a generated link to its number and page in the PDF. Helpers are
--- `lemma`s or say "Auxiliary." and have no such line. After editing Lean or TeX, run
--- `python3 paper/latex/gen_lean_index.py` (then rebuild the PDF); `--check` verifies the
--- two-way correspondence.
+-- The Final Version in paper/final follows this library. Link each theorem
+-- with a Paper tag and regenerate its links with paper/final/build.sh.
+-- Keep the two reference papers and their source directories unchanged.
 import PcpForPpadFormalizationAndCleanup.Problems
 import PcpForPpadFormalizationAndCleanup.Cost
 import PcpForPpadFormalizationAndCleanup.Cited
@@ -24,3 +18,28 @@ import PcpForPpadFormalizationAndCleanup.Soundness.Chain
 import PcpForPpadFormalizationAndCleanup.Soundness.Charges
 import PcpForPpadFormalizationAndCleanup.Soundness.Pipeline
 import PcpForPpadFormalizationAndCleanup.Decoding
+import PcpForPpadFormalizationAndCleanup.Soundness.BaseSpace
+import PcpForPpadFormalizationAndCleanup.Soundness.RationalBudgets
+import PcpForPpadFormalizationAndCleanup.Soundness.Displacement
+import PcpForPpadFormalizationAndCleanup.Interfaces.Data
+import PcpForPpadFormalizationAndCleanup.Interfaces.Contracts
+import PcpForPpadFormalizationAndCleanup.Assembly.Conditional
+import PcpForPpadFormalizationAndCleanup.Foundations.EncodingBounds
+import PcpForPpadFormalizationAndCleanup.Foundations.Encoding
+import PcpForPpadFormalizationAndCleanup.Foundations.Hamming
+import PcpForPpadFormalizationAndCleanup.Foundations.Probability
+import PcpForPpadFormalizationAndCleanup.Foundations.CircuitBuilder
+import PcpForPpadFormalizationAndCleanup.Complexity.Bounds
+import PcpForPpadFormalizationAndCleanup.Complexity.Primitives
+import PcpForPpadFormalizationAndCleanup.Complexity.Machine
+import PcpForPpadFormalizationAndCleanup.Macrograph.Normalization
+import PcpForPpadFormalizationAndCleanup.Macrograph.Transcript
+import PcpForPpadFormalizationAndCleanup.Macrograph.Schedule
+import PcpForPpadFormalizationAndCleanup.Macrograph.Labels
+import PcpForPpadFormalizationAndCleanup.Macrograph.Local
+import PcpForPpadFormalizationAndCleanup.Macrograph.Interface
+import PcpForPpadFormalizationAndCleanup.Expanders.Averaging
+import PcpForPpadFormalizationAndCleanup.Expanders.Spectral
+import PcpForPpadFormalizationAndCleanup.Expanders.Mixing
+import PcpForPpadFormalizationAndCleanup.Expanders.Replica
+import PcpForPpadFormalizationAndCleanup.Expanders.Sampling

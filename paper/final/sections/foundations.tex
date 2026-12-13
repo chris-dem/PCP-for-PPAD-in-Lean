@@ -1,0 +1,156 @@
+\chapterpage{The statement}\label{sec:problem}
+\result{def:eol}{End of Line.}
+An instance consists of two explicitly listed De Morgan circuits
+$S,P:\{0,1\}^n\to\{0,1\}^n$ of fan-in at most two. The promise is
+$P(0)=0$, $S(0)\ne0$ and $P(S(0))=0$. A valid directed edge $x\to S(x)$
+requires $P(S(x))=x$. We seek a vertex $v$ satisfying
+\[
+ v\ne0 \quad\text{and}\quad
+ \bigl(P(S(v))\ne v\ \text{or}\ S(P(v))\ne v\bigr).
+\]
+The complete input has length $N$. Each description records input and output
+widths, program length, operations with tagged wire indices, and the output
+wires. Concatenating the descriptions counts both circuits, even if they agree.
+
+\result{def:gcircuit}{Generalized circuits.}
+A circuit lists a positive number of gates on $V$ nodes. Each output is
+assigned by at most one gate. Nodes may feed arbitrarily many gates and
+cycles are allowed. Parameters are rational numbers in $[0,1]$.
+Its full bit length is $M$.
+
+\result{tab:gates}{Gate predicates.}
+Write $a,b$ for input values, $z$ for the output and $\alpha$ for a parameter.
+The arithmetic targets for constant, scale, copy, add and subtract are
+\[
+ \alpha,\qquad \alpha a,\qquad a,\qquad
+ \min(a+b,1),\qquad \max(a-b,0).
+\]
+An arithmetic gate requires absolute error at most $\eps$. Say that a value
+is low at or below $\eps$ and high at or above $1-\eps$.
+Less forces high if $a<b-\eps$ and low if $b+\eps<a$. Equality in either
+comparison imposes no requirement. Or forces high on either high input and
+low on two lows. And forces high on two highs and low on either low. Not
+exchanges low and high. In every case the output may be arbitrary when
+neither implication applies.
+
+\result{ex:small}{A cyclic example.}
+Take $x_0=3/4$, $x_1=\min(x_0+x_2,1)$ and $x_2=\operatorname{Not}(x_1)$
+as gate specifications. The assignment $(3/4,3/4,0)$ works for every
+$0\le\eps<1/4$. The arithmetic is exact and the input to Not is neither high
+nor low. The upper endpoint of the tolerance interval is excluded.
+
+\result{def:acceptable}{Acceptability.}
+A rational assignment $x$ lies in $[0,1]^V$, its encoding has length at most
+$p(M)$, and at most $\delta$ times the number of listed gates fail when
+evaluated over the reals. The failed occurrences may be chosen adversarially.
+
+\result{thm:main}{Target theorem.}
+Fix one reduction $(R,D)$. Choose rational $0<\eps<1/10$, $0<\delta<1$,
+integers $A>0$, $b\ge0$ and one polynomial $p$ with natural coefficients.
+Every generalized circuit must have an acceptable assignment. For every
+input, $R$ must produce a circuit of length at most
+$AN\lceil\log_2(N+2)\rceil^b$ in polynomial time. For $n>0$ under the
+promise, every acceptable assignment must make $D$ return a solution.
+The decoder time bound is polynomial in $N$ plus the assignment length
+on \emph{all} typed inputs. The current proof of this statement is
+\hyperref[thm:conditional]{conditional}.
+
+\chapterpage{Encoding bounds and totality}\label{sec:encoding}
+\result{ex:encoding}{Binary format.}
+Double each binary digit, most significant first, and append $01$.
+Zero has one digit. A nonnegative rational uses this format twice, for the
+reduced numerator and denominator. An assignment concatenates these pairs.
+The alternative mesh format stores a common denominator followed by the
+numerators. The three-node example uses 58 circuit bits. Its mesh assignment
+with denominator 400 and numerators $300,300,0$ uses 64 bits.
+
+\result{lem:length}{Lengths including zero.}
+Put $L(t)=\lceil\log_2(t+2)\rceil$. If $t<2^k$, each binary division by two
+removes one available digit from the bound $k$. Induction on the fuel for
+the digit routine bounds the nonzero representation by $L(t)$, since
+$t<2^{L(t)}$. Also $L(0)=1$. Thus the delimited length is at most
+$2L(t)+2$. A Boolean wire adds a tag bit and uses the larger of the input
+and program sizes as an index bound. A rational $a/b$ takes at most
+$2(L(a)+L(b))+4$ bits. If every parameter takes at most $H$ bits, four
+opcode bits, at most three identifiers and at most one parameter give
+\[
+ M\le V+1+G\bigl(4+3(2L(V)+2)+H\bigr)
+\]
+for $G$ gates. The unary node list and its terminator account for $V+1$.
+
+\result{lem:quasilinear}{From counts to bits.}
+Suppose $V+1+G\le CN L(N)^a$ and $H\le B L(N)^d$. Since $N\ge2$,
+bounding $C+2$, $N$ and $L(N)$ by $2^{C+2}$, $2^{L(N)}$ and $2^{L(N)}$
+respectively gives $V+2\le2^{(C+3+a)L(N)}$. Substitute this bound in the
+preceding display and use $L(N)\ge1$ to obtain
+\[
+ M\le C\bigl(10+6(C+3+a)+B\bigr)N L(N)^{a+d+1}.
+\]
+This deliberately loose exponent absorbs delimiters. Task 11.4 must count
+the actual nodes and gates and bound the parameters.
+
+\result{lem:totality}{Totality assuming Brouwer for cubes.}
+For each driven node use its unique gate's continuous evaluation. Set undriven
+nodes to zero. Use the arithmetic targets above. With $[t]_0^1$ denoting
+clipping to $[0,1]$, use $[(b-a)/\eps+1/2]_0^1$ for Less and
+$h(t)=[(t-2\eps)/(1-4\eps)]_0^1$ before taking maximum, minimum or
+complement for the Boolean gates. These formulas define a continuous self-map
+of the cube. Apply \lean{BrouwerCube} and round its fixed point to the nearest
+multiple of $1/q$ for $q=\lceil20/\eps\rceil$. Each coordinate moves by at
+most $\eps/40$. Arithmetic errors sum to at most $3\eps/40$. A strict
+comparison on rounded inputs forces the original difference beyond the
+ramp's saturation threshold $\eps/2$. Rounded low or high inputs likewise
+force $h$ to zero or one. Rounding preserves both extremes. Hence all gates
+pass. The earlier linear digit estimate gives the single length bound
+$p(M)=(4q+8)(M+1)$ for ordinary rational assignments. This argument works
+independently of how the reduction constructs its output.
+
+\chapterpage{From circuit transcripts to coded paths}\label{sec:algebra}
+\result{def:prefixes}{Computed prefixes.}
+A transcript is a Boolean sequence $w$. Slot $i$ has a prescribed value
+$\mathrm{step}_i(w)$ depending on slots strictly before $i$, and a test
+$\mathrm{ok}_i(w)$ depending on slots through $i$. A valid prefix of
+length $k$ fills the first $k$ slots as prescribed, passes their tests and
+sets every later slot to false. The length distinguishes an occupied zero
+from an unused slot.
+
+\result{lem:prefix}{Uniqueness and the first obstruction.}
+Compute a template recursively, using earlier template bits and zero elsewhere.
+Induction on $i<k$ forces any valid prefix to have the same bit at $i$.
+Conversely, truncating the template at $k$ works precisely when all tests
+before $k$ pass on the template, since each sees only the retained positions.
+Consequently valid lengths form an initial interval. If $k$ works and $k+1$
+does not, the test at $k$ fails. The \hyperref[sec:transcript]{two orders below} realize these rules.
+
+\result{lem:macrograph}{Endpoint implications.}
+Suppose $P(S(x))=x$ but $P(S(S(x)))\ne S(x)$. The vertex $S(x)$ solves
+the problem. Indeed $S(x)=0$ would imply $x=P(0)=0$, contradicting
+$S(0)\ne0$. In the reverse direction $y\ne0$ and $S(P(y))\ne y$ already
+give a solution. At zero the forward check passes and the reverse check
+fails. This explains the excluded source. The \hyperref[lem:boundary]{cyclic schedule} below
+identifies the missing edges.
+
+\result{lem:remainder}{Certifying many equations.}
+Let $\zeta$ have order $h>0$ in a field. A polynomial $R$ has zero remainder
+modulo $X^h-1$ exactly when it vanishes at all $\zeta^j$ for $0\le j<h$.
+The $h$ distinct linear factors account for the full monic divisor.
+A nonzero polynomial has at most its degree many roots in any finite test
+set. Task 6.3 must encode the wiring equations as such evaluations and keep
+the tested degree small compared with the test set. This is how one false
+constraint can cause a positive fraction of failed tests.
+
+\result{lem:diff-closure}{Finite differences.}
+For affine factors $\ell_i$ over a commutative ring, expand
+$\prod_{i\in S}(\ell_i+c_i)-\prod_{i\in S}\ell_i$. The term choosing no
+constants cancels. Every surviving term has total degree at most $|S|-1$
+with truncated subtraction at zero. Task 6.4 must show that all persistent
+auxiliaries admit the required representation through the updates.
+
+\result{lem:outer-uncertainty}{A numerical contraction.}
+For $\Delta>0$, $0\le u<\Delta/4$ and $0\le\lambda\le\Delta/16$,
+\[
+ 2\lambda^2u/(\Delta/2-u)^2\le u/2.
+\]
+The denominator is bounded below by $(\Delta/4)^2$. The \hyperref[lem:heavy]{spectral estimate}
+bounds the exceptional fraction by the left side. Task 5.5 must place
+the actual correction errors inside those neighborhoods.
