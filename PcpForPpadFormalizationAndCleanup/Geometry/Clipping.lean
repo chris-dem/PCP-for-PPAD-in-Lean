@@ -89,7 +89,9 @@ lemma intact (x v : Base ι) (hb : 0 < β) (hh : inCube (x+β • v)) :
 
 variable [Nonempty ι]
 
-/-- Paper: `lem:clip-tube`. -/
+/-- Paper: `lem:clip-tube`.
+
+[Final Version, Clipping loss, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 theorem tube_loss (h : Regular g) (hs : Separated g E d) (H : Scales d a τ)
     (hn : nearest (curve g E a) x p) (hx : inCube x) (hh : height x ≤ 1)
     (hr : baseNorm (x-p.1) ≤ 4*τ) (hb : β ∈ Set.Ioc (0:ℝ) τ) :

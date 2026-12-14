@@ -1,4 +1,5 @@
 import PcpForPpadFormalizationAndCleanup.Geometry.Schedule
+import PcpForPpadFormalizationAndCleanup.Foundations.Probability
 
 namespace PcpForPpad
 namespace Geo
@@ -13,7 +14,9 @@ variable {a τ : ℝ} {e f l m : Leg k} {t s : ℝ}
 variable {p q : Frame ι} {x y : Base ι}
 
 /-- A fixed reference rule, independent of trials, validation and requested precision.
-Paper: `def:access`. -/
+Paper: `def:access`.
+
+[Final Version, Local access model, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 structure Dictionary (g : PathData k) (E : Word k → ι → Bool) (τ : ℝ) where
   ref : (ι → Bool) → Option (Word k)
   valid : ∀ y u, ref y = some u → g.valid u
@@ -50,12 +53,16 @@ def vertex (b : Bool) := (D.ref (seed x ξ b)).getD g.source
 /-- Auxiliary. -/
 def words := names g (D.vertex x ξ false) (D.vertex x ξ true)
 
-/-- Paper: `def:access`. -/
+/-- Paper: `def:access`.
+
+[Final Version, Local access model, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 def validates (f : Flags) (b : Bool) :=
   (f.accepts b → (D.ref (seed x ξ b)).isSome) ∧
   ∀ u, g.valid u → visible x (if b then 1 else 0) (E u) τ → f.accepts b
 
-/-- Paper: `def:access`. -/
+/-- Paper: `def:access`.
+
+[Final Version, Local access model, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 def incidents (f : Flags) :=
   (f.accepts false → f.next₀ = (g.next (D.vertex x ξ false)).isSome ∧
     f.prev₀ = (g.prev (D.vertex x ξ false)).isSome) ∧
@@ -73,7 +80,9 @@ lemma close (hξ : ξ ∈ Set.Icc (2/5:ℝ) (3/5)) (b : Bool) (u : Word k) (hu :
   rw [D.complete _ ξ hξ u hu hv]
   rfl
 
-/-- Paper: `lem:coverage`. -/
+/-- Paper: `lem:coverage`.
+
+[Final Version, Two-seed coverage, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 theorem reserve_ok (h : Regular g) (hξ : ξ ∈ Set.Icc (2/5:ℝ) (3/5))
     (f : Flags) (hv : ∀ b, D.validates x ξ f b) (hi : D.incidents x ξ f) :
     (f.reserve (D.words x ξ)).ok g E x τ := by
@@ -86,8 +95,8 @@ theorem reserve_ok (h : Regular g) (hξ : ξ ∈ Set.Icc (2/5:ℝ) (3/5))
     obtain ⟨v,hv⟩ := prev_edge h hu (Option.isSome_iff_ne_none.mp hn)
     simpa [hv.2.2.2.1] using hv
   simp only [Reserve.ok,Flags.reserve,words,names,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_fin_one,Matrix.cons_val, Bool.and_eq_true]
-  refine ⟨rfl,next _ h.1.source_valid h.1.outgoing,?_,?_,?_,?_,?_⟩
+    Matrix.cons_val, Bool.and_eq_true]
+  refine ⟨trivial,next _ h.1.source_valid h.1.outgoing,?_,?_,?_,?_,?_⟩
   · rintro ⟨ha,hb⟩
     exact next _ (D.vertex_valid x ξ h false) ((hi.1 ha).1.symm.trans hb)
   · rintro ⟨ha,hb⟩
@@ -119,12 +128,16 @@ def risk (L : Law Ω) (bad : Ω → Prop) : ℝ := by
   classical
   exact L.moment fun r => if bad r then (1:ℝ) else 0
 
-/-- Paper: `def:access`. -/
+/-- Paper: `def:access`.
+
+[Final Version, Local access model, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 def density (L : Law Ω) (address : Ω → ι) (C : ℝ) :=
   ∀ j, (Fintype.card ι : ℝ) * risk L (fun r => address r = j) ≤ C
 
 /-- A bounded Boolean call with a total output even on a short or impossible path.
-Paper: `def:access`. -/
+Paper: `def:access`.
+
+[Final Version, Local access model, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 structure Routine (Ω Q : Type) (depth : ℕ) where
   tree : AnswerTree Ω Q depth
   result : Ω → Option (Word depth) → Bool
@@ -133,12 +146,16 @@ structure Routine (Ω Q : Type) (depth : ℕ) where
 def Routine.run (R : Routine Ω Q depth) (r : Ω) (answer : Q → Bool) :=
   R.result r (R.tree.history r answer depth le_rfl)
 
-/-- Paper: `def:access`. -/
+/-- Paper: `def:access`.
+
+[Final Version, Local access model, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 def BitAccuracy (L : Law Ω) (C ε : ℝ) (v : ι → Bool)
     (read : (Ω → ι) → Ω → Bool) :=
   ∀ j, density L j C → risk L (fun r => read j r ≠ v (j r)) ≤ ε
 
-/-- Paper: `def:access`. -/
+/-- Paper: `def:access`.
+
+[Final Version, Local access model, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 def Statistics (L : Law Ω) (C ε δ : ℝ) {n : ℕ} (addr : Fin n → Ω → ι)
     (f : ι → ℝ) :=
   0 < n ∧ (∀ j, density L (addr j) C) ∧
@@ -146,11 +163,15 @@ def Statistics (L : Law Ω) (C ε δ : ℝ) {n : ℕ} (addr : Fin n → Ω → �
 
 /-- Separate optional bound on the unfolded physical tree, including wrong branches.
 The address table is shared by every offset.
-Paper: `def:access`. -/
+Paper: `def:access`.
+
+[Final Version, Local access model, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 def Physical [Fintype Q] [DecidableEq Q] (L : Law Ω) (T : AnswerTree Ω Q depth) (C : ℚ) :=
   ∀ i a q, (T.hypothetical L i a).mass (some q) ≤ C / Fintype.card Q
 
-/-- Paper: `lem:loads`. -/
+/-- Paper: `lem:loads`.
+
+[Final Version, Conditional read counts, p. 23](../../paper/PCP-for-PPAD-final.pdf#page=23) -/
 theorem physical_bound [Fintype Q] [DecidableEq Q] {L : Law Ω} {T : AnswerTree Ω Q depth}
     {C : ℚ} (h : Physical L T C) (answer : Q → Bool) (i : Fin depth) (q : Q) :
     L.prob (fun r => T.query r answer i = some q) ≤

@@ -1,0 +1,291 @@
+\chapterpage{Encoded paths and local estimation}\label{sec:geometry}
+\result{lem:blockmetric}{Block distances.}
+Let $m>0$ denote the length of a binary encoding $E_u$. On four
+blocks of length $m$ use $\|X\|^2=\sum_i X_i^2/m$ and the inner
+product with the same divisor. Each block contributes its mean square.
+In a binary block the squared distance equals the relative Hamming
+distance. For binary $A,B,C$ and $0\le t\le1$,
+\[
+ \|(1-t)A+tB-C\|^2\ \ge\ \min(t,1-t)^2\|A-B\|^2.
+\]
+At every differing bit, either choice of $C$ costs at least the stated
+amount. Rounding a real block at any threshold in $[2/5,3/5]$ costs at
+least $(2/5)^2$ of squared error per wrong bit, before division by $m$.
+
+\result{def:polygon}{Encoded legs.}
+Use a disjoint union of paths and cycles with reciprocal successor and predecessor, no self-loops
+or isolated valid vertices, and public source $s$ with a successor and
+no predecessor. Distinct valid vertices have distance at least
+$d\in(0,1]$. Each edge $u\to v$ visits the corners
+\[
+ (u,u,0,0),\quad (u,v,0,0),\quad (u,v,1,0),\quad
+ (v,v,1,0),\quad (v,v,0,0).
+\]
+Here a name stands for its encoding and a scalar for a constant block.
+Prepend the vertical from $Z_*=(s,s,0,2)$ to $(s,s,0,0)$. A leg runs
+from $A$ to $B$ by $A+tU$ with $U=B-A$. Every leg stays in the cube
+$[-1,2]^{4m}$.
+
+\result{lem:separate}{Separation.}
+Each leg has length in $[d,2]$. If two points are closer than $d/3$
+and their legs vary the same block, their fixed blocks agree. Reading
+the fixed corners and using uniqueness of the successor and predecessor
+identifies the leg. On different axes round each parameter to its
+nearer end. The other point has a fixed binary level on the moving
+axis, so each rounding costs at most the initial distance. The two
+corners are then closer than $d$ and coincide. The legs coincide or
+are consecutive, since starts and finishes each identify a unique
+leg. Consecutive legs use disjoint axes. Their axes alternate between
+the first two blocks and the last two.
+
+\result{def:curve}{Rounded paths.}
+Choose a rational trim $a>0$ with $32a<d$. Retain $a\le t\le1-a$
+on each leg, starting at zero on the vertical. At a shared corner $C$
+with incoming and outgoing vectors $U,V$, insert
+\[
+ Z(t)=C-a(1-t)^2U+at^2 V,\qquad T(t)=(1-t)U+tV,\quad 0\le t\le1.
+\]
+The end frames agree with the straight frames and $Z'=2aT$. Using a
+fraction of each leg and a quadratic arc removes the need to estimate
+edge lengths or normalize velocities. Missing incidences leave the
+corresponding trimmed ends exposed. The first block there is exactly
+the desired encoding. The union of point and velocity pairs is a finite
+union of continuous images of compact intervals, so a nearest frame
+exists.
+
+\clearpage
+\result{lem:local-chain}{Local chains.}
+An arc lies within $4a$ of each supporting leg. If two frames
+$(P,T),(Q,S)$ satisfy $8a+\|P-Q\|<d/3$, all their supporting legs
+coincide or meet pairwise. Alternation rules out a triangle. Thus
+the frames lie on one line or in the same window of two arms and their
+connecting arc.
+
+In that window write $P=C-uU+vV$ with velocity $(1-t)U+tV$.
+The inequalities $u\ge a(1-t)^2$ and $v\ge at^2$ allow slack only
+at $t=0$ and $t=1$, respectively. For $Q$ use parameters $(w,z,s)$,
+and put $A=u-w$, $B=z-v$. Subtraction gives
+\[
+ a(s-t)^2\le B-t(A+B),\qquad a(s-t)^2\le s(A+B)-B.
+\]
+For example, the first remainder equals the square term plus
+$t$ times the slack in $w$ and $1-t$ times the slack in $z$.
+Consequently $a|s-t|\le|A+B|$ and
+$a|B-t(A+B)|\le(A+B)^2$. Orthogonality gives
+$d(|A|+|B|)\le2\|Q-P\|$. Subtracting $(A+B)T$ from the chord
+leaves exactly $(B-t(A+B))(V-U)$. For $W\perp T$ this proves
+\[
+ ad^2|\langle Q-P,W\rangle|\le16\|Q-P\|^2\|W\|,\qquad
+ d|Q_i-P_i|\le4\|Q-P\|,\qquad ad|S_i-T_i|\le8\|Q-P\|.
+\]
+The same bounds on one line follow directly by scaling its direction.
+
+\result{lem:projection}{Nearest points.}
+Fix $0<512\tau\le ad^2$. Suppose $P$ minimizes distance to $X$,
+$r=\|X-P\|\le4\tau$, and every desired endpoint is farther than
+$10\tau$. At interior points the squared distance has zero derivative.
+At a join the incoming and outgoing one-sided derivatives have
+opposite weak signs and their velocities are positive multiples of
+the same $T$. The only other possible boundary is the public top,
+handled below. Thus $X-P\perp T$.
+
+For $\|Q-P\|<4r$ the local chain bound applies. Expanding the
+square and using $64r\le ad^2$ gives the strong excess inequality
+\[
+ \|Q-P\|^2\le2\big(\|X-Q\|^2-\|X-P\|^2\big).
+\]
+For longer chords Cauchy--Schwarz gives the same inequality directly.
+It forces uniqueness, including the velocity by the component estimate.
+Adding the inequalities for two projections, each tested against the
+other, bounds their distance by twice the distance between inputs.
+
+\result{lem:vertical}{The source vertical.}
+Write $\mu$ for the mean of block four and $e$ for its upward unit
+vector. Except on the vertical the fourth mean is at most $2a$.
+The absolute change of mean is at most the normalized distance.
+For $\mu\ge1/2$ and $r\le4\tau$ the nearest point therefore lies on
+the vertical, at $P=Z_*-(2-\mu)e$, with $T=-2e$. The fourth
+residual has mean zero even when $\mu=2$. For $\mu\le1/2$ the top
+is too far to minimize in the tube. These cases agree at equality.
+
+\clearpage
+\result{lem:radial}{Radial estimate.}
+For a chosen nearest frame put $s=r/\tau$, write $[t]$ for clipping
+a scalar to $[0,1]$, and set
+\[
+ b=[s-2],\qquad u=\min([s-1],[2-2\mu]),\qquad
+ G=([1-s]-u)T+\frac{1-u}{\tau}(P-X).
+\]
+Our field is
+\[
+ v(X)=(1-b)G+b(Z_*-X).
+\]
+We use the vector toward the public top as the default. This changes
+the outer interpolation in the references and ensures the default
+step is a convex combination in the cube. All formulas agree across
+their threshold values.
+
+On the tube away from desired endpoints, $d/2\le\|T\|$ and each
+component of $T$ has magnitude at most two. The two summands in $G$
+are orthogonal. If the tangential coefficient has magnitude at least
+$1/2$, the tangent supplies $d/4$. Otherwise $(1-u)s\ge1/4$ supplies
+the bound. For $\mu\le1$ and $b\le d/64$, the default has norm at
+most six and the mixture retains at least $d/64$. For larger $b$,
+$s\ge2$ and the fourth mean of $G$ is nonnegative. Indeed the normal
+term vanishes for $\mu\le1/2$, and otherwise has mean zero. The
+default has fourth mean at least one, proving the same bound.
+
+\result{lem:clip-tube}{Clipping loss.}
+For $r\le3\tau$, $\mu\le1$ and $0<\beta\le\tau$, $P$ lies in the
+unit cube. The inward step alone is a convex combination with $P$.
+Whenever $|X_i-P_i|\le1/2$ there is enough room for the tangential
+step as well. Elsewhere clipping removes at most $2\beta$, hence at
+most $4\beta|X_i-P_i|$. Mixing with the in-cube default preserves
+this bound. Summing squares bounds the loss by $4\beta r$.
+
+\result{thm:field-step}{Uniform displacement.}
+The preceding loss leaves at least $\tau\beta/2$. For $\mu\ge1$
+inside the tube we have $u=0$. The radial step moves the fraction
+$\beta/\tau$ toward the pole of height $\mu-2\tau[1-s]$, still in
+the cube. In the mixture the coefficient of $P-X$ is
+$(1-b)/\tau+b\ge1$ and the remaining term is vertical. Thus for
+$r\ge\tau/2$ the normal suffices. For smaller $r$ the downward
+term suffices. Outside $3\tau$ the default moves by at least
+$3\tau\beta$ since the top itself is on the path.
+
+\result{thm:geometry}{Encoded path field.}
+For every allowed rational $\tau$ take $c_*=\tau/2$, $\beta_0=\tau$
+and $B_1=1+\lceil5+3/\tau\rceil$. The component bound is $B_1-1$.
+At a unique minimum, compactness separates the minimum from the
+complement of every neighborhood of its frame. Hence any nearest
+selection is continuous there. Beyond the tube the default holds
+locally, so continuity on the required domain is independent of tie
+breaking. All choices precede numerical tolerances.
+
+\clearpage
+\result{def:access}{Local access model.}
+Fix the input, threshold and offset. A dictionary maps each rounded
+seed to an optional valid vertex independently of trials and confidence.
+Within $5\tau$ the reference must be the close vertex and validation
+must accept on success. Intermediate seeds may be rejected. Accepted
+seeds have correct incident flags off their error events. A possible
+word role is one used by \emph{some} correct transcript. For each
+such role, bit error is measured unconditionally under the matching
+or a sampled address law of density at most $C/m$. The output
+coordinate is uniform. Fixed bounded statistics have prescribed
+additive error and confidence. We keep the optional physical address
+condition separate from these logical calls.
+
+\result{lem:calibration}{Reference and scalar precision.}
+Map a seed to the valid vertex within relative Hamming distance
+strictly below $d^2/3$, if one exists. The triangle inequality gives
+uniqueness. Since $100\tau<d$, the threshold bound sends every
+$5\tau$-close block strictly inside this radius. This proves existence
+of the reference rule. The codes must still provide local access to
+it. A uniform scalar grid on $[-1,2]$ with more than $150/\eta$
+intervals gives error at most $\eta/100$ by nearest rounding.
+
+\result{lem:coverage}{Two-seed coverage.}
+Reserve the first reference, its successor, the second reference's
+predecessor, the second reference, the first reference's predecessor,
+the public source and its successor. The labels in this list are
+analysis witnesses. The procedure sees flags and single bits only.
+Use a smaller list than the two full incident lists of the references.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Seed & Reserved pieces & Count\\\midrule
+First & Write, first arc, up & 3\\
+Second & Second arc, copy, third arc, down & 4\\
+First with both flags & Junction from down to write & 1\\
+Public & Entry vertical and bottom arc & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In each seed row the corresponding block is fixed to that reference's
+encoding. A piece within $4\tau$ therefore triggers the $5\tau$
+completeness rule. Reciprocation identifies the required neighbor.
+Conversely all enabled pieces are real on correct decisions. The two
+public pieces are always enabled.
+
+\result{lem:mesh}{Finite minimization.}
+Parametrize each piece on $[0,1]$. Its normalized speed is bounded
+by eight, and the cube diameter is at most six. Squared distance
+changes by at most $96$ times the parameter change. With
+$96/(2n)\le\eta$ the nearest mesh point loses at most $\eta$.
+Minimizing scores estimated within $\eta$ therefore gives squared
+excess at most $3\eta$ if the nearest point is within $4\tau$.
+
+\result{lem:stability}{Component stability.}
+The scalar formula uses six entries, namely score, mean, the input
+coordinate, its public top value, position and velocity. Taking the
+square root of the score recovers the radius. Exact entries have
+magnitude at most 36. Uniform continuity on $[-37,37]^6$ gives a
+modulus $\delta\le1$ for any target. Choose $4\eta<\delta$ and
+$6\eta<(ad\delta/8)^2$. Strong excess places the selected frame
+within $\sqrt{6\eta}$ in position. The local component bounds then
+control both position and velocity at \emph{every} coordinate.
+Beyond $4\tau$ all enabled pieces already give the default, so the
+same continuity argument uses the selected frame itself.
+
+\clearpage
+\result{lem:readout}{Local evaluation.}
+At each sampled word coordinate read seven logical bits and four
+scalar codes. Use one more row at the matching output coordinate.
+Replacing each vertex by its single requested bit commutes with
+taking corners, vectors, lines and arcs. Thus the same drawing
+formulas on one-bit names produce the exact requested components
+whenever the needed bits are correct.
+
+At a sampled position $j$, the score statistic sums the four
+squared coordinate differences. Its expectation is the normalized
+squared distance. Each input scalar within $\eta/100$ changes a
+square by at most $6\eta/100$ because the coordinates are in
+$[-1,2]$. Thus the row error is at most $\eta/2$. Sample averages
+within $\eta/2$ of the true statistics give accuracy $\eta$ for all
+scores and the fourth mean.
+
+\result{lem:estimator}{Dyadic output.}
+For target $\epsilon>0$ use component tolerance $\epsilon/8$. After
+selecting the minimum, clip the component to $[-B_1+1,B_1-1]$
+and round to the nearest multiple of $2^{-b}$ with half-spacing
+at most $\epsilon/8$. The result has magnitude at most $B_1$ on
+every transcript. On simultaneous success the error is at most
+$\epsilon/4$. The formulas use a fixed finite table of input codes,
+including the defaults. The selected index never issues a new request.
+
+\result{lem:loads}{Conditional read counts.}
+Five decision bits, seven word bits per row and four scalar codes
+per row determine the output. Encoding scalar codes by indicators
+gives a finite Boolean lookup independent of the graph and block
+length. A completed logical call can have a bounded answer tree.
+If its physical implementation has depth $H$ and each hypothetical
+address has mass at most $K/M$ at a fixed physical location, summing
+over prefixes charges at most $\sum_{i<H}2^i K/M$ per wire. This
+also covers incorrect prefixes. Outer functional calls can instead
+be implemented later by separate gadgets.
+
+\result{lem:geo-procedures}{Average accuracy.}
+Give each of three groups a failure allowance
+$\epsilon^2/(96B_1^2)$. Split the first among two validations and
+the flag event. Split the second among the fourth mean and all
+$10(n+1)$ scores. These requirements fix the sample count before
+the third allowance is divided among the eleven entries in each
+sampled or matching row. The union bound uses the joint law of
+coordinate and trial. Arbitrary dependence is allowed. Charging
+$2B_1$ on failure gives
+\[
+ 4\,\mathbb E|\widehat v_I-v_I|^2\le
+ 4\big((\epsilon/4)^2+4B_1^2\cdot3\epsilon^2/(96B_1^2)\big)
+ \le\epsilon^2.
+\]
+
+\result{lem:geo-interface}{Assembly adapters.}
+The field supplies \lean{GeometrySpec} for $c\le\tau/2$ and
+$0<\beta\le\tau$. Under the uniform law on coordinates and replicas
+the last expectation is exactly the squared replica error after
+multiplication by four. A certified list with $\epsilon<c\kappa/100$
+supplies \lean{AccessSpec}. Constructing those lists, codes and
+physical implementations remains with the callers.

@@ -79,7 +79,9 @@ lemma norm_mono {x y : Base ι} (h : ∀ i, |x i| ≤ |y i|) : baseNorm x ≤ ba
   rw [sq_norm, sq_norm]
   exact div_le_div_of_nonneg_right (sum_le_sum fun i _ => sq_le_sq.mpr (h i)) (by positivity)
 
-/-- Paper: `lem:blockmetric`. -/
+/-- Paper: `lem:blockmetric`.
+
+[Final Version, Block distances, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem sum_blocks (x : Base ι) : baseNorm x ^ 2 = ∑ b, ms (block x b) := by
   simp only [sq_norm, Fintype.sum_prod_type, ms, block, Fintype.expect_eq_sum_div_card, sum_div]
 
@@ -116,7 +118,9 @@ lemma ms_bits (u v : ι → Bool) :
 def mix (t a b : ℝ) := (1-t)*a+t*b
 
 omit [Nonempty ι] in
-/-- Paper: `lem:blockmetric`. -/
+/-- Paper: `lem:blockmetric`.
+
+[Final Version, Block distances, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem binary_chord (a b c : ι → Bool) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
     min t (1-t) ^ 2 * relDist a b ≤
       ms (fun i => mix t (bits a i) (bits b i) - bits c i) := by
@@ -131,7 +135,9 @@ theorem binary_chord (a b c : ι → Bool) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ)
       norm_num [bits, bitR, ha, hb, hc, mix] <;> grind [abs_eq_max_neg]
 
 /-- Threshold errors cost at least $(2/5)^2$ each.
-Paper: `lem:blockmetric`. -/
+Paper: `lem:blockmetric`.
+
+[Final Version, Block distances, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem seed_error (f : ι → ℝ) (w : ι → Bool) {ξ : ℝ} (h : ξ ∈ Set.Icc (2/5:ℝ) (3/5)) :
     (2/5:ℝ)^2 * relDist (fun i => decide (ξ ≤ f i)) w ≤ ms (f - bits w) := by
   apply le_of_mul_le_mul_right _ (show (0:ℝ) < Fintype.card ι by positivity)

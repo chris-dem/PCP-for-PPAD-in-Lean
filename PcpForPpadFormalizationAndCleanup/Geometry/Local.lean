@@ -83,7 +83,9 @@ lemma singleton (h : Regular g) (hs : Separated g E d) (ha : 0 ≤ a)
   · obtain ⟨hl',hm'⟩ := arc_support h hs ha hl hm hc ht
     exact (H l m hl' hm' hc).elim
 
-/-- Paper: `lem:local-chain`. -/
+/-- Paper: `lem:local-chain`.
+
+[Final Version, Local chains, p. 20](../../paper/PCP-for-PPAD-final.pdf#page=20) -/
 theorem local_chain (h : Regular g) (hs : Separated g E d) (ha : 0 ≤ a)
     (hp : p ∈ curve g E a) (hq : q ∈ curve g E a)
     (hz : 8*a + baseNorm (p.1-q.1) < d/3) :

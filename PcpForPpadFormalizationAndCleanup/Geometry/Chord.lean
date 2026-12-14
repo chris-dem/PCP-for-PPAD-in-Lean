@@ -127,7 +127,9 @@ lemma window_bounds (h : Regular g) (hs : Separated g E d) (ha : 0 < a)
     nlinarith only [mul_le_mul_of_nonneg_left H (mul_pos ha hs.1).le,
       (mul_le_mul_of_nonneg_left hd hs.1.le).trans hsum]
 
-/-- Paper: `lem:local-chain`. -/
+/-- Paper: `lem:local-chain`.
+
+[Final Version, Local chains, p. 20](../../paper/PCP-for-PPAD-final.pdf#page=20) -/
 theorem chord (h : Regular g) (hs : Separated g E d) (ha : 0 < a)
     (hp : p ∈ curve g E a) (hq : q ∈ curve g E a)
     (hz : 8*a + baseNorm (p.1-q.1) < d/3) : control a d p q := by

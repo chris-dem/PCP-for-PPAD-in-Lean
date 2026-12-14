@@ -1,0 +1,261 @@
+\chapterpage{Outer codes}\label{sec:outer}
+The same group serves two purposes. Its left and right translations make
+squares commute. Its small frequency orbits let us restrict linear equations
+to a small number of coordinates. We start with the size of the tape.
+
+\result{lem:outer-group}{Three projective lines.}
+Write $h=2^\ell$ for the macrograph height. Round $\ell+C$ up to an even
+$r$, taking $C\ge2$ large enough for eventual ternary Goldbach. Searching
+the ordered triples in $[0,r)^3$ gives primes $p_a$ with $\sum_a(p_a+1)=r$.
+Equal primes still index separate summands. For $I$ the disjoint union of
+the three projective lines, put
+\[
+ H=\prod_{a=1}^3 {\rm PGL}_2(\mathbb F_{p_a}),\qquad
+ \Gamma=\mathbb F_2^I\rtimes H,\qquad
+ 4h\le 2^r\le12\cdot 2^{C+2} N.
+\]
+A factor has $p(p^2-1)$ elements and acts on $p+1$ points. Identify its
+two-dimensional vector space with the quadratic extension. Multiplication by
+a generator of the units acts transitively on nonzero vectors and hence on
+lines. These rotations work also at $p=2$. Thus $|H|\le r^9$,
+$|\Gamma|=2^r|H|$, and each frequency orbit has size at most $|H|$.
+
+Write a group element as $(x,u)$ or as $(u^{-1}x,u)$, using the permutation
+action on bits. In the first convention multiplication sends
+$((x,u),(y,v))$ to $(x+uy,uv)$. In the second convention a left move
+adds a translation depending on the current $u$, and a right move also
+permutes the bits. The character $\chi_\nu(x)=(-1)^{\langle\nu,x\rangle}$
+takes addition to multiplication and satisfies $\chi_{u\nu}(ux)=\chi_\nu(x)$.
+
+\result{lem:outer-seeds}{Counting translated windows.}
+On one block with rotation $R$, let $k$ be the length of the longest
+surjective initial list of observations $\langle R^{-t}y,x\rangle$ for
+a nonzero frequency $y$. The next observation vanishes on their common
+kernel, since otherwise the longer list would still be onto. A linear
+right inverse supplies $k$ recurrence coefficients. Transitivity then
+determines $y$ from these coefficients and its first $k$ bits along the
+cycle. There are at most $4^k$ choices, including cycles with repeated
+polynomial factors.
+
+We replace the entropy bound by a finite weighted count. Take 96 independent
+uniform seeds. Each translated window gives $96k$ independent bits. If $w$
+count the occurrences of one specified bit, the mean of $2^{24k-w}$ is
+$2^{24k}(3/4)^{96k}\le128^{-k}$. Average over translates. The inequality
+$2^z\ge1+z/2$ for integral $z$ shows that mean count at most $24k$ costs
+at least one unit of this weight. The sum for both bits and all nonzero
+frequencies is bounded by $2\sum_{k\ge1}32^{-k}<1$. Thus a batch exists
+with absolute bias at most $1/2$. For a block of size $n$ we can search
+$2^{96n}$ candidates using integer sign sums over all frequencies and
+group elements. Independent labels on the three blocks multiply the biases.
+
+\clearpage
+\subsection{The spectral bound and the order of choices}
+\result{lem:outer-walsh}{Two approximate projections.}
+In the first coordinate convention let $Q$ average over $H$ and $T$ average
+over the chosen translations. On the image of $Q$, the operator $QTQ$
+is convolution by the seeds averaged over their $H$-translates. Orthogonality
+of binary characters and Parseval give norm at most $1/2$ on the mean-zero
+subspace. A subgroup walk $P$ of contraction $\eta$ approximates $Q$
+on each fibre. Expand
+\[
+ PTP-QTQ=(P-Q)TP+QT(P-Q).
+\]
+Each summand has norm at most $\eta$ since averaging and projection have
+norm at most one. Taking $\eta\le1/8$ gives contraction at most $3/4$.
+This proof only needs the subgroup approximation on the orthogonal
+complement of the fibre constants.
+
+\result{lem:expansion}{Uniform labelled walks.}
+Use the elementary gap on the special linear group. Its image in the
+projective factor has index at most two. Indeed the determinant modulo
+squares has at most two classes by cyclicity of the units. Choose $t$
+representing a generator of this quotient. The two translates by $1,t$
+cover the factor with equal multiplicity, even when the quotient is trivial.
+Averaging a mean-zero function over this pair makes its mean zero on each
+image coset. Pull back every translate along the quotient map, apply
+contraction on the source, then average the squared inequalities over
+translates. Kernel multiplicities cancel. This argument avoids choosing
+representatives for each fibre.
+
+Product contraction gives the walk on $H$. Power it before the compression
+above. For either group, take two independent words of the same fixed
+length and multiply the first by the inverse of the second. Swapping the
+words inverts the label and the composed operator has the required
+contraction. The lengths are uniform over all prime triples. Inversion
+conjugates the reverse right walk to the left walk. Reindexing labels and
+repeating them equally preserve the average.
+
+\result{lem:outer-local}{Checks on labelled edges.}
+First use the MGG numerical radius to fix $d_0=16^t\ge16$ and a contraction
+$0\le\lambda_0<10^{-4}$ uniformly in the torus modulus. Set
+$c=\lfloor d_0/16\rfloor$, $\delta_0=1/16$ and
+$\delta=\delta_0(\delta_0-\lambda_0)$. A difference supported on at most
+$c$ coordinates extends by zero to $c$ columns. An invertible minor on
+those columns forces the difference to vanish. A single differing scalar
+component witnesses the same distance for vectors.
+
+Apply these checks at both ends of each labelled edge. If $m$ is the
+larger density of the two sets of differing stars, the density of differing
+edges lies between $\delta_0m$ and $m^2+\lambda_0m$ by mixing. For nonzero
+differences this gives distance at least $\delta$. Deleting a fraction
+strictly below the distance leaves an injective restriction. A linear
+left inverse on its image extends to a linear map on the ambient space.
+
+\clearpage
+\subsection{Agreement and simultaneous specialization}
+\result{lem:outer-tensor}{Confining the light columns.}
+Suppose $F$ has valid rows, $G$ has valid columns and the joint cell
+discrepancy is $z$. Mark a star if the sum of the discrepancy fractions
+of its incident rows is at least $\delta$. The marked density on either
+side is at most $b=d_0z/\delta$. On an unmarked star each scalar syndrome
+of $F$ is a row codeword supported on fewer than a $\delta$ fraction of
+columns, because the corresponding syndrome of $G$ vanishes. Hence a
+column active on that star differs on at least a $\delta_0$ fraction of
+its edges.
+
+Insert columns of discrepancy less than $\delta_0^2/16=1/4096$ one at a
+time. Track on each side the union of the incident stars of their differing
+edges. If $b<\delta_0/32$, both unions stay below or at $2b$. Indeed the
+new column adds at most $\delta_0/16$ outside the marks by the star bound.
+The enlarged sets are small enough for the spectral heavy-set bound.
+Every active unmarked vertex sees at least a $\delta_0$ fraction of active
+neighbors. Thus either final density is at most $b$ plus half the other,
+which restores the induction bound.
+
+Use
+\[
+ C_0=2(d_0/\delta+4096)(512+2/\delta).
+\]
+When $C_0z\ge2$, take the zero table. Otherwise $2b$ and $4096z$ are
+both below $\delta$. Retain the light columns, losing at most $4096z$.
+Apply the same linear left inverse to every row of $G$. This preserves
+the column equations and recovers the rows of $F$ outside the active
+stars. On each retained column, agreement there forces equality everywhere
+by distance. The sum of row and column edit fractions is at most $C_0z$.
+
+Now choose $\lambda=\min\{1/(8C_0),\delta/16\}$. Take the resulting
+Cayley degree $s$ as the torus modulus and repeat the labels to degree
+$d=d_0s^2$. No choice here uses the number of slots.
+
+\result{lem:outer-field}{Field and roots.}
+With $M=2^r$, the power-of-two Linnik hypothesis supplies a polynomial
+upper bound on a prime $p>M$ congruent to one modulo $M$. Search this
+interval, then test powers of residues for exact order $M$. Cyclicity
+gives success. The root retains its order in $J=\mathbb F_{p^4}$,
+whose cardinality exceeds $M^3$.
+
+\result{lem:outer-twists}{Transport on entries.}
+For a distinguished frequency $e$ the signed permutation matrix at $(x,u)$
+has its nonzero entry in row $i$, column $u^{-1}i$, equal to $\chi_{ie}(x)$.
+Character transport proves multiplicativity. Left and right matrix
+multiplication commute by associativity. Three choices of $e$ and two
+independent enable bits give twelve matrix types in addition to the scalar
+one. Commutation passes componentwise to any finite tuple.
+
+\clearpage
+\subsection{Extending and comparing tables}
+\result{lem:outer-choice}{One tuple of checking matrices.}
+On an axis there are four tags per check row, for the two parts and two
+ends of a base edge. Reserve distinct labels for the $4c$ tags. Each
+parity block also has a base vertex, giving $q=4cs^2$ parity coordinates.
+Eliminate the second part by its edge transport. The shift and twist for
+an edge depend on both its base label and its originating vertex.
+
+Specialize each check to select its reserved label. Every parity output
+then reads one input through a bijection of vertices and an invertible
+transport. Thus its determinant polynomial is nonzero. Each prescribed
+minor separately admits the identity specialization. The product uses
+$8cd_0$ scalar variables and at most 26 parity factors, one per axis and
+slot type. Its degree is bounded by
+\[
+ 8c\binom{d_0}{c}+26q\,2^r r^{27}<2^{3r}
+\]
+for sufficiently large $r$, since a matrix entry space has dimension
+$|H|^2$ and $|\Gamma|=2^r|H|$. All fixed cutoffs can be absorbed into
+$C$. The polynomial zero count gives a simultaneous specialization.
+For fixed orderings and bases, scan the tuples and test injectivity by
+solving for a kernel vector with one specified coordinate equal to one,
+trying every coordinate. Normalization of a nonzero vector proves the test.
+
+\result{lem:outer-systematic}{Commuting extensions.}
+Split each coordinate set as a disjoint sum of systematic and parity
+positions. Invert the parity operator against the negative systematic
+syndrome. This gives the unique extension, linearly in the prescribed
+data. If entries of the two systems commute, extending one axis preserves
+the other's equations. Indeed each resulting syndrome satisfies the first
+system and has zero systematic part, hence vanishes. Two full extensions
+agree first on the systematic lines and then everywhere. Both orders
+therefore agree. Duplicating the same payload on a nonempty systematic
+rectangle is injective. For a common axis, comparison on the systematic
+lines is equivalent to equality of the duplicated data.
+
+If a subspace is invariant under every parity entry, the inverse preserves
+its product over the parity positions by finite-dimensional injectivity.
+For an orbit $O$, the dimension estimate is
+$q|O||H||H|^2\le q|H|^4$.
+
+\result{lem:outer-testing}{One-axis tests.}
+Let $p$ be disagreement averaged over the four parts, and $z_A$ the
+mean fraction of inconsistent incident labels. Packed disagreement lies
+between $p$ and $4p$. Comparing a locally valid table to an exact one,
+each differing part has at least $\delta$ differing rows. Each such row
+has a conflict or leads to a differing opposite part. Four-part mixing gives
+$\delta p\le z_A+4p^2+\lambda p$. Two distinct exact words therefore differ
+on at least $(\delta-\lambda)/4$ of the packed sites. For repeated control
+strings the largest atom dominates the sum of squared atom masses. The
+collision bound gives distance to a constant at most the edge disagreement
+divided by $1-\lambda$.
+
+\clearpage
+\subsection{Repair and local correction}
+\result{lem:outer-repair}{A discrete stopping argument.}
+Test local validity and both sets of incident edges at a packed site.
+Replace invalid parts by zero. Among valid tables minimize directed conflicts
+subject to an edit budget that charges one per change and credits each
+removed conflict. A strictly improving replacement would remove at least
+two directed conflicts since each edge has two distinct ends. Thus the
+minimizer is locally stable. This is an existence argument.
+
+Write $p_v$ for the sum of the two incident conflict counts divided by
+$d$, and $\mu$ for its mean. The two suggested tables have valid rows
+and columns respectively. Following the two paths around a square shows
+that their disagreement is bounded by conflicts at neighboring sites.
+Agreement and stability bound $p_v$ by $C_0$ times the sum of the two
+neighbor averages. Multiply by $p_v$ and average. Four-part mixing gives
+\[
+ \mathbb E p_v^2\le C_0(8\mu^2+2\lambda\mathbb E p_v^2)
+ \le 8C_0\mu^2+\tfrac14\mathbb E p_v^2 .
+\]
+Since $dp_v$ is integral, $\mu\le d\mathbb E p_v^2\le16dC_0\mu^2$.
+This removes the need to trace a separate chain for each conflict.
+If the packed rejection $\theta<1/(64C_0d)$ then $\mu\le4\theta$
+forces $\mu=0$. The packed edit bound is $4(1+4d)\theta$.
+
+\result{thm:outer-codes}{Scope of the square-code result.}
+The repair theorem applies to a square with the stated compatibility,
+agreement and spectral properties. Systematic extension requires bijective
+parity and commuting entries. The identification of these presentations
+for all slot types and the uniform cost of building their public data
+are separate obligations in the ledger.
+
+\result{lem:outer-decoder}{Decoding whole rows.}
+Parse the fixed-width symbol by recovering its alphabet index and checking
+its entire encoding including zero padding. Malformed input defaults to zero
+and false. Given the transported suggestions, try every retained subset
+omitting fewer than $\lceil d\delta/2\rceil$ rows. Solve the scalar checks
+with retained coordinates fixed, then check joint validity and the strict
+distance cutoff on the entire row vector. Use the first success or zero.
+Below half distance the actual good set occurs and injective puncturing
+forces success. Two passing words would contradict joint distance.
+
+\result{lem:outer-correction}{One support for all completions.}
+Take forward suggestions in the first part and inverse suggestions in the
+other. Use strict majority on each control bit, with ties false. Outside
+the union of the two $\delta/2$-heavy sets the correct row and control
+are recovered for every completion of the corrupted set $S$. This union
+depends only on $S$. Its density halves below $\delta/4$ by
+\hyperref[lem:heavy]{spectral counting}. After $1+\lceil\log_2|\Gamma|\rceil$
+rounds the remaining set is empty. At depth $j$ each target has at most
+$(2d)^j$ reads. Consistent values on repeated addresses extend to a global
+completion for that target alone. Different targets may use different
+completions. Each global pass charges one local call per site.

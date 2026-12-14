@@ -12,7 +12,9 @@ open Leg
 variable {a τ : ℝ} {e f l m : Leg k} {t s : ℝ}
 variable {p q : Frame ι} {x y : Base ι}
 
-/-- Paper: `lem:projection`. -/
+/-- Paper: `lem:projection`.
+
+[Final Version, Nearest points, p. 20](../../paper/PCP-for-PPAD-final.pdf#page=20) -/
 structure Scales (d a τ : ℝ) : Prop where
   pos : 0 < d
   unit : d ≤ 1
@@ -81,7 +83,9 @@ lemma tube_normal (h : Regular g) (H : Scales d a τ)
     rw [eq] at hr
     linarith [hf u hu,H.radius]
 
-/-- Paper: `lem:projection`. -/
+/-- Paper: `lem:projection`.
+
+[Final Version, Nearest points, p. 20](../../paper/PCP-for-PPAD-final.pdf#page=20) -/
 theorem strong_excess (h : Regular g) (hs : Separated g E d) (H : Scales d a τ)
     (hn : nearest (curve g E a) x p) (hc : dot p.2 (x-p.1) = 0)
     (hr : baseNorm (x-p.1) ≤ 4*τ) :
@@ -102,7 +106,9 @@ theorem strong_excess (h : Regular g) (hs : Separated g E d) (H : Scales d a τ)
       (show 64 * baseNorm (x-p.1) ≤ a*d^2 by linarith [H.reach,H.radius])
       (sq_nonneg (baseNorm (q.1-p.1)))]
 
-/-- Paper: `lem:projection`. -/
+/-- Paper: `lem:projection`.
+
+[Final Version, Nearest points, p. 20](../../paper/PCP-for-PPAD-final.pdf#page=20) -/
 theorem unique (h : Regular g) (hs : Separated g E d) (H : Scales d a τ)
     (hn : nearest (curve g E a) x p) (hc : dot p.2 (x-p.1) = 0)
     (hr : baseNorm (x-p.1) ≤ 4*τ)

@@ -100,7 +100,9 @@ lemma sides {C : Set (Frame ι)} {b c r : ℝ} (hr : 0 < r)
 /-- Auxiliary. -/
 def top (g : PathData k) (E : Word k → ι → Bool) := point E (entry g) 0
 
-/-- Paper: `lem:projection`. -/
+/-- Paper: `lem:projection`.
+
+[Final Version, Nearest points, p. 20](../../paper/PCP-for-PPAD-final.pdf#page=20) -/
 theorem normal (h : Regular g) (ha : 0 < a) (ha' : a < 1/2)
     (hn : nearest (curve g E a) x p) (htop : p.1 ≠ top g E)
     (hend : ∀ u, g.endpoint u → p.1 ≠ endpoint g E a u) : dot p.2 (x-p.1) = 0 := by

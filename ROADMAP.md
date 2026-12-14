@@ -8,9 +8,9 @@
 
 **Goal.** Prove [Theorem 2.7](paper/PCP-for-PPAD-readable.pdf#page=9) end to end in Lean, including the actual deterministic algorithms and their runtime. Then finish the applications and extensions. Change the proof wherever necessary, preserve the mathematical conclusion and explain each change in the Final Version.
 
-**Current position.** Phases 0–3 are complete. [Replica expansion](paper/PCP-for-PPAD-final.pdf#page=17) uses the explicit MGG hypothesis. The [walk sampler](paper/PCP-for-PPAD-final.pdf#page=18) gives confidence averaged over starting sites for any walk with the stated contraction. [The transcript graph](PcpForPpadFormalizationAndCleanup/Macrograph/Interface.lean) proves revised Lemma 7.6 for promised inputs of positive width. Its source, actual successor, local rules, validity test, decoder and size bounds are verified in Lean. The polynomial bounds refer to the annotated programs. [Conditional assembly](PcpForPpadFormalizationAndCleanup/Assembly/Conditional.lean) still requires the other construction laws and `BrouwerCube`. See [the complete macrograph proof](paper/PCP-for-PPAD-final.pdf#page=15) and the [proof ledger](paper/final/proof-ledger.json).
+**Current position.** Phases 0–4 are complete at their stated interfaces. The [encoded paths and field](paper/PCP-for-PPAD-final.pdf#page=19) work for every regular graph with separated binary encodings. The [estimator](paper/PCP-for-PPAD-final.pdf#page=23) assumes the stated local access and sampling guarantees. [Replica expansion](paper/PCP-for-PPAD-final.pdf#page=17) uses the explicit MGG hypothesis. The [walk sampler](paper/PCP-for-PPAD-final.pdf#page=18) gives confidence averaged over starting sites for any walk with the stated contraction. [The transcript graph](PcpForPpadFormalizationAndCleanup/Macrograph/Interface.lean) proves revised Lemma 7.6 for promised inputs of positive width. Its source, actual successor, local rules, validity test, decoder and size bounds are verified in Lean. The polynomial bounds refer to the annotated programs. [Conditional assembly](PcpForPpadFormalizationAndCleanup/Assembly/Conditional.lean) still requires the other construction laws and `BrouwerCube`. See [the complete macrograph proof](paper/PCP-for-PPAD-final.pdf#page=15) and the [proof ledger](paper/final/proof-ledger.json).
 
-**Next increment.** Start 4.1 with the four-block cube, the encoded path and the public source vertical. The machine work in 11.6 can proceed independently from the verified delimiter test.
+**Next increment.** Start 5.1 with the three prime blocks, projective actions and semidirect product for the outer code. The machine work in 11.6 can proceed independently from the verified delimiter test.
 
 | Milestone | Evidence required | Status |
 |---|---|---|
@@ -165,7 +165,7 @@ At the end of Phase 2 the library had 137 theorems and 127 lemmas. Separate labe
 
 [`replica_mixing` and `layout_mixing`](PcpForPpadFormalizationAndCleanup/Expanders/Replica.lean) give the gap on the two-dimensional modular array and on a square finite layout. The [regressions](tests/Phase3.lean) instantiate `coarse_sync_lt` with that operator. The only external input is `MGGNumericalRadius`, due in 12.2.
 
-[Walk sampling](PcpForPpadFormalizationAndCleanup/Expanders/Sampling.lean) chooses the batch size before the graph and tests all candidate statistics before adaptive selection. Each observation uses a fresh auxiliary seed. The proof averages over starts and bounds the support separately at each fixed start. The estimator, tape rounding and routing remain in 4.6 and 10.2–10.3.
+[Walk sampling](PcpForPpadFormalizationAndCleanup/Expanders/Sampling.lean) chooses the batch size before the graph and tests all candidate statistics before adaptive selection. Each observation uses a fresh auxiliary seed. The proof averages over starts and bounds the support separately at each fixed start. The estimator uses these statistical guarantees through its access contract. Tape rounding and routing remain in 10.2–10.3.
 
 **Size review.** Counts follow the same convention as Phase 2.
 
@@ -184,14 +184,20 @@ At the end of Phase 3 the library has 183 theorems and 174 lemmas. The two facto
 
 **Read** [original §10](paper/original/latex/sections/10-geometry.tex) and [revised §4](paper/latex/sec-geometry.tex). **Build** `Geometry/` using 0.1 and 1.2–1.3.
 
-- [ ] **4.1** Construct the four-block cube, normalized norm, separated binary vertex encodings, edge polygons and special vertical at the public source.
-- [ ] **4.2** Prove the binary chord inequality, separation of nonconsecutive segments, fillet geometry, local chain bounds, uniqueness and stability of nearest-point projection away from endpoints.
-- [ ] **4.3** Prove radial displacement first on a straight segment, then on rounded junctions. Treat the vertical, agreement at fourth-block mean `1/2`, the upper face and coordinatewise clipping separately.
-- [ ] **4.4** Prove boundedness, continuity away from endpoints and displacement at least `c* · β` whenever every desired endpoint is farther than `10τ`, for all allowed step sizes. Make constants uniform in graph and word length.
-- [ ] **4.5** Formalize validation with a fixed reference per seed, incident flags, average bit accuracy, statistics and the additional physical-read condition. Distinguish logical calls from physical queries.
-- [ ] **4.6** Prove two-seed coverage, preallocate the finite candidate list, prove uniform component stability and implement the bounded dyadic estimator. Prove its average squared error before conditioning on any selected branch.
+- [x] **4.1** Construct the four-block cube, normalized norm, separated binary vertex encodings, edge polygons and special vertical at the public source.
+- [x] **4.2** Prove the binary chord inequality, separation of nonconsecutive segments, fillet geometry, local chain bounds, uniqueness and stability of nearest-point projection away from endpoints.
+- [x] **4.3** Prove radial displacement first on a straight segment, then on rounded junctions. Treat the vertical, agreement at fourth-block mean `1/2`, the upper face and coordinatewise clipping separately.
+- [x] **4.4** Prove boundedness, continuity away from endpoints and displacement at least `c* · β` whenever every desired endpoint is farther than `10τ`, for all allowed step sizes. Make constants uniform in graph and word length.
+- [x] **4.5** Formalize validation with a fixed reference per seed, incident flags, average bit accuracy, statistics and the additional physical-read condition. Distinguish logical calls from physical queries.
+- [x] **4.6** Prove two-seed coverage, preallocate the finite candidate list, prove uniform component stability and implement the bounded dyadic estimator. Prove its average squared error before conditioning on any selected branch.
 
-**Exit.** Both scales can instantiate Theorem 4.1 and Lemma 4.3. The physical-read clause is required only where the original invokes it.
+**Exit.** [Theorem 4.1](PcpForPpadFormalizationAndCleanup/Geometry/Field.lean) and [Lemma 4.3](PcpForPpadFormalizationAndCleanup/Geometry/Procedures.lean) are generic in the graph and bit layout. Each scale supplies its own regular graph, separated binary code and local access implementation. The physical-read clause is required only for the expanded physical count.
+
+**Evidence.** [The path construction](PcpForPpadFormalizationAndCleanup/Geometry/Curve.lean) trims a fixed fraction of each leg and uses quadratic arcs. This eliminates the need to estimate leg lengths. [One local chart](PcpForPpadFormalizationAndCleanup/Geometry/Chord.lean) controls both the projection and every scalar component. The field returns toward the public top outside the tube. For 32a < d and 512τ ≤ ad² it gives [clipped displacement](PcpForPpadFormalizationAndCleanup/Geometry/Displacement.lean) at least τβ/2 for every 0 < β ≤ τ away from the desired endpoints. [The Final Version](paper/PCP-for-PPAD-final.pdf#page=21) explains the changes to the references.
+
+[The schedule](PcpForPpadFormalizationAndCleanup/Geometry/Schedule.lean) uses seven word roles and ten pieces. The first seed covers the start of an edge and the ordinary junction, the second covers the rest, and the two public pieces stay enabled. [One-bit evaluation](PcpForPpadFormalizationAndCleanup/Geometry/Readout.lean) reuses the full drawing formulas. [Average accuracy](PcpForPpadFormalizationAndCleanup/Geometry/Accuracy.lean) charges fixed calls before selection, with statistical tolerances independent of the sample count. [The adapters](PcpForPpadFormalizationAndCleanup/Geometry/Interface.lean) give the geometry law, the rounded-word decoder and the estimator law for a certified finite replica list. The local implementations, construction of that list and physical substitution are later obligations. The finite lookup is a mathematical table. Its machine implementation and cost remain in Phase 11.
+
+**Size review.** Phase 4 adds 3,487 library lines and 323 declarations, including 45 theorems and 163 lemmas. The cumulative totals are 11,521 lines and 1,015 declarations. [Regressions](tests/Phase4.lean) cover a one-edge graph, a two-cycle, fillet joins, the upper face, threshold ties, rejected seeds and invalid tables.
 
 ### Phase 5 · Outer group and twisted square codes · 34–45
 
@@ -363,6 +369,7 @@ lake build
 lake env lean tests/Phase0.lean
 lake env lean tests/Phases12.lean
 lake env lean tests/Phase3.lean
+lake env lean tests/Phase4.lean
 paper/final/build.sh --check
 git diff --check
 ```

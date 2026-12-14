@@ -48,8 +48,7 @@ The numbering belongs to this version.
 \panel{\textbf{What has been proved?} Given the construction laws and
 Brouwer's fixed point theorem for cubes, the assembled reduction meets all
 four clauses of Theorem 2.7 of the revision. The decoder is a composition
-of specified finite operations. The transcript graph and walk sampler are verified. The replica gap uses the MGG bound. The codes, geometry and
-physical circuit remain open. Machine verification has begun.}
+of specified finite operations. Lean verifies the transcript graph, walk sampler and encoded-path field. The estimator assumes local access. The replica gap uses MGG. Outer-code assembly and circuits remain open.}
 \textbf{\sffamily\color{ink}How the proof fits together}\par
 A good assignment of the physical circuit should reveal an endpoint. The
 circuit stores many copies of each coordinate. A spectral gap controls the
@@ -75,6 +74,8 @@ to be read by the decoder.
 \hyperref[sec:finite]{Finite algorithms} & How are records parsed and primitive costs bounded? & \pageref{sec:finite}\\
 \hyperref[sec:transcript]{Transcript graph} & How does the graph give local steps and endpoints? & \pageref{sec:transcript}\\
 \hyperref[sec:walk]{Expansion} & What does a labelled walk control? & \pageref{sec:walk}\\
+\hyperref[sec:geometry]{Encoded paths} & How can local reads estimate the displacement? & \pageref{sec:geometry}\\
+\hyperref[sec:outer]{Outer codes} & Why can different readers correct the same errors? & \pageref{sec:outer}\\
 \bottomrule
 \end{tabular}
 \medskip
@@ -88,6 +89,8 @@ main branch after publication. Use the local checkout for unpublished work.
 \input{sections/assembly}
 \input{sections/development}
 \input{sections/expanders}
+\input{sections/geometry}
+\input{sections/outer}
 \appendix
 \chapterpage{Statement correspondence}\label{ledger}
 O denotes an original label and R a readable-revision label. Each row gives the

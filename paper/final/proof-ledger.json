@@ -396,7 +396,7 @@
   {
     "label": "lem:expansion",
     "title": "Uniform expansion",
-    "status": "open",
+    "status": "partial",
     "task": "5.2",
     "original": [
       "oc:expansion"
@@ -404,14 +404,33 @@
     "revised": [
       "lem:expansion"
     ],
-    "scope": "Construct the actions and search for suitable translations.",
-    "depends": [],
-    "declarations": []
+    "scope": "Uniform symmetric lists for both groups under the elementary gap, with balanced left and right moves. The public data generation cost remains to be assembled.",
+    "depends": [
+      "lem:outer-seeds",
+      "lem:outer-walsh",
+      "lem:product",
+      "def:cited"
+    ],
+    "declarations": [
+      "Outer.join_bias",
+      "Outer.block_bias",
+      "Outer.product_bias",
+      "Outer.expansion",
+      "Outer.lift_contracts",
+      "Outer.determinant_cover",
+      "Outer.elementary_expansion",
+      "Outer.projective_gap",
+      "Outer.symmetric_power",
+      "Outer.left_contracts",
+      "Outer.relabel",
+      "Outer.balanced",
+      "Outer.uniform"
+    ]
   },
   {
     "label": "thm:outer-codes",
     "title": "Outer codes",
-    "status": "open",
+    "status": "partial",
     "task": "5.4",
     "original": [
       "oc:local-agreement",
@@ -424,16 +443,21 @@
     "revised": [
       "thm:outer-codes"
     ],
-    "scope": "Tensor agreement, systematic extension and near-code estimates.",
+    "scope": "Distance, agreement, extension and repair are checked. The common construction, comparison tests and total construction cost require integration.",
     "depends": [
-      "lem:expansion"
+      "lem:expansion",
+      "lem:outer-choice",
+      "lem:outer-systematic",
+      "lem:outer-repair"
     ],
-    "declarations": []
+    "declarations": [
+      "Outer.Square.proximity"
+    ]
   },
   {
     "label": "lem:outer-uncertainty",
     "title": "Uncertainty shrinkage",
-    "status": "partial",
+    "status": "proved",
     "task": "5.5",
     "original": [
       "lem:outer-uncertainty"
@@ -441,9 +465,10 @@
     "revised": [
       "lem:outer-uncertainty"
     ],
-    "scope": "Numerical halving and spectral counting are proved. The local decoder must contain all errors in the exceptional set.",
+    "scope": "The deterministic decoder confines all surviving errors to the two heavy sets. Spectral halving and iteration are detailed under Synchronous correction.",
     "depends": [],
     "declarations": [
+      "Outer.correction_confines",
       "uncertainty_halves"
     ]
   },
@@ -739,25 +764,29 @@
   {
     "label": "thm:geometry",
     "title": "Encoded path field",
-    "status": "open",
+    "status": "proved",
     "task": "4.4",
     "original": [
-      "thm:geometry",
-      "geo:separation",
-      "geo:projection",
-      "geo:interface"
+      "thm:geometry"
     ],
     "revised": [
       "thm:geometry"
     ],
-    "scope": "Prove separation, local formulas and clipped displacement on the cube.",
-    "depends": [],
-    "declarations": []
+    "scope": "Continuous bounded field with clipped displacement at least half the tube radius times the step.",
+    "depends": [
+      "thm:field-step"
+    ],
+    "declarations": [
+      "Geo.field",
+      "Geo.continuous_field",
+      "Geo.geometry",
+      "Geo.rational_scales"
+    ]
   },
   {
     "label": "def:access",
     "title": "Local access model",
-    "status": "open",
+    "status": "defined",
     "task": "4.5",
     "original": [
       "geo:access-contract"
@@ -765,30 +794,56 @@
     "revised": [
       "def:access"
     ],
-    "scope": "Define the randomized query model and density requirements.",
+    "scope": "Fixed references, flags, unconditional errors, sampled statistics and optional physical reads.",
     "depends": [
       "thm:geometry"
     ],
-    "declarations": []
+    "declarations": [
+      "Geo.Dictionary",
+      "Geo.Dictionary.validates",
+      "Geo.Dictionary.incidents",
+      "Geo.density",
+      "Geo.Routine",
+      "Geo.BitAccuracy",
+      "Geo.Statistics",
+      "Geo.Physical",
+      "Geo.possible",
+      "Geo.Access"
+    ],
+    "providers": {
+      "Geo.Access.uniform": "4.5",
+      "Geo.Access.matching": "4.5",
+      "Geo.Access.validation": "4.5",
+      "Geo.Access.flags": "4.5",
+      "Geo.Access.scalars": "4.5",
+      "Geo.Access.words": "4.5",
+      "Geo.Access.mean": "4.5",
+      "Geo.Access.distances": "4.5"
+    }
   },
   {
     "label": "lem:geo-procedures",
     "title": "Geometric procedures",
-    "status": "open",
+    "status": "proved",
     "task": "4.6",
     "original": [
-      "lem:geometric-procedures",
-      "geo:coverage",
-      "geo:stability"
+      "lem:geometric-procedures"
     ],
     "revised": [
       "lem:geo-procedures"
     ],
-    "scope": "Show coverage and stability on ideal answers.",
+    "scope": "Average squared error under the stated local access promises. Concrete oracles remain with the two code constructions.",
     "depends": [
-      "def:access"
+      "lem:estimator",
+      "lem:loads"
     ],
-    "declarations": []
+    "declarations": [
+      "Geo.tune",
+      "Geo.Trial.good",
+      "Geo.budget",
+      "Geo.average_accuracy",
+      "Geo.procedures"
+    ]
   },
   {
     "label": "outer:validation",
@@ -1073,9 +1128,10 @@
     "revised": [
       "thm:proximity"
     ],
-    "scope": "Requires displacement and small residual away from endpoints.",
+    "scope": "Use the verified field for displacement. A spectral gap and a small far-case residual are still required.",
     "depends": [
-      "lem:replica-contraction"
+      "lem:replica-contraction",
+      "thm:geometry"
     ],
     "declarations": [
       "endpoint_proximity_concrete",
@@ -1305,7 +1361,7 @@
     "task": "4.4",
     "original": [],
     "revised": [],
-    "scope": "Prove the first block and displacement for actual endpoints.",
+    "scope": "The field supplies both clauses when the caller identifies its graph, code and constants.",
     "depends": [
       "def:base"
     ],
@@ -2247,6 +2303,677 @@
     "declarations": [
       "Walk.support_bound",
       "Walk.polynomial_support"
+    ]
+  },
+  {
+    "label": "lem:blockmetric",
+    "title": "Block distances",
+    "status": "proved",
+    "task": "4.1",
+    "original": [],
+    "revised": [],
+    "scope": "Normalize by the length of one word. Prove chord and threshold bounds.",
+    "depends": [
+      "def:base"
+    ],
+    "declarations": [
+      "Geo.sum_blocks",
+      "Geo.binary_chord",
+      "Geo.seed_error"
+    ]
+  },
+  {
+    "label": "def:polygon",
+    "title": "Encoded legs",
+    "status": "proved",
+    "task": "4.1",
+    "original": [],
+    "revised": [],
+    "scope": "Build the four edge legs and source entry. Verify the cube bounds.",
+    "depends": [
+      "def:interfaces",
+      "lem:blockmetric"
+    ],
+    "declarations": [
+      "Geo.Regular",
+      "Geo.Separated",
+      "Geo.embed",
+      "Geo.Leg.point",
+      "Geo.Leg.point_cube"
+    ]
+  },
+  {
+    "label": "lem:separate",
+    "title": "Separation",
+    "status": "proved",
+    "task": "4.2",
+    "original": [
+      "geo:separation"
+    ],
+    "revised": [],
+    "scope": "Nonincident legs are separated by a third of the code distance.",
+    "depends": [
+      "def:polygon"
+    ],
+    "declarations": [
+      "Geo.Leg.orthogonal",
+      "Geo.Leg.near",
+      "Geo.Leg.length_bounds"
+    ]
+  },
+  {
+    "label": "def:curve",
+    "title": "Rounded paths",
+    "status": "proved",
+    "task": "4.2",
+    "original": [],
+    "revised": [],
+    "scope": "Quadratic arcs, compactness, endpoints and exact first block.",
+    "depends": [
+      "def:polygon"
+    ],
+    "declarations": [
+      "Geo.arc",
+      "Geo.curve",
+      "Geo.endpoint",
+      "Geo.first",
+      "Geo.endpoint_mem",
+      "Geo.project_exists"
+    ]
+  },
+  {
+    "label": "lem:local-chain",
+    "title": "Local chains",
+    "status": "proved",
+    "task": "4.2",
+    "original": [],
+    "revised": [],
+    "scope": "Bound chord error, position and velocity in one chart.",
+    "depends": [
+      "def:curve",
+      "lem:separate"
+    ],
+    "declarations": [
+      "Geo.chord",
+      "Geo.local_chain"
+    ]
+  },
+  {
+    "label": "lem:projection",
+    "title": "Nearest points",
+    "status": "proved",
+    "task": "4.2",
+    "original": [
+      "geo:projection"
+    ],
+    "revised": [],
+    "scope": "Normality away from endpoints, strong excess and projection stability.",
+    "depends": [
+      "lem:local-chain"
+    ],
+    "declarations": [
+      "Geo.normal",
+      "Geo.Scales",
+      "Geo.strong_excess",
+      "Geo.unique"
+    ],
+    "providers": {
+      "Geo.Scales.pos": "4.2",
+      "Geo.Scales.unit": "4.2",
+      "Geo.Scales.trim": "4.2",
+      "Geo.Scales.gap": "4.2",
+      "Geo.Scales.radius": "4.2",
+      "Geo.Scales.reach": "4.2"
+    }
+  },
+  {
+    "label": "lem:vertical",
+    "title": "The source vertical",
+    "status": "proved",
+    "task": "4.3",
+    "original": [
+      "geo:interface"
+    ],
+    "revised": [],
+    "scope": "Identify the high projection and keep the upper step inside the cube.",
+    "depends": [
+      "lem:projection",
+      "lem:radial"
+    ],
+    "declarations": [
+      "Geo.upper_face",
+      "Geo.vertical"
+    ]
+  },
+  {
+    "label": "lem:radial",
+    "title": "Radial estimate",
+    "status": "proved",
+    "task": "4.3",
+    "original": [],
+    "revised": [],
+    "scope": "Interpolate tangential, inward and public directions.",
+    "depends": [
+      "lem:projection"
+    ],
+    "declarations": [
+      "Geo.radial",
+      "Geo.formula",
+      "Geo.radial_bound",
+      "Geo.raw_bound"
+    ]
+  },
+  {
+    "label": "lem:clip-tube",
+    "title": "Clipping loss",
+    "status": "proved",
+    "task": "4.3",
+    "original": [],
+    "revised": [],
+    "scope": "Bound the normalized loss using the distance to the curve.",
+    "depends": [
+      "lem:radial",
+      "lem:vertical"
+    ],
+    "declarations": [
+      "Geo.tube_loss"
+    ]
+  },
+  {
+    "label": "thm:field-step",
+    "title": "Uniform displacement",
+    "status": "proved",
+    "task": "4.4",
+    "original": [],
+    "revised": [],
+    "scope": "Prove the step lower bound for all admissible positive step sizes.",
+    "depends": [
+      "lem:clip-tube"
+    ],
+    "declarations": [
+      "Geo.displacement"
+    ]
+  },
+  {
+    "label": "lem:coverage",
+    "title": "Two-seed coverage",
+    "status": "proved",
+    "task": "4.6",
+    "original": [
+      "geo:coverage"
+    ],
+    "revised": [],
+    "scope": "Seven word roles and ten pieces suffice. Rejected seeds leave the public pieces.",
+    "depends": [
+      "def:access",
+      "lem:calibration"
+    ],
+    "declarations": [
+      "Geo.Dictionary.reserve_ok",
+      "Geo.Reserve",
+      "Geo.coverage"
+    ]
+  },
+  {
+    "label": "lem:mesh",
+    "title": "Finite minimization",
+    "status": "proved",
+    "task": "4.6",
+    "original": [],
+    "revised": [],
+    "scope": "Uniform mesh speed and a triple-tolerance selection bound.",
+    "depends": [
+      "lem:coverage",
+      "lem:totality"
+    ],
+    "declarations": [
+      "Geo.mesh_cover",
+      "Geo.select",
+      "Geo.selection"
+    ]
+  },
+  {
+    "label": "lem:stability",
+    "title": "Component stability",
+    "status": "proved",
+    "task": "4.6",
+    "original": [
+      "geo:stability"
+    ],
+    "revised": [],
+    "scope": "Control the requested component even for a correlated minimizer.",
+    "depends": [
+      "lem:mesh",
+      "lem:local-chain",
+      "lem:projection"
+    ],
+    "declarations": [
+      "Geo.component",
+      "Geo.stability"
+    ]
+  },
+  {
+    "label": "lem:readout",
+    "title": "Local evaluation",
+    "status": "proved",
+    "task": "4.6",
+    "original": [],
+    "revised": [],
+    "scope": "Reuse a one-bit drawing at each matching coordinate. Bound the sampled score error.",
+    "depends": [
+      "lem:mesh"
+    ],
+    "declarations": [
+      "Geo.Row",
+      "Geo.cost_error"
+    ]
+  },
+  {
+    "label": "lem:estimator",
+    "title": "Dyadic output",
+    "status": "proved",
+    "task": "4.6",
+    "original": [],
+    "revised": [],
+    "scope": "Bound every transcript and prove the error on simultaneous good answers.",
+    "depends": [
+      "lem:readout",
+      "lem:stability"
+    ],
+    "declarations": [
+      "Geo.Table",
+      "Geo.Table.estimate",
+      "Geo.Table.total",
+      "Geo.good_estimate"
+    ]
+  },
+  {
+    "label": "lem:loads",
+    "title": "Conditional read counts",
+    "status": "proved",
+    "task": "4.5",
+    "original": [],
+    "revised": [],
+    "scope": "Finite lookup and total query load when physical routines have bounded branch densities.",
+    "depends": [
+      "def:access",
+      "lem:sampling",
+      "lem:estimator"
+    ],
+    "declarations": [
+      "Geo.physical_bound",
+      "Geo.lookup",
+      "Geo.physical_total"
+    ]
+  },
+  {
+    "label": "lem:geo-interface",
+    "title": "Assembly adapters",
+    "status": "proved",
+    "task": "4.6",
+    "original": [],
+    "revised": [],
+    "scope": "Supply geometry and accuracy laws for a separated graph and a certified finite replica layout.",
+    "depends": [
+      "lem:geo-procedures",
+      "spec:geometry",
+      "spec:access",
+      "cor:cube"
+    ],
+    "declarations": [
+      "Geo.vector_error",
+      "Geo.geometry_spec",
+      "Geo.access_spec",
+      "Geo.decode"
+    ]
+  },
+  {
+    "label": "lem:calibration",
+    "title": "Reference and scalar precision",
+    "status": "proved",
+    "task": "4.5",
+    "original": [],
+    "revised": [],
+    "scope": "Existence of a unique reference within the decoding radius and a uniform scalar grid.",
+    "depends": [
+      "lem:blockmetric",
+      "lem:projection",
+      "lem:distance",
+      "def:access"
+    ],
+    "declarations": [
+      "Geo.scalar_grid",
+      "Geo.seed_complete",
+      "Geo.dictionary_exists"
+    ]
+  },
+  {
+    "label": "lem:outer-group",
+    "title": "Projective blocks and coordinates",
+    "status": "conditional",
+    "task": "5.1",
+    "original": [],
+    "revised": [],
+    "scope": "Charged prime triple search, transitive rotations, both coordinate systems, quasilinear order and orbit bound. The layout uses eventual ternary Goldbach.",
+    "depends": [
+      "def:cited",
+      "lem:normalize",
+      "lem:charged"
+    ],
+    "declarations": [
+      "Outer.Gamma",
+      "Outer.coords",
+      "Outer.left_move",
+      "Outer.right_move",
+      "Outer.inverse_move",
+      "Outer.square",
+      "Outer.orbit_bound",
+      "Outer.walsh_add",
+      "Outer.walsh_shift",
+      "Outer.IndexGroup.order",
+      "Outer.layout",
+      "Outer.point_count",
+      "Outer.factor_count",
+      "Outer.rotation",
+      "Outer.IndexGroup",
+      "Outer.IndexGroup.perm",
+      "Outer.IndexGroup.sizes",
+      "Outer.tape_padding",
+      "Outer.findBlocks",
+      "Outer.blocks"
+    ]
+  },
+  {
+    "label": "lem:outer-seeds",
+    "title": "Translation windows",
+    "status": "proved",
+    "task": "5.2",
+    "original": [],
+    "revised": [],
+    "scope": "Recurrences, finite window counting for 96 seeds, exact integer predicate and search cost for any enumeration.",
+    "depends": [
+      "lem:outer-group",
+      "lem:charged"
+    ],
+    "declarations": [
+      "Outer.Seeds.width_exists",
+      "Outer.Seeds.recurrence",
+      "Outer.Seeds.width_count",
+      "Outer.Seeds.verify_iff",
+      "Outer.Seeds.seed_search",
+      "Outer.Seeds.seeds",
+      "Outer.Seeds.bias",
+      "Outer.Seeds.score_bound",
+      "Outer.Seeds.window_uniform"
+    ]
+  },
+  {
+    "label": "lem:outer-walsh",
+    "title": "Compression of a walk",
+    "status": "proved",
+    "task": "5.2",
+    "original": [],
+    "revised": [],
+    "scope": "Walsh diagonalization and two applications of the approximate subgroup average.",
+    "depends": [
+      "lem:outer-group",
+      "lem:spectrum"
+    ],
+    "declarations": [
+      "Outer.compress",
+      "Outer.compressed_bound",
+      "Outer.combined_gap",
+      "Outer.orthogonal",
+      "Outer.parseval",
+      "Outer.translation_contraction"
+    ]
+  },
+  {
+    "label": "lem:outer-local",
+    "title": "Distance on labelled edges",
+    "status": "conditional",
+    "task": "5.3",
+    "original": [],
+    "revised": [],
+    "scope": "MGG base power, scalar minor condition, joint distance, puncturing and edge constraints. The base power uses the numerical radius hypothesis.",
+    "depends": [
+      "lem:mgg",
+      "lem:mixing"
+    ],
+    "declarations": [
+      "Outer.LocalCode.lift_rows",
+      "Outer.LocalCode.edgeCode",
+      "Outer.LocalCode.edge_valid",
+      "Outer.LocalCode.edge_joint",
+      "Outer.LocalCode.edge_distance",
+      "Outer.OuterParams",
+      "Outer.base_walk",
+      "Outer.LocalCode",
+      "Outer.LocalCode.joint",
+      "Outer.joint_distance",
+      "Outer.puncture",
+      "Outer.star_distance",
+      "Outer.whole_distance"
+    ]
+  },
+  {
+    "label": "lem:outer-tensor",
+    "title": "Tensor agreement",
+    "status": "proved",
+    "task": "5.3",
+    "original": [],
+    "revised": [],
+    "scope": "Confinement of light columns and extension from a common retained set, with constants independent of the slot count.",
+    "depends": [
+      "lem:outer-local",
+      "lem:heavy"
+    ],
+    "declarations": [
+      "Outer.Discrepancy.marks_bound",
+      "Outer.Discrepancy.confined",
+      "Outer.clean_stars",
+      "Outer.tensor_agreement"
+    ]
+  },
+  {
+    "label": "lem:outer-field",
+    "title": "The evaluation field",
+    "status": "conditional",
+    "task": "5.3",
+    "original": [],
+    "revised": [],
+    "scope": "Prime search under the power-of-two Linnik bound, exact root and quartic extension.",
+    "depends": [
+      "def:cited",
+      "lem:charged"
+    ],
+    "declarations": [
+      "Outer.findPrime",
+      "Outer.prime_search",
+      "Outer.root_search",
+      "Outer.quartic"
+    ]
+  },
+  {
+    "label": "lem:outer-twists",
+    "title": "Signed transports",
+    "status": "proved",
+    "task": "5.4",
+    "original": [],
+    "revised": [],
+    "scope": "Scalar and twelve matrix types, signed representation and commuting block transports.",
+    "depends": [
+      "lem:outer-group"
+    ],
+    "declarations": [
+      "Outer.Slot",
+      "Outer.slot_count",
+      "Outer.signed",
+      "Outer.signed_mul",
+      "Outer.representation",
+      "Outer.leftTwist",
+      "Outer.rightTwist",
+      "Outer.twist_commute",
+      "Outer.blockTwist",
+      "Outer.block_commute"
+    ]
+  },
+  {
+    "label": "lem:outer-choice",
+    "title": "Simultaneous checks",
+    "status": "proved",
+    "task": "5.4",
+    "original": [],
+    "revised": [],
+    "scope": "Selectors, determinant budgets, simultaneous specialization and charged rank search for given finite presentations.",
+    "depends": [
+      "lem:outer-field",
+      "lem:outer-twists",
+      "lem:charged",
+      "lem:outer-local"
+    ],
+    "declarations": [
+      "Outer.choose_checks",
+      "Outer.simultaneous",
+      "Outer.degree_budget",
+      "Outer.parameter_count",
+      "Outer.dimension_bounds",
+      "Outer.system",
+      "Outer.selector",
+      "Outer.rank_iff",
+      "Outer.rank_budget",
+      "Outer.chooseTuple",
+      "Outer.tuple_search",
+      "Outer.field_cutoff"
+    ]
+  },
+  {
+    "label": "lem:outer-systematic",
+    "title": "Systematic extension",
+    "status": "proved",
+    "task": "5.4",
+    "original": [],
+    "revised": [],
+    "scope": "Bijective parity systems with commuting entries give unique linear extensions, order independence and exact systematic comparisons.",
+    "depends": [
+      "lem:outer-twists"
+    ],
+    "declarations": [
+      "Outer.System",
+      "Outer.System.extend",
+      "Outer.System.fits",
+      "Outer.System.unique",
+      "Outer.System.preserve",
+      "Outer.System.restrict_inverse",
+      "Outer.OuterCode",
+      "Outer.OuterCode.OuterCodeLaws",
+      "Outer.OuterCode.full",
+      "Outer.OuterCode.unique",
+      "Outer.OuterCode.orders",
+      "Outer.OuterCode.encode",
+      "Outer.OuterCode.injective",
+      "Outer.OuterCode.comparison",
+      "Outer.OuterCode.duplicated"
+    ]
+  },
+  {
+    "label": "lem:outer-testing",
+    "title": "Packed comparisons",
+    "status": "proved",
+    "task": "5.4",
+    "original": [],
+    "revised": [],
+    "scope": "Packing factors, near-code and support inequalities, canonical wire parser and repeated-control estimate.",
+    "depends": [
+      "lem:mixing",
+      "lem:outer-local",
+      "lem:parse"
+    ],
+    "declarations": [
+      "Outer.wire",
+      "Outer.wire_length",
+      "Outer.unpack_iff",
+      "Outer.repeated_control",
+      "Outer.Axis",
+      "Outer.Axis.packing",
+      "Outer.Axis.near_code",
+      "Outer.Axis.support_gap",
+      "Outer.Axis.near_bound"
+    ]
+  },
+  {
+    "label": "lem:outer-repair",
+    "title": "Conflict repair",
+    "status": "proved",
+    "task": "5.4",
+    "original": [],
+    "revised": [],
+    "scope": "Packed proximity to an exact square given tensor agreement and contraction, by stable edits and a discrete second moment bound.",
+    "depends": [
+      "lem:outer-tensor",
+      "lem:outer-testing"
+    ],
+    "declarations": [
+      "Outer.Repair.Checks",
+      "Outer.Repair.Checks.stabilize",
+      "Outer.Repair.Checks.repair",
+      "Outer.Square.proximity",
+      "Outer.Direction",
+      "Outer.Square",
+      "Outer.agreement_edge",
+      "Outer.Square.opposite_edges",
+      "Outer.Square.around",
+      "Outer.Square.stable_bound",
+      "Outer.Repair.part_mixing",
+      "Outer.Repair.stable_zero"
+    ]
+  },
+  {
+    "label": "lem:outer-decoder",
+    "title": "Joint row decoding",
+    "status": "proved",
+    "task": "5.5",
+    "original": [],
+    "revised": [],
+    "scope": "Retained subsets, scalar solves, joint verification, strict threshold, fallback and solve budget.",
+    "depends": [
+      "lem:outer-local",
+      "lem:charged"
+    ],
+    "declarations": [
+      "Outer.LocalCode.complete",
+      "Outer.LocalCode.complete_spec",
+      "Outer.LocalCode.decode",
+      "Outer.LocalCode.decode_correct",
+      "Outer.LocalCode.solve_budget"
+    ]
+  },
+  {
+    "label": "lem:outer-correction",
+    "title": "Synchronous correction",
+    "status": "proved",
+    "task": "5.5",
+    "original": [],
+    "revised": [],
+    "scope": "Containment for the actual local rule, halving, per-target completions, logarithmic recovery and sweep cost.",
+    "depends": [
+      "lem:outer-decoder",
+      "lem:outer-testing",
+      "lem:heavy"
+    ],
+    "declarations": [
+      "Outer.confines.iterate",
+      "Outer.confines.cone",
+      "Outer.cone_size",
+      "Outer.shrink",
+      "Outer.shrink_rounds",
+      "Outer.confines.recover",
+      "Outer.correction_cost",
+      "Outer.majority_correct",
+      "Outer.Symbol",
+      "Outer.correct",
+      "Outer.correction_confines",
+      "Outer.recover"
     ]
   }
 ]

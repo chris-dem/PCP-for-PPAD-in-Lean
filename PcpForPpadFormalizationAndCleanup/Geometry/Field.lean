@@ -23,7 +23,9 @@ lemma projected (g : PathData k) (E : Word k → ι → Bool) (H : Scales d a τ
   simp only [project,H.allowed.le,dite_true]
   exact (project_exists g E H.allowed.le x).choose_spec
 
-/-- Paper: `thm:geometry`. -/
+/-- Paper: `thm:geometry`.
+
+[Final Version, Encoded path field, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 def field (g : PathData k) (E : Word k → ι → Bool) (a τ : ℝ) (x : Base ι) :=
   formula τ x (top g E) (project g E a x)
 
@@ -102,7 +104,9 @@ lemma bounded (h : Regular g) (hs : Separated g E d) (H : Scales d a τ)
     linarith
   · linarith [cube_diff (top_cube g E) hx i,div_nonneg (by norm_num : (0:ℝ) ≤ 3) H.radius.le]
 
-/-- Paper: `thm:geometry`. -/
+/-- Paper: `thm:geometry`.
+
+[Final Version, Encoded path field, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 theorem continuous_field (h : Regular g) (hs : Separated g E d) (H : Scales d a τ)
     (hx : inCube x) (hf : FarFromEndpoints g.endpoint (endpoint g E a) τ x) :
     ContinuousAt (field g E a τ) x := by
@@ -118,7 +122,9 @@ theorem continuous_field (h : Regular g) (hs : Separated g E d) (H : Scales d a 
     exact (default_formula H.radius (p := P y) (x := y)
       (by linarith [(hn x).2 _ (hn y).1,triangle x y (P y).1])).symm
 
-/-- Paper: `thm:geometry`. -/
+/-- Paper: `thm:geometry`.
+
+[Final Version, Encoded path field, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 theorem geometry (h : Regular g) (hs : Separated g E d) (H : Scales d a τ) :
     (∀ u, g.endpoint u → ∀ i, endpoint g E a u (0,i) = bitR (E u i)) ∧
     (∀ x, inCube x → ∀ i, |field g E a τ x i| ≤ (bound τ : ℝ)-1) ∧
@@ -130,7 +136,9 @@ theorem geometry (h : Regular g) (hs : Separated g E d) (H : Scales d a τ) :
       fun _ hb => displacement h hs H (projected g E H x) hx hf hb⟩⟩
 
 omit [Nonempty ι] [Fintype ι] in
-/-- Paper: `thm:geometry`. -/
+/-- Paper: `thm:geometry`.
+
+[Final Version, Encoded path field, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 theorem rational_scales (hd : 0 < d) (hd' : d ≤ 1) :
     ∃ a₀ t₀ : ℚ, 0 < a₀ ∧ 0 < t₀ ∧ ∀ τ : ℝ, 0 < τ → τ ≤ t₀ → Scales d a₀ τ := by
   obtain ⟨a,ha,ha'⟩ := exists_rat_btwn (show (0:ℝ) < d/32 by linarith)

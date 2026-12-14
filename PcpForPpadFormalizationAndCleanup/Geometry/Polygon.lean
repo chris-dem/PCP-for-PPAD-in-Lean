@@ -9,11 +9,15 @@ variable {ι : Type} [Fintype ι]
 variable {k : ℕ} {g : PathData k} {E : Word k → ι → Bool} {d : ℝ}
 
 /-- The two extra graph conditions used by geometry.
-Paper: `def:polygon`. -/
+Paper: `def:polygon`.
+
+[Final Version, Encoded legs, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 def Regular (g : PathData k) : Prop :=
   PathLaws g ∧ ∀ u, g.valid u → g.next u ≠ some u ∧ (g.prev u ≠ none ∨ g.next u ≠ none)
 
-/-- Paper: `def:polygon`. -/
+/-- Paper: `def:polygon`.
+
+[Final Version, Encoded legs, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 def Separated (g : PathData k) (E : Word k → ι → Bool) (d : ℝ) : Prop :=
   0 < d ∧ d ≤ 1 ∧ ∀ u v, g.valid u → g.valid v → u ≠ v → d^2 ≤ relDist (E u) (E v)
 
@@ -28,7 +32,9 @@ open Kind
 /-- Auxiliary. A pair of vertex names and two binary levels. -/
 abbrev Key (k : ℕ) := Word k × Word k × Bool × Bool
 
-/-- Paper: `def:polygon`. -/
+/-- Paper: `def:polygon`.
+
+[Final Version, Encoded legs, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 def embed (E : Word k → ι → Bool) (p : Key k) : Base ι :=
   WithLp.toLp 2 fun i => ![bits (E p.1) i.2, bits (E p.2.1) i.2,
     bitR p.2.2.1, 2 * bitR p.2.2.2] i.1
@@ -81,7 +87,9 @@ def key (e : Leg k) (b : Bool) := if b then e.finish else e.start
 /-- Auxiliary. -/
 def dir (E : Word k → ι → Bool) (e : Leg k) := embed E e.finish - embed E e.start
 
-/-- Paper: `def:polygon`. -/
+/-- Paper: `def:polygon`.
+
+[Final Version, Encoded legs, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 def point (E : Word k → ι → Bool) (e : Leg k) (t : ℝ) :=
   embed E e.start + t • dir E e
 
@@ -150,7 +158,9 @@ lemma constant (E : Word k → ι → Bool) (e : Leg k) (t : ℝ) (i : Fin 4 × 
     (h : i.1 ≠ e.axis) : point E e t i = embed E e.start i := by
   simp [point, fixed E e i h]
 
-/-- Paper: `lem:separate`. -/
+/-- Paper: `lem:separate`.
+
+[Final Version, Separation, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem orthogonal (he : e.valid g) (hf : f.valid g) (hc : e.adjacent f) :
     dot (dir E e) (dir E f) = 0 := by
   have ha : e.axis ≠ f.axis := by have := opposite he hf hc; grind

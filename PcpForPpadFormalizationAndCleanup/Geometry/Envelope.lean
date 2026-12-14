@@ -163,7 +163,9 @@ lemma pole_mem (H : Scales d a τ) (hx : inCube x) (hh : 1/2 ≤ height x) :
   rw [entry_line,show 2-2*((2-height x)/2) = height x by ring] at K
   exact K
 
-/-- Paper: `lem:vertical`. -/
+/-- Paper: `lem:vertical`.
+
+[Final Version, The source vertical, p. 20](../../paper/PCP-for-PPAD-final.pdf#page=20) -/
 theorem vertical (H : Scales d a τ) (hn : nearest (curve g E a) x p)
     (hx : inCube x) (hh : 1/2 ≤ height x) (hr : baseNorm (x-p.1) ≤ 4*τ) :
     p = (pole g E (height x),(-2:ℝ) • up4 ι) := by

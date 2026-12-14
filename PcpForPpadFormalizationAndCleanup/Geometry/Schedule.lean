@@ -13,7 +13,9 @@ variable {a τ : ℝ} {e f l m : Leg k} {t s : ℝ}
 variable {p q : Frame ι} {x y : Base ι}
 
 /-- The signed distance tests use a fixed list even on rejected branches.
-Paper: `lem:coverage`. -/
+Paper: `lem:coverage`.
+
+[Final Version, Two-seed coverage, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 structure Reserve (k : ℕ) where
   word : Fin 7 → Word k
   out : Bool
@@ -167,7 +169,9 @@ lemma covered (h : Regular g) (hr : R.ok g E x τ) (he : e.valid g) (hf : f.vali
       exact ⟨7,(hw w hwu).1,by simp [slots,hu,hv,(hw w hwu).2]⟩
     · exact ⟨9,rfl,by simp [slots,entry,h₁,S v hv]⟩
 
-/-- Paper: `lem:coverage`. -/
+/-- Paper: `lem:coverage`.
+
+[Final Version, Two-seed coverage, p. 22](../../paper/PCP-for-PPAD-final.pdf#page=22) -/
 theorem coverage (h : Regular g) (H : Scales d a τ) (hr : R.ok g E x τ)
     (hp : p ∈ curve g E a) (hz : baseNorm (x-p.1) ≤ 4*τ) :
     ∃ i, active R.out R.inc R.turn i ∧ ∃ t ∈ Set.Icc (0:ℝ) 1, p = R.draw E a i t := by

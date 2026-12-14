@@ -83,7 +83,9 @@ lemma high_bound (H : Scales d a τ) (hh : 1 ≤ height x)
     have hr' : τ/2 ≤ baseNorm n := by unfold n; rw [swap]; exact hr
     nlinarith [mul_le_mul_of_nonneg_right h' (nn n)]
 
-/-- Paper: `lem:vertical`. -/
+/-- Paper: `lem:vertical`.
+
+[Final Version, The source vertical, p. 20](../../paper/PCP-for-PPAD-final.pdf#page=20) -/
 theorem upper_face (H : Scales d a τ) (hn : nearest (curve g E a) x p)
     (hx : inCube x) (hh : 1 ≤ height x) (hr : baseNorm (x-p.1) ≤ 4*τ)
     (hb : β ∈ Set.Ioc (0:ℝ) τ) :
@@ -96,7 +98,9 @@ theorem upper_face (H : Scales d a τ) (hn : nearest (curve g E a) x p)
   rw [intact _ _ hb.1 K,mul_comm (τ/2)]
   exact mul_le_mul_of_nonneg_left (high_bound H hh _ rfl) hb.1.le
 
-/-- Paper: `thm:field-step`. -/
+/-- Paper: `thm:field-step`.
+
+[Final Version, Uniform displacement, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 theorem displacement (h : Regular g) (hs : Separated g E d) (H : Scales d a τ)
     (hn : nearest (curve g E a) x p) (hx : inCube x)
     (hf : FarFromEndpoints g.endpoint (endpoint g E a) τ x) (hb : β ∈ Set.Ioc (0:ℝ) τ) :

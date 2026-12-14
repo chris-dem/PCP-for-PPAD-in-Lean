@@ -26,7 +26,9 @@ def line (E : Word k → ι → Bool) (e : Leg k) (t : ℝ) : Frame ι :=
   (point E e t, dir E e)
 
 /-- Quadratic Bézier arc and its velocity divided by twice the trim.
-Paper: `def:curve`. -/
+Paper: `def:curve`.
+
+[Final Version, Rounded paths, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 def arc (E : Word k → ι → Bool) (a : ℝ) (e f : Leg k) (t : ℝ) : Frame ι :=
   (embed E e.finish - (a*(1-t)^2) • dir E e + (a*t^2) • dir E f,
    (1-t) • dir E e + t • dir E f)
@@ -36,17 +38,23 @@ def onPiece (E : Word k → ι → Bool) (a : ℝ) (e f : Leg k) (p : Frame ι) 
   (e = f ∧ ∃ t ∈ Set.Icc (lo a e) (1-a), p = line E e t) ∨
   (e.finish = f.start ∧ ∃ t ∈ Set.Icc (0:ℝ) 1, p = arc E a e f t)
 
-/-- Paper: `def:curve`. -/
+/-- Paper: `def:curve`.
+
+[Final Version, Rounded paths, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 def curve (g : PathData k) (E : Word k → ι → Bool) (a : ℝ) : Set (Frame ι) :=
   {p | ∃ e f, e.valid g ∧ f.valid g ∧ onPiece E a e f p}
 
-/-- Paper: `def:curve`. -/
+/-- Paper: `def:curve`.
+
+[Final Version, Rounded paths, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 def endpoint (g : PathData k) (E : Word k → ι → Bool) (a : ℝ) (u : Word k) : Base ι :=
   match g.prev u with
   | none => point E (write,u,(g.next u).getD u) a
   | some v => point E (down,v,u) (1-a)
 
-/-- Paper: `def:curve`. -/
+/-- Paper: `def:curve`.
+
+[Final Version, Rounded paths, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem first (g : PathData k) (E : Word k → ι → Bool) (a : ℝ) (u : Word k) (j : ι) :
     endpoint g E a u (0,j) = bitR (E u j) := by
   unfold endpoint
@@ -91,7 +99,9 @@ lemma entry_valid (g : PathData k) : (entry g).valid g := by simp [valid,entry]
 lemma after_entry (h : Regular g) : ∃ v, edge g g.source v :=
   next_edge h h.1.source_valid (Option.isSome_iff_ne_none.mp h.1.outgoing)
 
-/-- Paper: `def:curve`. -/
+/-- Paper: `def:curve`.
+
+[Final Version, Rounded paths, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem endpoint_mem (h : Regular g) (ha : a ≤ 1/2) {u : Word k} (hu : g.endpoint u) :
     ∃ T, (endpoint g E a u,T) ∈ curve g E a := by
   by_cases hn : g.prev u = none
@@ -129,7 +139,9 @@ lemma compact_curve (g : PathData k) (E : Word k → ι → Bool) (a : ℝ) :
   exact (isCompact_iUnion fun e : L => isCompact_Icc.image (by unfold line point; fun_prop)).union
     (isCompact_iUnion fun j : J => isCompact_Icc.image (by unfold arc; fun_prop))
 
-/-- Paper: `def:curve`. -/
+/-- Paper: `def:curve`.
+
+[Final Version, Rounded paths, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem project_exists (g : PathData k) (E : Word k → ι → Bool) (ha : a ≤ 1/2) (x : Base ι) :
     ∃ p, nearest (curve g E a) x p :=
   (compact_curve g E a).exists_isMinOn

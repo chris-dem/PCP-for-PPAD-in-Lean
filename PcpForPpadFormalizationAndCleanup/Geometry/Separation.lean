@@ -24,7 +24,9 @@ lemma between (E : Word k → ι → Bool) (e : Leg k) (i : Fin 4 × ι) (t : �
     point E e t i = mix t (embed E e.start i) (embed E e.finish i) := by
   simp [point,dir,mix]; ring
 
-/-- Paper: `def:polygon`. -/
+/-- Paper: `def:polygon`.
+
+[Final Version, Encoded legs, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem point_cube (E : Word k → ι → Bool) (e : Leg k) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
     inCube (point E e t) := by
   intro i
@@ -99,7 +101,9 @@ lemma key_eq (h : Regular g) (hs : Separated g E d)
     (P := fun _ => True) (fun _ _ => rfl) (fun _ _ => rfl)
   exact Prod.ext (h₁ trivial) (Prod.ext (h₂ trivial) (Prod.ext (h₃ trivial) (h₄ trivial)))
 
-/-- Paper: `lem:separate`. -/
+/-- Paper: `lem:separate`.
+
+[Final Version, Separation, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem near (h : Regular g) (hs : Separated g E d) (he : e.valid g) (hf : f.valid g)
     {t s : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) (hs' : s ∈ Set.Icc (0:ℝ) 1)
     (hz : baseNorm (point E e t - point E f s) < d/3) : e = f ∨ e.adjacent f := by
@@ -130,7 +134,9 @@ lemma coord (E : Word k → ι → Bool) (e : Leg k) (i : Fin 4 × ι) : |dir E 
   rw [dir,PiLp.sub_apply,ha,hb]
   cases a <;> cases b <;> split_ifs <;> norm_num [bitR]
 
-/-- Paper: `lem:separate`. -/
+/-- Paper: `lem:separate`.
+
+[Final Version, Separation, p. 19](../../paper/PCP-for-PPAD-final.pdf#page=19) -/
 theorem length_bounds (h : Regular g) (hs : Separated g E d) (he : e.valid g) :
     d ≤ baseNorm (dir E e) ∧ baseNorm (dir E e) ≤ 2 := by
   constructor

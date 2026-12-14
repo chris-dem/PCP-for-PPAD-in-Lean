@@ -21,11 +21,15 @@ def back (s μ : ℝ) := min (ramp (s-1)) (ramp (2-2*μ))
 /-- Auxiliary. -/
 def blend (b : ℝ) (u v : Base ι) := (1-b) • u + b • v
 
-/-- Paper: `lem:radial`. -/
+/-- Paper: `lem:radial`.
+
+[Final Version, Radial estimate, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 def radial (τ s μ : ℝ) (n T : Base ι) :=
   (ramp (1-s) - back s μ) • T + ((1-back s μ)/τ) • n
 
-/-- Paper: `lem:radial`. -/
+/-- Paper: `lem:radial`.
+
+[Final Version, Radial estimate, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 def formula (τ : ℝ) (x z : Base ι) (p : Frame ι) :=
   let s := baseNorm (x-p.1)/τ
   blend (ramp (s-2)) (radial τ s (height x) (p.1-x) p.2) (z-x)
@@ -58,7 +62,9 @@ lemma pair_bounds {n T : Base ι} (ho : dot T n = 0) (c w : ℝ) :
   constructor <;> apply le_of_sq_le_sq _ (nn _) <;> nlinarith [sq_nonneg (|c| * baseNorm T),
     sq_nonneg (|w| * baseNorm n)]
 
-/-- Paper: `lem:radial`. -/
+/-- Paper: `lem:radial`.
+
+[Final Version, Radial estimate, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 theorem radial_bound {μ : ℝ} {n T : Base ι} (hτ : 0 < τ) (hd : d ≤ 1)
     (ht : d/2 ≤ baseNorm T) (ho : dot T n = 0) (hs : s = baseNorm n/τ) :
     d/4 ≤ baseNorm (radial τ s μ n T) := by
@@ -112,7 +118,9 @@ lemma radial_height (H : Scales d a τ) (hn : nearest (curve g E a) x p)
   · simp [back,ramp_hi (by linarith : 1 ≤ s-1),ramp_hi (by linarith : 1 ≤ 2-2*height x)]
   · rw [vertical H hn hx hh hr]; simp [pole_height]
 
-/-- Paper: `lem:radial`. -/
+/-- Paper: `lem:radial`.
+
+[Final Version, Radial estimate, p. 21](../../paper/PCP-for-PPAD-final.pdf#page=21) -/
 theorem raw_bound (h : Regular g) (hs : Separated g E d) (H : Scales d a τ)
     (hn : nearest (curve g E a) x p) (hx : inCube x)
     (hr : baseNorm (x-p.1) ≤ 4*τ) (hf : FarFromEndpoints g.endpoint (endpoint g E a) τ x)

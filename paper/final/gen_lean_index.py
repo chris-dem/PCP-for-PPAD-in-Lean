@@ -181,15 +181,18 @@ def main():
         require("import " + rel[:-5].replace("/", ".") in root.splitlines(), f"Missing import: {rel}")
         src = path.read_text()
         require(not re.search(r"\b(sorry|admit|axiom)\b", src), f"Check proof omissions in {rel}")
-        for name, body in re.findall(r"^structure (\w+)\b(?:(?!\n\n).)*?: Prop where\n(.*?)(?:\n\n|\Z)",
-                                     src, re.M | re.S):
-            fields.update(f"{name}.{f}" for f in re.findall(r"^  (\w+) : ", body, re.M))
         updated = rewrite(src, path, pages, by_label)
         if updated != src:
             changes[path] = updated
         for key, labels, line, kind in scan(updated, rel):
             require(key not in symbols, f"Duplicate declaration: {key}")
             symbols[key] = (rel, line, kind)
+            if kind == "structure":
+                # The declaration scanner already resolved the enclosing namespaces.
+                block = updated.split("\n", line - 1)[-1].split("\n\n", 1)[0]
+                if ": Prop where\n" in block:
+                    body = block.split(": Prop where\n", 1)[1]
+                    fields.update(f"{key}.{f}" for f in re.findall(r"^  (\w+) : ", body, re.M))
             for label in labels:
                 found[label].append(key)
     providers = {field for r in rows for field in r.get("providers", {})}
