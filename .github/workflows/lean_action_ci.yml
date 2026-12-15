@@ -22,6 +22,8 @@ jobs:
         run: lake env lean tests/Phase4.lean
       - name: Check outer group, code and correction regressions
         run: lake env lean tests/Phase5.lean
+      - name: Check certified programs and extended path regressions
+        run: lake env lean tests/Phase6.lean
       - name: Install Final Version build tools
         run: |
           sudo apt-get update
