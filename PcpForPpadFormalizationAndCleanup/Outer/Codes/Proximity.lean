@@ -67,7 +67,7 @@ lemma average (x : Grid V D U K) : (𝔼 v, S.rate x v) =
 /-- Paper: `lem:outer-repair`, `thm:outer-codes`.
 
 [Final Version, Conflict repair, p. 28](../../../paper/PCP-for-PPAD-final.pdf#page=28)
-[Final Version, Outer codes, p. 28](../../../paper/PCP-for-PPAD-final.pdf#page=28) -/
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem proximity {C l : ℝ} (hc : 0 < C) (hl : 0 ≤ l) (hb : l ≤ 1/(8*C))
     (ha : ∀ s, (S.A.step s).Contracts l) (hb' : ∀ s, (S.B.step s).Contracts l)
     (ht : ∀ s, Agreement (S.A.code s) (S.B.code s) U C)

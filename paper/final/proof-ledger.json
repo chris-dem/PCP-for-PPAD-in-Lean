@@ -396,7 +396,7 @@
   {
     "label": "lem:expansion",
     "title": "Uniform expansion",
-    "status": "partial",
+    "status": "conditional",
     "task": "5.2",
     "original": [
       "oc:expansion"
@@ -404,7 +404,7 @@
     "revised": [
       "lem:expansion"
     ],
-    "scope": "Uniform symmetric lists for both groups under the elementary gap, with balanced left and right moves. The public data generation cost remains to be assembled.",
+    "scope": "The elementary gap yields deterministic symmetric lists for both groups. The proof bounds the projective enumeration, cover and seed searches, table formation and fixed-length products.",
     "depends": [
       "lem:outer-seeds",
       "lem:outer-walsh",
@@ -412,15 +412,17 @@
       "def:cited"
     ],
     "declarations": [
+      "Outer.seed_budget",
+      "Outer.blockRun",
+      "Outer.block_spec",
       "Outer.join_bias",
-      "Outer.block_bias",
-      "Outer.product_bias",
-      "Outer.expansion",
       "Outer.lift_contracts",
       "Outer.determinant_cover",
       "Outer.elementary_expansion",
-      "Outer.projective_gap",
+      "Outer.find_cover",
       "Outer.symmetric_power",
+      "Outer.generators",
+      "Outer.expansion",
       "Outer.left_contracts",
       "Outer.relabel",
       "Outer.balanced",
@@ -430,7 +432,7 @@
   {
     "label": "thm:outer-codes",
     "title": "Outer codes",
-    "status": "partial",
+    "status": "conditional",
     "task": "5.4",
     "original": [
       "oc:local-agreement",
@@ -443,15 +445,56 @@
     "revised": [
       "thm:outer-codes"
     ],
-    "scope": "Distance, agreement, extension and repair are checked. The common construction, comparison tests and total construction cost require integration.",
+    "scope": "Under the four explicit citations the public constructor supplies common checks. The packed encoder, completeness, joint proximity and comparisons work for all finite slot tuples.",
     "depends": [
       "lem:expansion",
       "lem:outer-choice",
       "lem:outer-systematic",
-      "lem:outer-repair"
+      "lem:outer-repair",
+      "lem:outer-construction",
+      "lem:outer-testing"
     ],
     "declarations": [
-      "Outer.Square.proximity"
+      "Outer.cayleySquare",
+      "Outer.checks_distance",
+      "Outer.checks_agree",
+      "Outer.transport_commutes",
+      "Outer.encoder",
+      "Outer.compatibility",
+      "Outer.Square.duplicate_proximity",
+      "Outer.construction",
+      "Outer.exact_full",
+      "Outer.full_exact",
+      "Outer.packedEncode",
+      "Outer.packed_valid",
+      "Outer.systematic_value",
+      "Outer.packed_injective",
+      "Outer.accepted_encoding",
+      "Outer.draw",
+      "Outer.reconstruct",
+      "Outer.full_iff",
+      "Outer.Prepared",
+      "Outer.Public.Valid",
+      "Outer.outer_family",
+      "Outer.threshold_pos",
+      "Outer.Guarantees",
+      "Outer.guarantees",
+      "Outer.Public.Valid.codes",
+      "Outer.Prepared.codes",
+      "Outer.reserve",
+      "Outer.checking_family",
+      "Outer.complete_test",
+      "Outer.rate",
+      "Outer.code_proximity",
+      "Outer.check_local",
+      "Outer.Square.proximity",
+      "Outer.testCentre",
+      "Outer.testCentre_iff",
+      "Outer.testWire",
+      "Outer.testWire_iff",
+      "Outer.wireReject",
+      "Outer.wire_complete",
+      "Outer.wire_sound"
     ]
   },
   {
@@ -469,6 +512,7 @@
     "depends": [],
     "declarations": [
       "Outer.correction_confines",
+      "Outer.recover_grid",
       "uncertainty_halves"
     ]
   },
@@ -2654,13 +2698,14 @@
     "task": "5.1",
     "original": [],
     "revised": [],
-    "scope": "Charged prime triple search, transitive rotations, both coordinate systems, quasilinear order and orbit bound. The layout uses eventual ternary Goldbach.",
+    "scope": "Triple search, rotations, coordinate algorithms, table size, logarithmic padding, quasilinear order and orbit bound under eventual ternary Goldbach.",
     "depends": [
       "def:cited",
       "lem:normalize",
       "lem:charged"
     ],
     "declarations": [
+      "Outer.logarithmic",
       "Outer.Gamma",
       "Outer.coords",
       "Outer.left_move",
@@ -2672,6 +2717,15 @@
       "Outer.walsh_shift",
       "Outer.IndexGroup.order",
       "Outer.layout",
+      "Outer.generator_bits",
+      "Outer.Listing",
+      "Outer.Listing.size_eq",
+      "Outer.Listing.pgl_surjective",
+      "Outer.Listing.project_surjective",
+      "Outer.Listing.factor",
+      "Outer.Listing.points",
+      "Outer.Listing.projectiveTables",
+      "Outer.Listing.projective_budget",
       "Outer.point_count",
       "Outer.factor_count",
       "Outer.rotation",
@@ -2680,7 +2734,12 @@
       "Outer.IndexGroup.sizes",
       "Outer.tape_padding",
       "Outer.findBlocks",
-      "Outer.blocks"
+      "Outer.blocks",
+      "Outer.prime_budget",
+      "Outer.Tables",
+      "Outer.Tables.charge",
+      "Outer.Tables.operations",
+      "Outer.Tables.budget"
     ]
   },
   {
@@ -2782,7 +2841,7 @@
     "task": "5.3",
     "original": [],
     "revised": [],
-    "scope": "Prime search under the power-of-two Linnik bound, exact root and quartic extension.",
+    "scope": "Linnik supplies the prime bound. Search for the prime and primitive root, then adjoin two square roots of searched nonsquares to present the quartic field.",
     "depends": [
       "def:cited",
       "lem:charged"
@@ -2791,7 +2850,15 @@
       "Outer.findPrime",
       "Outer.prime_search",
       "Outer.root_search",
-      "Outer.quartic"
+      "Outer.quartic",
+      "Outer.FieldData",
+      "Outer.FieldData.search_spec",
+      "Outer.FieldData.extend",
+      "Outer.FieldData.tower",
+      "Outer.FieldData.order",
+      "Outer.FieldData.presentation",
+      "Outer.extensionRun",
+      "Outer.extension_budget"
     ]
   },
   {
@@ -2801,11 +2868,16 @@
     "task": "5.4",
     "original": [],
     "revised": [],
-    "scope": "Scalar and twelve matrix types, signed representation and commuting block transports.",
+    "scope": "All thirteen slot types, commuting signed permutations and componentwise parity bijectivity for arbitrary tuples.",
     "depends": [
       "lem:outer-group"
     ],
     "declarations": [
+      "Outer.slotMap",
+      "Outer.slot_commute",
+      "Outer.bundleMap",
+      "Outer.bundle_commute",
+      "Outer.bundle_laws",
       "Outer.Slot",
       "Outer.slot_count",
       "Outer.signed",
@@ -2825,7 +2897,7 @@
     "task": "5.4",
     "original": [],
     "revised": [],
-    "scope": "Selectors, determinant budgets, simultaneous specialization and charged rank search for given finite presentations.",
+    "scope": "Selectors, determinant budgets and simultaneous specialization. The charged rank search uses product listings and the standard coordinate basis.",
     "depends": [
       "lem:outer-field",
       "lem:outer-twists",
@@ -2833,11 +2905,19 @@
       "lem:outer-local"
     ],
     "declarations": [
+      "Outer.field_bits",
+      "Outer.tuple_budget",
+      "Outer.checkRun",
       "Outer.choose_checks",
       "Outer.simultaneous",
       "Outer.degree_budget",
       "Outer.parameter_count",
       "Outer.dimension_bounds",
+      "Outer.formation",
+      "Outer.Listing.smallGroup",
+      "Outer.Listing.bits",
+      "Outer.Listing.sites",
+      "Outer.Listing.basis",
       "Outer.system",
       "Outer.selector",
       "Outer.rank_iff",
@@ -2854,11 +2934,19 @@
     "task": "5.4",
     "original": [],
     "revised": [],
-    "scope": "Bijective parity systems with commuting entries give unique linear extensions, order independence and exact systematic comparisons.",
+    "scope": "Commuting extensions, exact comparisons, invariance of the actual frequency blocks and a charged restricted solve in a supplied basis.",
     "depends": [
       "lem:outer-twists"
     ],
     "declarations": [
+      "Outer.synthesis",
+      "Outer.frequency_size",
+      "Outer.frequency_left",
+      "Outer.frequency_right",
+      "Outer.orbit_solve",
+      "Outer.solve_linear",
+      "Outer.restrictedParity",
+      "Outer.restricted_bijective",
       "Outer.System",
       "Outer.System.extend",
       "Outer.System.fits",
@@ -2883,17 +2971,22 @@
     "task": "5.4",
     "original": [],
     "revised": [],
-    "scope": "Packing factors, near-code and support inequalities, canonical wire parser and repeated-control estimate.",
+    "scope": "Packing factors, near-code and support inequalities, comparisons on a common axis, canonical wire parser, repeated control and symbol width.",
     "depends": [
       "lem:mixing",
       "lem:outer-local",
       "lem:parse"
     ],
     "declarations": [
+      "Outer.Direction.line_gap",
+      "Outer.Square.rectangle",
       "Outer.wire",
       "Outer.wire_length",
       "Outer.unpack_iff",
       "Outer.repeated_control",
+      "Outer.symbol_bits",
+      "Outer.column_exact",
+      "Outer.compare_lines",
       "Outer.Axis",
       "Outer.Axis.packing",
       "Outer.Axis.near_code",
@@ -2955,13 +3048,15 @@
     "task": "5.5",
     "original": [],
     "revised": [],
-    "scope": "Containment for the actual local rule, halving, per-target completions, logarithmic recovery and sweep cost.",
+    "scope": "The concrete correcting rule, uniform cones, grid recovery and the annotated cost of all synchronous passes.",
     "depends": [
       "lem:outer-decoder",
       "lem:outer-testing",
       "lem:heavy"
     ],
     "declarations": [
+      "Outer.runCorrection",
+      "Outer.run_spec",
       "Outer.confines.iterate",
       "Outer.confines.cone",
       "Outer.cone_size",
@@ -2973,7 +3068,41 @@
       "Outer.Symbol",
       "Outer.correct",
       "Outer.correction_confines",
-      "Outer.recover"
+      "Outer.recover",
+      "Outer.exact_rows",
+      "Outer.recover_grid",
+      "Outer.component_cost"
+    ]
+  },
+  {
+    "label": "lem:outer-construction",
+    "title": "Public construction and costs",
+    "status": "conditional",
+    "task": "5.4",
+    "original": [],
+    "revised": [],
+    "scope": "One annotated constructor takes the circuit and three frequencies. Its success and polynomial cost use ternary Goldbach, the elementary gap, Linnik and the MGG bound. Public storage is polylogarithmic.",
+    "depends": [
+      "lem:outer-group",
+      "lem:expansion",
+      "lem:outer-field",
+      "lem:outer-choice",
+      "lem:outer-tensor",
+      "lem:bounds"
+    ],
+    "declarations": [
+      "Outer.Public",
+      "Outer.constructionBudget",
+      "Outer.publicRun",
+      "Outer.public_spec",
+      "Outer.Request",
+      "Outer.construct",
+      "Outer.construction",
+      "Outer.setupPolynomial",
+      "Outer.setup_eval",
+      "Outer.publicBits",
+      "Outer.public_polylog",
+      "Outer.public_storage"
     ]
   }
 ]

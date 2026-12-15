@@ -17,7 +17,9 @@ local notation "A" => (encoder g T P par x)
 
 variable (laws : (encoder g T P par x).OuterCodeLaws)
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem complete_test (y : Y) :
     (S).jointReject (information par) (packedEncode g T P par x laws y) = ∅ := by
   let w := joinFace par ((A).encode laws y)
@@ -51,7 +53,9 @@ theorem complete_test (y : Y) :
     rfl
 
 omit [Group G] [DecidableEq V] [DecidableEq D] in
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem rate [Fintype G] [Fintype U] :
     Module.finrank K (Grid G E U K) =
       4 * (Fintype.card E)^2 * Module.finrank K Y := by
@@ -62,7 +66,9 @@ variable [Nonempty V] [Nonempty D] [Fintype G]
 
 /-- Joint testing of the actual duplicated systematic code with a bound
 independent of the entry dimension.
-Paper: `thm:outer-codes`. -/
+Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem code_proximity [Nonempty (Info (V := V) par)] {l u : ℝ}
     (hp : P.Contracts u) (hu : 0 ≤ u) (hb : u < 1/10000)
     (hc : c = Fintype.card D / 16) (hm : ∀ b, FullMinors (scalarMatrix x b))

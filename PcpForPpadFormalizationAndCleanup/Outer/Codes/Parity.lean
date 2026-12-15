@@ -131,15 +131,16 @@ theorem selector [DecidableEq D] :
 
 
 section
-variable {σ Y : Type} [AddCommGroup Y] [Module K Y] [FiniteDimensional K Y]
+variable {σ Y : Type} [AddCommGroup Y] [Module K Y]
 
 /-- Auxiliary. -/
-def scalarize (L : (σ → K) →ₗ[K] Module.End K Y) :=
-  (LinearMap.toMatrixAlgEquiv (Module.finBasis K Y)).toLinearMap.comp L
+def scalarize (b : Module.Basis (Fin (Module.finrank K Y)) K Y) (L : (σ → K) →ₗ[K] Module.End K Y) :=
+  (LinearMap.toMatrixAlgEquiv b).toLinearMap.comp L
 
-lemma scalarize_iff (L : (σ → K) →ₗ[K] Module.End K Y) (x : σ → K) :
-    Function.Injective (scalarize L x).mulVec ↔ Function.Bijective (L x) := by
-  let e := LinearMap.toMatrixAlgEquiv (Module.finBasis K Y)
+lemma scalarize_iff (b : Module.Basis (Fin (Module.finrank K Y)) K Y)
+    (L : (σ → K) →ₗ[K] Module.End K Y) (x : σ → K) :
+    Function.Injective (scalarize b L x).mulVec ↔ Function.Bijective (L x) := by
+  let e := LinearMap.toMatrixAlgEquiv b
   rw [Matrix.mulVec_injective_iff_isUnit, ← Module.End.isUnit_iff]
   change IsUnit (e (L x)) ↔ _
   exact ⟨fun h => by simpa only [e.symm_apply_apply] using h.map e.symm,fun h => h.map e⟩

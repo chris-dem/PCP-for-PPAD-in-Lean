@@ -52,7 +52,9 @@ def direction (a : Bool) (P : Walk G D) (T : D → (U → K) ≃ₗ[K] (U → K)
 variable (g : D → G) (T : Bool → D → (U → K) ≃ₗ[K] (U → K))
   (L : Bool → Bool → LocalCode D K)
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 def cayleySquare (ht : ∀ i j, Function.Commute (T true i) (T false j)) : Square G D U K where
   A := direction true (leftCayley g) (T true) (L true)
   B := direction false (cayley g) (T false) (L false)
@@ -85,13 +87,17 @@ variable [Fintype V] [DecidableEq V] [Fintype D] [Nonempty V] [Nonempty D]
   (hm : ∀ b, FullMinors (scalarMatrix x b))
 
 include hp hu hc hm in
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem checks_distance (a b : Bool) :
     Separated (localChecks P x a b).valid (delta u) :=
   LocalCode.edge_distance _ _ _ hp hu (star_distance _ hc (hm _)) (star_distance _ hc (hm _))
 
 include hp hu hc hm in
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem checks_agree (hb : u < 1/10000) (a b : Bool) :
     Agreement (localChecks P x true a) (localChecks P x false b) U
       (agreementConstant (Fintype.card D) (delta u)) :=
@@ -117,7 +123,9 @@ def transportEntry (a : Bool) (g : V × D → G)
 
 variable (a : V × D → G) (t : Bool → V × D → X ≃ₗ[K] X)
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem transport_commutes (h : ∀ i j, Function.Commute (t true i) (t false j))
     (b b' : Bool) (i j : D) (v w : V) :
     Function.Commute (transportEntry true a t b i v) (transportEntry false a t b' j w) := by
@@ -134,12 +142,16 @@ variable [DecidableEq V] (P : Walk V D) (par : Tag c ↪ D) (x : Variables c D �
 def origin (P : Walk V D) (i : D) (b : Bool) :=
   if b then (P i).symm else Equiv.refl V
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 def encoder : OuterCode ({d : D // d ∉ Set.range par} × V) (Tag c × V) K (G → X) where
   A := system true (origin P) (transportEntry true a t) par x
   B := system false (origin P) (transportEntry false a t) par x
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem compatibility (h : ∀ i j, Function.Commute (t true i) (t false j)) :
     (encoder a t P par x).A.Compatible (encoder a t P par x).B := by
   intro p i q j f

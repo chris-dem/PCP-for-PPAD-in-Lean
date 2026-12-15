@@ -1,5 +1,4 @@
-import PcpForPpadFormalizationAndCleanup.Outer.Codes.Group
-import PcpForPpadFormalizationAndCleanup.Complexity.Primitives
+import PcpForPpadFormalizationAndCleanup.Outer.Codes.Enumeration
 import PcpForPpadFormalizationAndCleanup.Expanders.Spectral
 
 namespace PcpForPpad.Outer
@@ -162,7 +161,9 @@ def coverTest (t : G) : Cslib.Algorithms.Lean.TimeM ℕ Bool :=
     8 * (Fintype.card G + 1) * (Fintype.card S + 1)⟩
 
 omit [Fintype D] in
-/-- Paper: `lem:expansion`. -/
+/-- Paper: `lem:expansion`.
+
+[Final Version, Uniform expansion, p. 25](../../../paper/PCP-for-PPAD-final.pdf#page=25) -/
 theorem find_cover {m : ℕ} (e : Fin m ≃ G)
     (h : ∃ t, (∀ g, ∃ s, g = φ s ∨ g = φ s * t) ∧ ∃ s, t*t = φ s) :
     let run := Charged.search (coverTest φ) (List.ofFn e)
@@ -202,30 +203,6 @@ lemma product_eq {U B : Type} [Group U] (a : D → G) (b : B → U) :
 /-- Auxiliary. -/
 abbrev HLabel := Bool × FactorLabel × Bool × FactorLabel × FactorLabel
 
-/-- Paper: `lem:expansion`.
-
-[Final Version, Uniform expansion, p. 25](../../../paper/PCP-for-PPAD-final.pdf#page=25) -/
-theorem projective_gap (hbg : BGElementaryGap) :
-    ∃ l : ℝ, 0 ≤ l ∧ l < 1 ∧ ∀ {r} (G : IndexGroup r),
-      ∃ a : HLabel → G.H, (cayley a).Contracts l := by
-  obtain ⟨l,hl,hlt,h⟩ := elementary_expansion hbg
-  have factor (q : ℕ) [Fact q.Prime] :
-      ∃ a : FactorLabel → Factor q, (cayley a).Contracts l := by
-    classical
-    obtain ⟨_,t,_,cover,sq⟩ := find_cover Matrix.SpecialLinearGroup.toPGL
-      (Fintype.equivFin (Factor q)).symm (determinant_cover q)
-    exact ⟨factorLabels q t, lift_contracts _ _ _ hl (h q) cover sq⟩
-  refine ⟨(1+(1+l)/2)/2,by positivity,by linarith,fun {r} G => ?_⟩
-  obtain ⟨a,ha⟩ := factor G.a
-  obtain ⟨b,hb⟩ := factor G.b
-  obtain ⟨c,hc⟩ := factor G.c
-  refine ⟨productLabels a (productLabels b c), ?_⟩
-  rw [product_eq,product_eq]
-  have bc := product_contracts _ _ hb hc hl hl
-  rw [max_self] at bc
-  exact (product_contracts _ _ ha bc hl (by positivity)).mono
-    (by rw [max_eq_right (by linarith : l ≤ (1+l)/2)])
-
 /-- Auxiliary. -/
 def words (a : D → G) (n : ℕ) (u : Fin n → D) := (cayley a).power n u 1
 
@@ -241,6 +218,10 @@ lemma words_eq (a : D → G) (n : ℕ) : cayley (words a n) = (cayley a).power n
     rw [← ih _ (cayley a _ 1),← ih _ (cayley a _ x)]
     simp [cayley,mul_assoc]
 
+/-- Auxiliary. -/
+def pairWords (a : D → G) (n : ℕ) (i : (Fin n → D) × (Fin n → D)) :=
+  words a n i.1 * (words a n i.2)⁻¹
+
 /-- Pair a word with an independently reversed word. Swapping the two
 indices inverts the label, even with repetitions.
 Paper: `lem:expansion`.
@@ -248,17 +229,18 @@ Paper: `lem:expansion`.
 [Final Version, Uniform expansion, p. 25](../../../paper/PCP-for-PPAD-final.pdf#page=25) -/
 theorem symmetric_power [Nonempty D] (a : D → G) {l : ℝ} (hl : 0 ≤ l)
     (h : (cayley a).Contracts l) (n : ℕ) :
-    ∃ b : (Fin n → D) × (Fin n → D) → G,
-      (∀ i, b i.swap = (b i)⁻¹) ∧ (cayley b).Contracts (l^n) := by
+    let b := pairWords a n
+    (∀ i, b i.swap = (b i)⁻¹) ∧ (cayley b).Contracts (l^n) := by
   let w := words a n
   let b := fun i : (Fin n → D) × (Fin n → D) => w i.1 * (w i.2)⁻¹
-  refine ⟨b,by simp [b],fun f hf => ?_⟩
+  refine ⟨by simp [pairWords],fun f hf => ?_⟩
   have he : (cayley b).avg f = (cayley w).avg ((cayley w).back.avg f) := by
     funext x
     unfold avg
     rw [expect_pair]
     simp [b,cayley,back,mul_assoc]
   have hw : (cayley w).Contracts (l^n) := by rw [show w = words a n from rfl,words_eq]; exact h.power hl _
+  change ‖vec ((cayley b).avg f)‖ ≤ _
   rw [he]
   exact (hw _ (((cayley w).back.stationary _).trans hf)).trans
     (mul_le_mul_of_nonneg_left ((cayley w).back.nonexpansive _) (by positivity))

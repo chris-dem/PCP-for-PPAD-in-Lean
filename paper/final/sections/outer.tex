@@ -39,7 +39,7 @@ polynomial factors.
 
 We replace the entropy bound by a finite weighted count. Take 96 independent
 uniform seeds. Each translated window gives $96k$ independent bits. If $w$
-count the occurrences of one specified bit, the mean of $2^{24k-w}$ is
+counts the occurrences of one specified bit, the mean of $2^{24k-w}$ is
 $2^{24k}(3/4)^{96k}\le128^{-k}$. Average over translates. The inequality
 $2^z\ge1+z/2$ for integral $z$ shows that mean count at most $24k$ costs
 at least one unit of this weight. The sum for both bits and all nonzero
@@ -173,7 +173,7 @@ slot type. Its degree is bounded by
 for sufficiently large $r$, since a matrix entry space has dimension
 $|H|^2$ and $|\Gamma|=2^r|H|$. All fixed cutoffs can be absorbed into
 $C$. The polynomial zero count gives a simultaneous specialization.
-For fixed orderings and bases, scan the tuples and test injectivity by
+In the product order, scan the tuples and test injectivity by
 solving for a kernel vector with one specified coordinate equal to one,
 trying every coordinate. Normalization of a nonzero vector proves the test.
 
@@ -231,12 +231,14 @@ This removes the need to trace a separate chain for each conflict.
 If the packed rejection $\theta<1/(64C_0d)$ then $\mu\le4\theta$
 forces $\mu=0$. The packed edit bound is $4(1+4d)\theta$.
 
-\result{thm:outer-codes}{Scope of the square-code result.}
-The repair theorem applies to a square with the stated compatibility,
-agreement and spectral properties. Systematic extension requires bijective
-parity and commuting entries. The identification of these presentations
-for all slot types and the uniform cost of building their public data
-are separate obligations in the ledger.
+For the duplication test, compare the selected columns on both ends of
+the first matching, and the selected rows on both ends of the second.
+If two columns differ, distance forces a $\delta$ fraction of differing
+entries. The edge equations propagate these discrepancies to opposite
+parts. The same four-part bound as in the one-axis test gives a packed
+failure fraction at least $(\delta-\lambda)/4$. Edits affect this test only
+at the edited sites. Therefore the exact repair passes duplication when
+$(1+4(1+4d))\theta<(\delta-\lambda)/4$.
 
 \result{lem:outer-decoder}{Decoding whole rows.}
 Parse the fixed-width symbol by recovering its alphabet index and checking
@@ -259,3 +261,108 @@ rounds the remaining set is empty. At depth $j$ each target has at most
 $(2d)^j$ reads. Consistent values on repeated addresses extend to a global
 completion for that target alone. Different targets may use different
 completions. Each global pass charges one local call per site.
+
+\clearpage
+\subsection{The interface for the outer program}
+\result{thm:outer-codes}{From public parameters to a packed code.}
+The family theorem takes eventual ternary Goldbach, the elementary
+Bourgain--Gamburd gap, the power-of-two Linnik bound and the MGG
+numerical radius as explicit arguments. It fixes the base power $t$,
+modulus $s$, padding $C$ and spectral target before reading the circuit.
+For each input it supplies the prime blocks, evaluation field, root and
+balanced moves. After fixing the three distinguished frequencies we choose
+one tuple of scalar checks. The determinant test covers every finite
+tuple of slots because evaluation at a component intertwines the bundled
+parity map with that component's parity map. Componentwise injectivity
+implies bijectivity in finite dimension. This includes the empty tuple.
+
+To connect the two presentations of the code, reorder the disjoint sum
+of systematic and parity coordinates by the originating vertex and label.
+At a check vertex $v$, the sum over origins collapses to $v$ or to
+$P_i^{-1}v$, depending on the end. Thus the eliminated equations are exactly
+the two star checks on each of the two parts of an axis. The other axis
+preserves them because its translation and twist act linearly on a whole
+line. Restoring the matching edges from part $(0,0)$ gives a full table
+at all four parts. Conversely the edge equations recover this table from
+its first part. The resulting linear encoder is injective. For a payload of
+dimension $m$ at one site, the packed dimension is $4d^2|\Gamma|m$,
+giving rate $1/(4d^2)$ for positive $m$.
+
+With $K_0=4(1+4d)$ take
+\[
+ \theta_{\rm out}=\tfrac12\min\left\{(64 C_0 d)^{-1},
+                 \frac{\delta-\lambda}{4(1+K_0)}\right\}.
+\]
+Exact encodings pass all tests. The joint test on data of rejection
+$\theta\le\theta_{\rm out}$ gives distance at most $K_0\theta$ to an
+encoding by repair, duplication and uniqueness. The Boolean test agrees
+with the rejection predicate at every site. If control and padding are
+included, add at most $(1+1/(1-\lambda))\theta$ for malformed symbols
+and control edits. The packed rows of an encoding satisfy the first-axis
+constraints required by the correction theorem.
+
+\textbf{Local dimensions and costs.}
+In body coordinates a frequency block is the image of the sum
+$\sum_{u\in H}\chi_{u\nu}(x) f_u(v)$, with group coordinate $v$.
+A left move absorbs a scalar into each coefficient. A right move
+reindexes $u$ and changes the coefficients. Linear twists preserve both
+descriptions. Even counting repeated frequencies, the restricted parity
+operator has dimension at most $q|H|^4$. It is bijective and the scalar
+solver computes its inverse in any supplied basis.
+
+The same search supplies all of the matrices used here. In particular
+the constants, moves and checks in this proof are those returned by the
+\hyperref[lem:outer-construction]{public construction}. The three frequencies
+may depend on the input. The polynomial bound is uniform over their values.
+
+\clearpage
+\subsection{Building the public data}
+\result{lem:outer-construction}{One constructor and its cost.}
+A request consists of the circuit and three strings of $r$ bits. First
+compute $r$ and run the two prime searches. Their answers determine the
+group and field types for all later steps. The existence proofs above
+exclude the failure branch. With $C,A,B$ fixed before the request, use
+the bounds
+\[
+ R=12\cdot2^{C+2}N,\qquad 2^r\le R,\qquad
+ p\le A(2^r)^B\le U=A R^B,\qquad |J|\le Q=U^4.
+\]
+We describe the terms of the polynomial in the Lean cost annotation.
+
+\textbf{Group and generators.}
+On each prime block, enumerate two-vectors and two-by-two matrices in
+residue order. Send zero or singular inputs to fixed defaults, take
+projective classes and remove duplicates. Testing equality by scanning
+scalars suffices. The resulting orders specify the scans for the coset
+representative and for the 96 seeds. The rotation enters only the proof
+that the seed search succeeds. The number of trials is at most $R^{96}$
+per block. Each trial costs at most $96R^9R(R+1)^2$ for the integer
+bias tests. The lengths and numbers of generator words are constant.
+After building the three tables for multiplication, inversion and the
+permutation action, compute each word by table lookups and bit additions.
+
+\textbf{Field and checks.}
+Test powers up to $2^r$ for each candidate root. In an odd finite field
+there is a nonsquare. Scan for the first one by comparing each candidate
+with all squares. Adjoin its square root, enumerate the resulting ordered
+pairs and repeat. These two scans use at most $p^2+p^4$ comparisons.
+This gives a four-coordinate presentation of $J$. A field isomorphism
+identifies this presentation with the abstract field used in the proof.
+
+Order all remaining indices by sums and products of the preceding lists.
+Reserve the initial $4c$ base labels and use elementary coordinate vectors
+indexed by tag, base vertex, group site and entry. For each of at most
+$Q^{8cd_0}$ tuples, form the scalarized matrices and make
+$8\binom{d_0}{c}+26$ rank tests. Each dimension is below $Q$. For a
+matrix of size $a$, test the kernel with $a$ scalar solves of $a+1$
+equations in $a$ unknowns. Dense coordinate formation and these solves
+cost a polynomial in $R,Q$. The proof sums all charges, including an
+input scan, and exhibits a polynomial in $N$ for the complete call.
+
+\textbf{Public storage.}
+For $h'=|H|$ the three lookup tables have $h'^2+h'+h'r$ cells.
+One generator needs at most $r+r^9+2$ bits. Field entries need at most
+$4(A+rB)+2$ bits each. Adding the primes, frequencies, field parameters
+and $8cd_0$ coefficients still gives a polynomial in $r=O(\log N)$.
+These bounds concern annotated algorithms. Phase 11 relates their charges
+to machine steps.

@@ -15,7 +15,9 @@ local notation "Y" => (G → U → K)
 local notation "S" => (cayleySquare g T (localChecks P x) ht)
 local notation "A" => (encoder g T P par x)
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem exact_full (z : Grid G E U K) (hz : (S).Exact z) :
     (A).Full (splitFace par (face z)) := by
   apply (full_iff ..).mpr
@@ -34,7 +36,9 @@ theorem exact_full (z : Grid G E U K) (hz : (S).Exact z) :
     · exact (loc (2,k)).2 j
     · exact (loc (0,k)).2 j
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem full_exact (w : E → E → Y) (hw : (A).Full (splitFace par w)) :
     (S).Exact (draw g T w) := by
   have h := (full_iff ..).mp hw
@@ -61,7 +65,9 @@ def information : Set E := Set.range fun i : Info (V := V) par => position par (
 variable (laws : (encoder g T P par x).OuterCodeLaws)
 
 /-- The packed encoder at all four parts with the matching edges restored.
-Paper: `thm:outer-codes`. -/
+Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 def packedEncode (laws : (A).OuterCodeLaws) : Y →ₗ[K] Grid G E U K where
   toFun y := draw g T (joinFace par ((A).encode laws y))
   map_add' y z := by
@@ -71,7 +77,9 @@ def packedEncode (laws : (A).OuterCodeLaws) : Y →ₗ[K] Grid G E U K where
     funext v i j
     simp [draw,joinFace]
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem packed_valid (y : Y) : (S).Exact (packedEncode g T P par x laws y) := by
   apply full_exact
   have he : splitFace par (joinFace par ((A).encode laws y)) = (A).encode laws y := by
@@ -79,7 +87,9 @@ theorem packed_valid (y : Y) : (S).Exact (packedEncode g T P par x laws y) := by
   rw [he]
   exact (A).full laws (fun _ _ => y)
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem systematic_value (y : Y) (i j : Info (V := V) par) (k : G) :
     packedEncode g T P par x laws y (0,k) (position par (.inl i)) (position par (.inl j)) =
       y k := by
@@ -88,7 +98,9 @@ theorem systematic_value (y : Y) (i j : Info (V := V) par) (k : G) :
   rw [Equiv.symm_apply_apply,Equiv.symm_apply_apply]
   rfl
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem packed_injective [Nonempty (Info (V := V) par)] :
     Function.Injective (packedEncode g T P par x laws) := by
   obtain ⟨i⟩ := ‹Nonempty (Info (V := V) par)›
@@ -96,7 +108,9 @@ theorem packed_injective [Nonempty (Info (V := V) par)] :
   funext k
   rw [← systematic_value g T P par x laws y i i,← systematic_value g T P par x laws z i i,h]
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem accepted_encoding [Nonempty (Info (V := V) par)] (z : Grid G E U K)
     (hz : (S).Exact z) (hc : (S).duplicateErrors (information par) z = ∅) :
     ∃ y, packedEncode g T P par x laws y = z := by

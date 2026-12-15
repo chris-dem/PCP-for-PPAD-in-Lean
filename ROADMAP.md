@@ -8,9 +8,9 @@
 
 **Goal.** Prove [Theorem 2.7](paper/PCP-for-PPAD-readable.pdf#page=9) end to end in Lean, including the actual deterministic algorithms and their runtime. Then finish the applications and extensions. Change the proof wherever necessary, preserve the mathematical conclusion and explain each change in the Final Version.
 
-**Current position.** Phases 0–4 are complete at their stated interfaces. The [encoded paths and field](paper/PCP-for-PPAD-final.pdf#page=19) work for every regular graph with separated binary encodings. The [estimator](paper/PCP-for-PPAD-final.pdf#page=23) assumes the stated local access and sampling guarantees. [Replica expansion](paper/PCP-for-PPAD-final.pdf#page=17) uses the explicit MGG hypothesis. The [walk sampler](paper/PCP-for-PPAD-final.pdf#page=18) gives confidence averaged over starting sites for any walk with the stated contraction. [The transcript graph](PcpForPpadFormalizationAndCleanup/Macrograph/Interface.lean) proves revised Lemma 7.6 for promised inputs of positive width. Its source, actual successor, local rules, validity test, decoder and size bounds are verified in Lean. The polynomial bounds refer to the annotated programs. [Conditional assembly](PcpForPpadFormalizationAndCleanup/Assembly/Conditional.lean) still requires the other construction laws and `BrouwerCube`. See [the complete macrograph proof](paper/PCP-for-PPAD-final.pdf#page=15) and the [proof ledger](paper/final/proof-ledger.json).
+**Current position.** Phases 0–5 are complete at their stated interfaces. The [public constructor](PcpForPpadFormalizationAndCleanup/Outer/Codes/Constructor.lean) and [packed guarantees](PcpForPpadFormalizationAndCleanup/Outer/Codes/Interface.lean) supply the outer codes under the four explicit Phase 5 citations. The [encoded paths and field](paper/PCP-for-PPAD-final.pdf#page=19) work for every regular graph with separated binary encodings. The [estimator](paper/PCP-for-PPAD-final.pdf#page=23) assumes the stated local access and sampling guarantees. [Replica expansion](paper/PCP-for-PPAD-final.pdf#page=17) uses the explicit MGG hypothesis. The [walk sampler](paper/PCP-for-PPAD-final.pdf#page=18) gives confidence averaged over starting sites for any walk with the stated contraction. [The transcript graph](PcpForPpadFormalizationAndCleanup/Macrograph/Interface.lean) proves revised Lemma 7.6 for promised inputs of positive width. Its source, actual successor, local rules, validity test, decoder and size bounds are verified in Lean. The polynomial bounds refer to the annotated programs. [Conditional assembly](PcpForPpadFormalizationAndCleanup/Assembly/Conditional.lean) still requires the other construction laws and `BrouwerCube`. See [the complete macrograph proof](paper/PCP-for-PPAD-final.pdf#page=15) and the [proof ledger](paper/final/proof-ledger.json).
 
-**Next increment.** Start 5.1 with the three prime blocks, projective actions and semidirect product for the outer code. The machine work in 11.6 can proceed independently from the verified delimiter test.
+**Next increment.** Begin 6.1 with certified full-slot operations on the output of `Outer.construct`. Use `Public.Valid.codes` to specialize the checks to any slot tuple. The restricted solves and common-axis tests are available for the program proofs. The machine work in 11.6 can proceed independently from the verified delimiter test.
 
 | Milestone | Evidence required | Status |
 |---|---|---|
@@ -161,7 +161,7 @@ At the end of Phase 2 the library had 137 theorems and 127 lemmas. Separate labe
 
 **Exit.** The concrete operator supplies the spectral premises of `coarse_sync_lt` and the decoding chain. Only the MGG bound remains external for that operator.
 
-**Evidence.** [Labelled averaging](PcpForPpadFormalizationAndCleanup/Expanders/Averaging.lean) preserves uniform measure and coordinate intervals. The [spectral proofs](PcpForPpadFormalizationAndCleanup/Expanders/Spectral.lean) cover half-lazy steps, powers and products. One [variance estimate](PcpForPpadFormalizationAndCleanup/Expanders/Mixing.lean) gives outer halving and inner contraction by a factor of sixteen. Tasks 5.5 and 8.3 must still prove containment of the actual decoding errors.
+**Evidence.** [Labelled averaging](PcpForPpadFormalizationAndCleanup/Expanders/Averaging.lean) preserves uniform measure and coordinate intervals. The [spectral proofs](PcpForPpadFormalizationAndCleanup/Expanders/Spectral.lean) cover half-lazy steps, powers and products. One [variance estimate](PcpForPpadFormalizationAndCleanup/Expanders/Mixing.lean) gives outer halving and inner contraction by a factor of sixteen. The [outer decoder](PcpForPpadFormalizationAndCleanup/Outer/Codes/Correction.lean) proves containment in 5.5. The inner case belongs to 8.3.
 
 [`replica_mixing` and `layout_mixing`](PcpForPpadFormalizationAndCleanup/Expanders/Replica.lean) give the gap on the two-dimensional modular array and on a square finite layout. The [regressions](tests/Phase3.lean) instantiate `coarse_sync_lt` with that operator. The only external input is `MGGNumericalRadius`, due in 12.2.
 
@@ -203,13 +203,19 @@ At the end of Phase 3 the library has 183 theorems and 174 lemmas. The two facto
 
 **Read** [original §3](paper/original/latex/sections/03-outer-codes.tex) and [revised §8](paper/latex/sec-outer.tex). **Build** `Outer/Codes/` using 2–3.
 
-- [ ] **5.1** Construct the three prime blocks, projective actions and semidirect product `Γ`. Prove quasilinear group order and polylogarithmic Fourier orbit sizes for every input size.
-- [ ] **5.2** Prove translation seed existence, deterministic search bounds and uniform expansion, including the passage from the elementary subgroup to the projective product.
-- [ ] **5.3** Construct the outer field, roots of unity and scalar checking matrices. Prove local distance and tensor agreement for joint vector supports.
-- [ ] **5.4** Construct commuting twists and simultaneous systematic extensions. Prove full-code proximity, one-axis distance, exact comparisons and near-code estimates.
-- [ ] **5.5** Build the local corrector. Use the spectral estimate from 3.2 and prove that the local decoder confines all errors to the neighborhoods determined by corrupted positions.
+- [x] **5.1** Construct the three prime blocks, projective actions and semidirect product `Γ`. Prove quasilinear group order and polylogarithmic Fourier orbit sizes for every input size.
+- [x] **5.2** Prove translation seed existence, deterministic search bounds and uniform expansion, including the passage from the elementary subgroup to the projective product.
+- [x] **5.3** Construct the outer field, roots of unity and scalar checking matrices. Prove local distance and tensor agreement for joint vector supports.
+- [x] **5.4** Construct commuting twists and simultaneous systematic extensions. Prove full-code proximity, one-axis distance, exact comparisons and near-code estimates.
+- [x] **5.5** Build the local corrector. Use the spectral estimate from 3.2 and prove that the local decoder confines all errors to the neighborhoods determined by corrupted positions.
 
 **Exit.** Prove Theorem 8.3 and Lemma 8.4 with deterministic constructions. Initially isolate Goldbach, Linnik, Bourgain–Gamburd and MGG in the relevant lemmas.
+
+**Evidence.** [The Final Version](paper/PCP-for-PPAD-final.pdf#page=24) covers the projective action, the finite window count replacing entropy and the two approximate projections. [Uniform choices](PcpForPpadFormalizationAndCleanup/Outer/Codes/Uniform.lean) fix the base degree before the agreement constant and Cayley degree. [Simultaneous search](PcpForPpadFormalizationAndCleanup/Outer/Codes/Choice.lean) uses selector specializations, then tests all required minors and the 26 parity systems. [The packed encoder](PcpForPpadFormalizationAndCleanup/Outer/Codes/Packed.lean) has perfect completeness and joint proximity. [Restricted parity](PcpForPpadFormalizationAndCleanup/Outer/Codes/Restricted.lean) exposes the solve on one frequency block. [Correction](PcpForPpadFormalizationAndCleanup/Outer/Codes/Recovery.lean) works on all packed rows and repeated control with independently completed cones.
+
+**Construction and costs.** [The constructor](PcpForPpadFormalizationAndCleanup/Outer/Codes/Constructor.lean) accepts a circuit and three binary frequencies. It searches for the block primes, field and root, builds [both generator lists](PcpForPpadFormalizationAndCleanup/Outer/Codes/Generators.lean) and uses [product orders and coordinate bases](PcpForPpadFormalizationAndCleanup/Outer/Codes/Orders.lean) to test the checking matrices. [The cost polynomial and public storage bound](PcpForPpadFormalizationAndCleanup/Outer/Codes/Polynomial.lean) are detailed on [page 30](paper/PCP-for-PPAD-final.pdf#page=30). The [synchronous program](PcpForPpadFormalizationAndCleanup/Outer/Codes/Budgets.lean) charges all local decoding passes. Phase 11 connects these annotations to machine steps. Phase 12 discharges the four mathematical hypotheses.
+
+**Size review.** Phase 5 adds 7,293 library lines and 586 declarations across 60 modules, including 177 theorems and 85 lemmas. The cumulative totals are 18,814 lines and 1,601 declarations. One direction proof handles both axes by transposition. The [regressions](tests/Phase5.lean) include repeated primes and labels, singular checks, mixed slots, malformed padding, rejection and strict decoding boundaries.
 
 ### Phase 6 · Certified programs and local evolution · 45–56
 
@@ -370,6 +376,7 @@ lake env lean tests/Phase0.lean
 lake env lean tests/Phases12.lean
 lake env lean tests/Phase3.lean
 lake env lean tests/Phase4.lean
+lake env lean tests/Phase5.lean
 paper/final/build.sh --check
 git diff --check
 ```

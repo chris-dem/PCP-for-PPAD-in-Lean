@@ -26,7 +26,9 @@ variable [Fintype V] [Nonempty V] [Nonempty D]
 
 /-- At the two ends of a systematic line, compare all columns in the
 selected set. The cost of the gap is independent of the number compared.
-Paper: `lem:outer-testing`. -/
+Paper: `lem:outer-testing`.
+
+[Final Version, Packed comparisons, p. 27](../../../paper/PCP-for-PPAD-final.pdf#page=27) -/
 theorem line_gap (hp : ∀ s, (A.step s).Contracts l) (hl : 0 ≤ l)
     (hd : ∀ s, Separated (A.code s).valid δ) (J : Set D)
     {x : Grid V D U K} (hx : A.Valid x) (h : (A.mismatch J x).Nonempty) :
@@ -95,7 +97,9 @@ lemma unchanged {x y : Grid V D U K} {v : V} (he : ∀ s, x (s,v) = y (s,v))
   · exact Or.inr ⟨s,by simpa only [Direction.lineError,Set.mem_ofPred,transposed,he] using hs⟩
 
 omit [Fintype D] in
-/-- Paper: `lem:outer-testing`. -/
+/-- Paper: `lem:outer-testing`.
+
+[Final Version, Packed comparisons, p. 27](../../../paper/PCP-for-PPAD-final.pdf#page=27) -/
 theorem rectangle {x : Grid V D U K} (hx : S.duplicateErrors J x = ∅)
     (i j k t : D) (hi : i ∈ J) (hj : j ∈ J) (hk : k ∈ J) (ht : t ∈ J) (v : V) :
     x (0,v) i j = x (0,v) k t := by
@@ -110,7 +114,9 @@ variable [Fintype V] [Nonempty V] [Nonempty D]
 
 /-- A repaired exact table that still fails a duplication test must fail
 on a positive fraction of packed centres, even for a single bad line.
-Paper: `thm:outer-codes`. -/
+Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem duplicate_proximity (hc : 0 < C) (hl : 0 ≤ l) (hb : l ≤ 1/(8*C))
     (ha : ∀ s, (S.A.step s).Contracts l) (hb' : ∀ s, (S.B.step s).Contracts l)
     (ht : ∀ s, Agreement (S.A.code s) (S.B.code s) U C)

@@ -22,7 +22,9 @@ def rowsOf (z : Grid G D U K) : Packed G D (D × U → K) :=
 
 variable [Fintype D]
 
-/-- Paper: `lem:outer-correction`. -/
+/-- Paper: `lem:outer-correction`.
+
+[Final Version, Synchronous correction, p. 28](../../../paper/PCP-for-PPAD-final.pdf#page=28) -/
 theorem exact_rows (z : Grid G D U K) (hz : (cayleySquare g T L ht).Exact z) :
     (checkedAxis (leftCayley g) (rowTwist (T true)) (L true)).Exact (rowsOf z) := by
   have ha := (Square.directions _ hz).1
@@ -39,7 +41,10 @@ variable [Fintype G] [Nonempty D] [DecidableEq K] [Fintype U]
 
 /-- Apply the synchronous algorithm to packed matrix rows including a
 repeated string of control bits, allowing arbitrary malformed input.
-Paper: `lem:outer-correction`, `lem:outer-uncertainty`. -/
+Paper: `lem:outer-correction`, `lem:outer-uncertainty`.
+
+[Final Version, Synchronous correction, p. 28](../../../paper/PCP-for-PPAD-final.pdf#page=28)
+[Final Version, Uncertainty shrinkage, p. 4](../../../paper/PCP-for-PPAD-final.pdf#page=4) -/
 theorem recover_grid {l δ : ℝ} (hd : 0 < δ) (hu : δ ≤ 1) (hl : 0 ≤ l)
     (hb : l ≤ δ/16) (hp : (cayley g).Contracts l)
     (hL : ∀ b, Separated (L true b).valid δ)
@@ -60,7 +65,9 @@ def decodeCharge (n B r u : ℕ) :=
   2^n * (u * solveCharge n B r + (u+1)*(n+1)*(r+1)*(B+1)*8 + 1)
 
 omit [Fintype D] [Nonempty D] [Fintype G] in
-/-- Paper: `lem:outer-correction`. -/
+/-- Paper: `lem:outer-correction`.
+
+[Final Version, Synchronous correction, p. 28](../../../paper/PCP-for-PPAD-final.pdf#page=28) -/
 theorem component_cost (M : LocalCode D K) (k : ℕ) (x : D → U → K) :
     (∑ T ∈ (LocalCode.retained n k).toFinset, ∑ i : U,
       (Charged.solve B (M.equations e T (fun j => x j i))).time) ≤

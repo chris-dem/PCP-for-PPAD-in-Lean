@@ -12,7 +12,9 @@ variable (g : (V × D) → G) (T : Bool → (V × D) → (U → K) ≃ₗ[K] (U 
 /-- Auxiliary. -/
 def layerMap (a b : Bool) (i : (V × D)) := transportEntry a g T b i.2 i.1
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 def draw (w : (V × D) → (V × D) → (G → U → K)) : Grid G (V × D) U K := fun v i j =>
   layerMap g T true (low true v.1) i (layerMap g T false (low false v.1) j (w i j)) v.2
 
@@ -56,7 +58,9 @@ lemma draw_edges (w : (V × D) → (V × D) → (G → U → K)) (v : Part × G)
 
 variable [Fintype V] [Fintype D]
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem reconstruct (z : Grid G (V × D) U K) (hz : (cayleySquare g T L ht).Exact z) :
     draw g T (face z) = z := by
   obtain ⟨ha,hb⟩ := Square.directions _ hz
@@ -95,7 +99,9 @@ def layers (w : (V × D) → (V × D) → (G → U → K)) :=
   (∀ j b k, (localChecks P x true b).joint
     fun i => layerMap g T true b i (w i j) k)
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem full_iff (w : (V × D) → (V × D) → (G → U → K)) :
     (encoder g T P par x).Full (splitFace par w) ↔ layers g T P x w := by
   have a (j : (V × D)) := check_local par P x (transportEntry true g T) true (fun i => w i j)

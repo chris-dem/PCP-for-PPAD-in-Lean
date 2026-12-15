@@ -13,7 +13,9 @@ def columnAt (x : Grid V D U K) (j : D) : Packed V D (U → K) :=
 
 variable [Fintype D]
 
-/-- Paper: `lem:outer-testing`. -/
+/-- Paper: `lem:outer-testing`.
+
+[Final Version, Packed comparisons, p. 27](../../../paper/PCP-for-PPAD-final.pdf#page=27) -/
 theorem column_exact (x : Grid V D U K)
     (h : (direction true (leftCayley g) t L).Valid x) (j : D) :
     (checkedAxis (leftCayley g) (fun i => (t i).toEquiv) L).Exact (columnAt x j) := by
@@ -38,7 +40,9 @@ variable [Fintype V] [Nonempty D] {l δ : ℝ}
 
 /-- The two tables can have unrelated second axes. Comparing one whole
 first-axis line already detects disagreement on its systematic data.
-Paper: `lem:outer-testing`. -/
+Paper: `lem:outer-testing`.
+
+[Final Version, Packed comparisons, p. 27](../../../paper/PCP-for-PPAD-final.pdf#page=27) -/
 theorem compare_lines (hp : (cayley g).Contracts l) (hl : 0 ≤ l)
     (hd : ∀ b, Separated (L b).valid δ)
     (x y : Grid V D U K)

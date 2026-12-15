@@ -55,7 +55,9 @@ lemma check_value (a b s : Bool) (v : V) (r : Fin c)
 
 /-- After eliminating the matching edges, the scalar equations are
 exactly the two sets of star checks at every site and part.
-Paper: `thm:outer-codes`. -/
+Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem check_local (a : Bool) (y : V × D → G → U → K) :
     (system a (origin P) τ par x).check (y ∘ position par) = 0 ↔
       ∀ b k, (localChecks P x a b).joint

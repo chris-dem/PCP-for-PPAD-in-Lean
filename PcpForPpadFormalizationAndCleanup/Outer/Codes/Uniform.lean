@@ -1,4 +1,4 @@
-import PcpForPpadFormalizationAndCleanup.Outer.Codes.Cayley
+import PcpForPpadFormalizationAndCleanup.Outer.Codes.Generators
 import PcpForPpadFormalizationAndCleanup.Outer.Codes.Tensor
 import PcpForPpadFormalizationAndCleanup.Outer.Codes.Determinants
 
@@ -42,48 +42,54 @@ abbrev BaseLabel (t : ℕ) := Fin t → Bool × Fin 8
 
 [Final Version, Uniform expansion, p. 25](../../../paper/PCP-for-PPAD-final.pdf#page=25) -/
 theorem balanced [Nonempty D] {a : D → G} (h : (cayley a).Contracts l)
-    (s t : ℕ) [NeZero s] (hs : s = Fintype.card D) :
-    ∃ e : Torus s × BaseLabel t ≃ D × (ZMod s × BaseLabel t),
+    {s t : ℕ} [NeZero s] (e : Torus s × BaseLabel t ≃ D × (ZMod s × BaseLabel t)) :
       let b := fun i => a (e i).1
       (cayley b).Contracts l ∧ (leftCayley b).Contracts l := by
-  let e := Fintype.equivOfCardEq (α := Torus s × BaseLabel t)
-    (β := D × (ZMod s × BaseLabel t)) (by simp [Torus,ZMod.card,← hs,mul_assoc])
   let a' := fun i : D × (ZMod s × BaseLabel t) => a i.1
   have h' : (cayley a').Contracts l := by
     intro f hf
     change ‖vec (((cayley a).copies (ZMod s × BaseLabel t)).avg f)‖ ≤ _
     rw [copies_avg]
     exact h f hf
-  exact ⟨e,relabel h' e,left_contracts (relabel h' e)⟩
+  exact ⟨relabel h' e,left_contracts (relabel h' e)⟩
+
 
 /-- Auxiliary. -/
-abbrev pairedFintype (Y : Type) [Fintype Y] (n : ℕ) : Fintype (Paired Y n) := inferInstance
+abbrev Repetition (s t k n : ℕ) :=
+  Torus s × BaseLabel t ≃ Paired (OuterLabel k) n × (ZMod s × BaseLabel t)
+
+/-- Auxiliary. -/
+def repeatLabels {r s t k n : ℕ} (e : Repetition s t k n) (m : ℕ) (L : IndexGroup r)
+    (i : Torus s × BaseLabel t) := (generators L k n m).ret.2 (e i).1
+
 /-- All degrees are fixed before the input size and the field are chosen.
 Paper: `lem:expansion`.
 
 [Final Version, Uniform expansion, p. 25](../../../paper/PCP-for-PPAD-final.pdf#page=25) -/
 theorem uniform (bg : BGElementaryGap) (mg : MGGNumericalRadius) :
-    ∃ (p : OuterParams) (t s : ℕ) (_ : NeZero s), p.d₀ = 16^t ∧
+    ∃ (p : OuterParams) (t s : ℕ) (_ : NeZero s) (k n m : ℕ) (e : Repetition s t k n), p.d₀ = 16^t ∧
       p.agreement = agreementConstant p.d₀ (delta p.l₀) ∧
       ((mgg s).half.power t).Contracts p.l₀ ∧
       Fintype.card (Torus s × BaseLabel t) = p.d₀ * s^2 ∧
-      ∀ {r : ℕ} (L : IndexGroup r) [DecidableEq L.Bit],
-        ∃ a : Torus s × BaseLabel t → Gamma L.perm,
-          (cayley a).Contracts p.spectral ∧ (leftCayley a).Contracts p.spectral := by
+      ∀ {r M : ℕ} (L : IndexGroup r) [DecidableEq L.Bit], 2^r ≤ M →
+        (generators L k n m).time ≤ walkBudget k n m M ∧
+        (cayley (repeatLabels e m L)).Contracts p.spectral ∧
+        (leftCayley (repeatLabels e m L)).Contracts p.spectral := by
   obtain ⟨t,ht,u,hu,hb,hd,h⟩ := base_walk mg
   let C := agreementConstant (16^t) (delta u)
   have hc : 0 < C := by unfold C agreementConstant; positivity
   let l := min (1/(8*C)) (delta u/16)
   have hl : 0 < l := by unfold l; positivity
   let p : OuterParams := ⟨16^t,by omega,u,⟨hu,hb⟩,C,hc,l,hl,le_rfl⟩
-  obtain ⟨k,n,_,gap⟩ := expansion bg hl
+  obtain ⟨k,n,m,gap⟩ := expansion bg hl
   let _ := pairedFintype (OuterLabel k) n
   let s := Fintype.card (Paired (OuterLabel k) n)
   have hs : NeZero s := ⟨Fintype.card_pos.ne'⟩
-  refine ⟨p,t,s,hs,rfl,rfl,(h s).1,(h s).2,fun {r} L _ => ?_⟩
-  obtain ⟨a,_,ha⟩ := (gap L).2
-  obtain ⟨e,he⟩ := balanced ha s t rfl
-  exact ⟨_,he⟩
+  let e : Repetition s t k n := Fintype.equivOfCardEq
+    (by simp [Torus,ZMod.card,s,mul_assoc])
+  refine ⟨p,t,s,hs,k,n,m,e,rfl,rfl,(h s).1,(h s).2,fun {r M} L _ hM => ?_⟩
+  obtain ⟨time,_,_,ha⟩ := gap L hM
+  exact ⟨time,balanced ha e⟩
 
 /-- A single padding cutoff works for every group and every slot type.
 Paper: `lem:outer-choice`.

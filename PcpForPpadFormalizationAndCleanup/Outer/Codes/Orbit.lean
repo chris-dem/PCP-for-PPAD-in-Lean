@@ -10,7 +10,9 @@ variable {H I X : Type} [Group H] [Fintype I] [Fintype H]
 
 /-- Indexing by group elements permits repeated frequencies and avoids
 a choice of representatives for the orbit.
-Paper: `lem:outer-systematic`. -/
+Paper: `lem:outer-systematic`.
+
+[Final Version, Systematic extension, p. 27](../../../paper/PCP-for-PPAD-final.pdf#page=27) -/
 def synthesis : (H → H → X) →ₗ[K] (Gamma ρ → X) where
   toFun x k := ∑ u, walsh K (shift ρ u ν) (coords ρ k).1 • x u k.right
   map_add' x y := by funext k; simp [smul_add,sum_add_distrib]
@@ -20,7 +22,9 @@ def synthesis : (H → H → X) →ₗ[K] (Gamma ρ → X) where
 abbrev frequencySpace (X : Type) [AddCommGroup X] [Module K X] :=
   LinearMap.range (synthesis ρ K (X := X) ν)
 
-/-- Paper: `lem:outer-systematic`. -/
+/-- Paper: `lem:outer-systematic`.
+
+[Final Version, Systematic extension, p. 27](../../../paper/PCP-for-PPAD-final.pdf#page=27) -/
 theorem frequency_size [FiniteDimensional K X] {P : Type} [Fintype P]
     (hd : Module.finrank K X ≤ Fintype.card H ^ 2) :
     Module.finrank K (P → frequencySpace ρ K ν X) ≤ Fintype.card P * Fintype.card H ^ 4 := by
@@ -29,7 +33,9 @@ theorem frequency_size [FiniteDimensional K X] {P : Type} [Fintype P]
   apply Nat.mul_le_mul_left
   exact h.trans ((Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hd)).trans_eq (by ring))
 
-/-- Paper: `lem:outer-systematic`. -/
+/-- Paper: `lem:outer-systematic`.
+
+[Final Version, Systematic extension, p. 27](../../../paper/PCP-for-PPAD-final.pdf#page=27) -/
 theorem frequency_left (a : Gamma ρ) (T : X ≃ₗ[K] X)
     {f : Gamma ρ → X} (hf : f ∈ frequencySpace ρ K ν X) :
     translateSites (Equiv.mulLeft a) T f ∈ frequencySpace ρ K ν X := by
@@ -42,7 +48,9 @@ theorem frequency_left (a : Gamma ρ) (T : X ≃ₗ[K] X)
     mul_smul]
   rfl
 
-/-- Paper: `lem:outer-systematic`. -/
+/-- Paper: `lem:outer-systematic`.
+
+[Final Version, Systematic extension, p. 27](../../../paper/PCP-for-PPAD-final.pdf#page=27) -/
 theorem frequency_right (a : Gamma ρ) (T : X ≃ₗ[K] X)
     {f : Gamma ρ → X} (hf : f ∈ frequencySpace ρ K ν X) :
     translateSites (Equiv.mulRight a) T f ∈ frequencySpace ρ K ν X := by
@@ -75,7 +83,9 @@ lemma entry_preserves (b s : Bool) (i : D) (v : V) (f : Gamma ρ → X)
 
 /-- The actual parity inverse for either direction restricts to each
 frequency block, for any slot dimension.
-Paper: `lem:outer-systematic`. -/
+Paper: `lem:outer-systematic`.
+
+[Final Version, Systematic extension, p. 27](../../../paper/PCP-for-PPAD-final.pdf#page=27) -/
 theorem orbit_solve [FiniteDimensional K X] [DecidableEq I] (b : Bool)
     (h : Function.Bijective (system b (origin P) (transportEntry b a t) par x).parity)
     (y : Tag c × V → Gamma ρ → X) (hy : ∀ p, y p ∈ frequencySpace ρ K ν X) :

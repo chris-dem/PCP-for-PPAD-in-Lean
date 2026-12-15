@@ -23,13 +23,17 @@ def receivedGrid (x : G → List Bool) : Grid G D U K :=
 
 variable [Fintype D] (P : Walk G D) (S : Square G D U K) (J : Set D)
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 def wireReject (x : G → List Bool) :=
   S.jointReject J (receivedGrid e pad x) ∪
     {k | unpack e pad (x k) = none} ∪
     {k | ∃ i, (receive e pad x k).2 ≠ (receive e pad x (P i k)).2}
 
-/-- Paper: `thm:outer-codes`. -/
+/-- Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem wire_complete (z : Grid G D U K) (h : S.jointReject J z = ∅) (c : C → Bool) :
     wireReject e pad P S J (send e pad z c) = ∅ := by
   have he (k : G) : unpack e pad (send e pad z c k) = some (rowsOf z k,c) :=
@@ -43,7 +47,9 @@ variable [Fintype G] [Nonempty G] [Nonempty D] [Fintype C] {l : ℝ}
 
 /-- The outer test reads the same data and control at every repeated
 address. The edit charge includes the centres with noncanonical padding.
-Paper: `thm:outer-codes`. -/
+Paper: `thm:outer-codes`.
+
+[Final Version, Outer codes, p. 29](../../../paper/PCP-for-PPAD-final.pdf#page=29) -/
 theorem wire_sound (hp : P.Contracts l) (hl : 0 ≤ l) (hu : l < 1)
     (x : G → List Bool) (z : Grid G D U K) :
     ∃ c : C → Bool, density {k | x k ≠ send e pad z c k} ≤
