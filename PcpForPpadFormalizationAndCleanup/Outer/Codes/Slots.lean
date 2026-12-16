@@ -99,7 +99,7 @@ lemma component (b : Bool) (i : W) (f : Tag c × V → Gamma ρ → Bundle H w �
   intro j _
   simp only [system,slotTransport]
   split_ifs
-  · simp only [LinearMap.smul_apply,Pi.smul_apply,LinearEquiv.coe_coe,transportEntry]
+  · simp only [LinearMap.smul_apply,Pi.smul_apply,LinearEquiv.coe_toLinearMap,transportEntry]
     split <;> rfl
   · rfl
 

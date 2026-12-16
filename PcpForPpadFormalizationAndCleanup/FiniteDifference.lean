@@ -62,7 +62,7 @@ theorem totalDegree_increment_le {σ R ι : Type*} [CommRing R] [DecidableEq ι]
     rw [← map_prod]; exact totalDegree_C _
   have h3 : (s \ A).card ≤ s.card - 1 := by
     rw [Finset.card_sdiff_of_subset hsub]
-    have : 0 < A.card := Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 hne)
+    have : 0 < A.card := Finset.card_pos.2 (Finset.ne_empty_iff_nonempty.1 hne)
     omega
   omega
 

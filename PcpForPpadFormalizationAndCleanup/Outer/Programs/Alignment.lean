@@ -33,7 +33,9 @@ def covers (g : Factor p) :=
 def rotor : Factor p :=
   ((List.ofFn (Listing.factor p).get).find? fun g => decide (covers p g)).getD 1
 
-/-- Paper: `lem:program-queries`. -/
+/-- Paper: `lem:program-queries`.
+
+[Final Version, Fixed queries, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem rotor_spec : covers p (rotor p) := by
   obtain ⟨g,hg⟩ := rotation p
   have hc : covers p g := by
@@ -61,7 +63,9 @@ def firstPoint (q : ℕ) [Fact q.Prime] : Point q := Listing.project q 0
 def starts : Fin 3 → L.Bit :=
   ![.inl (firstPoint L.a),.inr (.inl (firstPoint L.b)),.inr (.inr (firstPoint L.c))]
 
-/-- Paper: `lem:program-queries`. -/
+/-- Paper: `lem:program-queries`.
+
+[Final Version, Fixed queries, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem aligned (i : L.Bit) :
     ∃ (b : Fin 3) (t : ℕ), t < r ∧ L.perm ((rotations L b)^t) (starts L b) = i := by
   have hs := L.size
@@ -84,20 +88,26 @@ theorem aligned (i : L.Bit) :
 
 variable (ρ : H →* Equiv.Perm I)
 
-/-- Paper: `lem:program-queries`. -/
+/-- Paper: `lem:program-queries`.
+
+[Final Version, Fixed queries, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem conjugate (h : H) (e : Bits I) :
     pureH ρ h * translateBy ρ e * pureH ρ h⁻¹ = translateBy ρ (shift ρ h e) := by
   apply (coords ρ).injective
   simp [coords,pureH,translateBy]
   rfl
 
-/-- Paper: `lem:program-queries`. -/
+/-- Paper: `lem:program-queries`.
+
+[Final Version, Fixed queries, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem shift_bit [DecidableEq I] (h : H) (i : I) :
     shift ρ h (Pi.single i 1) = Pi.single (ρ h i) 1 := by
   funext j
   simp [shift,Pi.single_apply,Equiv.symm_apply_eq]
 
-/-- Paper: `lem:program-queries`. -/
+/-- Paper: `lem:program-queries`.
+
+[Final Version, Fixed queries, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem rotate_sign [Fintype I] (K : Type) [Field K] (h : H) (e : Bits I) (k : Gamma ρ) :
     walsh K e (coords ρ (k * pureH ρ h)).1 = walsh K (shift ρ h e) (coords ρ k).1 := by
   rw [right_move]

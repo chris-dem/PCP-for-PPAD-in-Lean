@@ -4,7 +4,9 @@ namespace PcpForPpad.Outer.Program
 open Finset
 variable {n : ℕ} {K : Type} [Field K] {ζ : K}
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem geometric {m : ℕ} (hm : 0 < m) (h : IsPrimitiveRoot ζ m) {i j : ℕ}
     (hi : i < m) (hj : j < m) :
     ∑ y ∈ range m, ((ζ^i)⁻¹ * ζ^j)^y = if i = j then (m:K) else 0 := by
@@ -22,7 +24,9 @@ theorem geometric {m : ℕ} (hm : 0 < m) (h : IsPrimitiveRoot ζ m) {i j : ℕ}
       pow_mul,pow_mul,h.pow_eq_one]
     simp
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem root_orthogonal (h : IsPrimitiveRoot ζ (2^n)) (x z : Address n) :
     ∑ y : Address n, ζ⁻¹^(val x*val y) * ζ^(val y*val z) =
       if x = z then (2:K)^n else 0 := by
@@ -35,7 +39,9 @@ theorem root_orthogonal (h : IsPrimitiveRoot ζ (2^n)) (x z : Address n) :
   refine Eq.trans (sum_congr rfl fun y _ => ?_) hh
   simp only [val,mul_pow,inv_pow,← pow_mul,mul_comm]
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem inverse_sum (h : IsPrimitiveRoot ζ (2^n)) (f : ArrayK n K) :
     dft ζ⁻¹ (dft ζ f) = (2:K)^n • f := by
   funext x
@@ -49,7 +55,9 @@ namespace Op
 /-- Auxiliary. -/
 def inverse (n : ℕ) (ζ : K) : Op n K := seq (fft n ζ⁻¹) (scale ((2:K)^n)⁻¹)
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem inverse_run (h : IsPrimitiveRoot ζ (2^n)) (h2 : (2:K) ≠ 0) (f : ArrayK n K) :
     (inverse n ζ).run (dft ζ f) = f := by
   have he : ζ⁻¹^(2^n) = 1 := by rw [inv_pow,h.pow_eq_one,inv_one]
@@ -59,7 +67,9 @@ theorem inverse_run (h : IsPrimitiveRoot ζ (2^n)) (h2 : (2:K) ≠ 0) (f : Array
 def diagonal (ζ : K) : Op n K :=
   allBits fun i b => ζ^(b.val * 2^i.val)
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem diagonal_run (ζ : K) (f : ArrayK n K) (x : Address n) :
     (diagonal ζ).run f x = ζ^val x * f x := by
   rw [diagonal,allBits_run,val_sum,prod_pow_eq_pow_sum]

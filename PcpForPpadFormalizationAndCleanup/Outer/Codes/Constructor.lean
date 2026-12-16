@@ -58,8 +58,6 @@ lemma select_eq (G : IndexGroup r) (q : ℕ) [fq : Fact q.Prime] (hq : 2 < q)
     subst p
     rfl
   · simp_all
-    rename_i contra
-    exact contra _ _ _ q rfl rfl rfl rfl
 
 /-- Auxiliary. -/
 def Request.width (x : Request pad) := padded (tapeLog x.circuit) pad

@@ -18,8 +18,12 @@ imported from `PcpForPpadFormalizationAndCleanup.lean` to be built. `autoImplici
 mathlib (~7 GB once built) and cslib are **shared with the other projects in `../`** through Lake's
 artifact cache. Full explanation: `../README.md`.
 
-Current pins (same as every other v4.36.0 project in `../`): Lean `v4.36.0`, mathlib `v4.36.0`
-(`fc4f59e`), cslib `v4.36.0` (`22b3963`).
+Current pins (same as every other v4.37.0 project in `../`): Lean `v4.37.0`, mathlib `v4.37.0`
+(`b19a33d`), cslib `v4.37.0` (`563b555`).
+
+`allowNonModules = true` in `lakefile.toml` must stay while our files lack a `module` header.
+mathlib sets `requiresModuleSystem`, and without the option Lake repeats one warning per import
+path, which can grow to gigabytes of build log.
 
 **Never:**
 - delete anything (files, `.lake/` folders, caches, toolchains) without asking the user first.

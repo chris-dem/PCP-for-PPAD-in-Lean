@@ -26,11 +26,15 @@ lemma change_basis (x y : Bits I) :
   rw [walsh,walsh,he]
 
 /-- A table before focusing, stored as the Walsh transform in every H fiber.
-Paper: `lem:preparation`. -/
+Paper: `lem:preparation`.
+
+[Final Version, Local evolution, p. 34](../../../paper/PCP-for-PPAD-final.pdf#page=34) -/
 def table (D : ArrayK n K) (k : Gamma ρ) :=
   hadamard D (reorder e (coords ρ k).1)
 
-/-- Paper: `lem:preparation`. -/
+/-- Paper: `lem:preparation`.
+
+[Final Version, Local evolution, p. 34](../../../paper/PCP-for-PPAD-final.pdf#page=34) -/
 theorem table_coeff (h : (2:K) ≠ 0) (D : ArrayK n K) (u : H) (ν : Bits I) :
     Program.coeff ρ K ν (table ρ e D) u = D (reorder e ν) := by
   have hs : (∑ z, walsh K ν z • table ρ e D ((coords ρ).symm (z,u))) =
@@ -46,7 +50,9 @@ theorem table_coeff (h : (2:K) ≠ 0) (D : ArrayK n K) (u : H) (ν : Bits I) :
 
 /-- Every center reads the same addressed value. The selected mode
 also works on an arbitrary table of public routing data.
-Paper: `lem:preparation`. -/
+Paper: `lem:preparation`.
+
+[Final Version, Local evolution, p. 34](../../../paper/PCP-for-PPAD-final.pdf#page=34) -/
 theorem critical_read (h : (2:K) ≠ 0) (D : ArrayK n K) (j : Address n) (k : Gamma ρ) :
     let ν := (reorder e).symm j
     walsh K ν (coords ρ k).1 *

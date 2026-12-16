@@ -6,7 +6,9 @@ open Walk Finset Cslib.Algorithms.Lean
 noncomputable section
 
 /-- A full tuple read in the order of its A rows, plus the repeated clock.
-Paper: `lem:raw-recovery`. -/
+Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 structure Raw (G D U K : Type) (k c s m n : ℕ) [Field K] where
   sites : G ≃ Fin (s+1)
   letters : ((Part → D → U → K) × Word c) ≃ Fin m
@@ -28,7 +30,9 @@ def control (v : Word (k+c)) : Word c := fun j => v (Fin.natAdd k j)
 def letter {X : Type} (e : X ≃ Fin m) (pad : ℕ) (x : X) : Word (bitBound m+pad) :=
   fun i => (wire e pad x)[i.val]'(by rw [wire_length]; exact i.isLt)
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem letter_round {X : Type} (e : X ≃ Fin m) (x : X) :
     Outer.unpack e pad (List.ofFn (letter e pad x)) = some x := by
   apply (unpack_iff ..).mpr
@@ -37,7 +41,9 @@ theorem letter_round {X : Type} (e : X ≃ Fin m) (x : X) :
   · intro j h h'
     simp [letter]
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 def encode (v : Word (k+c)) (i : Fin (s+1)) : Word (bitBound m+pad) :=
   letter R.letters pad (R.rows v (R.sites.symm i),control v)
 
@@ -45,7 +51,9 @@ def encode (v : Word (k+c)) (i : Fin (s+1)) : Word (bitBound m+pad) :=
 def receive (z : Fin (s+1) → Word (bitBound m+pad)) (a : G) : Symbol D U (Fin c) K :=
   Outer.unpack R.letters pad (List.ofFn (z (R.sites a)))
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem noisy (v : Word (k+c)) (z : Fin (s+1) → Word (bitBound m+pad)) [Fintype G] :
     ∃ S : Set G, density S = relDist z (R.encode pad v) ∧
       agrees S (R.receive pad z) (canonical (R.rows v) (control v)) := by
@@ -70,12 +78,16 @@ def extract (x : G → Symbol D U (Fin c) K) : Word (k+c) :=
     decide ((parse (x a.1)).1 0 a.2.1 a.2.2 = 1))
     (parse (x (R.sites.symm 0))).2
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 def Systematic := ∀ v i, let a := R.address i
   R.rows v a.1 0 a.2.1 a.2.2 = if v (Fin.castAdd c i) then 1 else 0
 
 omit [Fintype G] [Fintype D] [Fintype U] in
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem read_back (h : R.Systematic) (v : Word (k+c)) :
     R.extract (canonical (R.rows v) (control v)) = v := by
   funext i
@@ -92,13 +104,17 @@ def cost (B : ℕ) :=
   (Fintype.card G+2) * (Fintype.card G * localCharge n B r (Fintype.card U) c) +
     (Fintype.card G+k+c+1) * (bitBound m+pad+B+1)^2
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 def decode (B t : ℕ) (z : Fin (s+1) → Word (bitBound m+pad)) : TimeM ℕ (Word (k+c)) :=
   let run := runCorrection R.moves R.twist R.checks R.labels B t (R.receive pad z)
   ⟨R.extract run.ret,run.time + (Fintype.card G+k+c+1) * (bitBound m+pad+B+1)^2⟩
 
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem decode_cost (B t : ℕ) (z : Fin (s+1) → Word (bitBound m+pad)) :
     (R.decode pad B t z).time ≤ R.cost pad B := by
   let r := max (R.checks false).checks.length (R.checks true).checks.length
@@ -113,7 +129,9 @@ theorem decode_cost (B t : ℕ) (z : Fin (s+1) → Word (bitBound m+pad)) :
 
 variable [Nonempty G] [Nonempty D] {l δ : ℝ}
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 structure Laws (l δ : ℝ) : Prop where
   systematic : R.Systematic
   exact : ∀ v, (checkedAxis R.moves R.twist R.checks).Exact (R.rows v)
@@ -124,7 +142,9 @@ structure Laws (l δ : ℝ) : Prop where
   pos : 0 < δ
   upper : δ ≤ 1
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem decode_exact (h : R.Laws l δ) (B : ℕ) (v : Word (k+c))
     (z : Fin (s+1) → Word (bitBound m+pad)) (hz : relDist z (R.encode pad v) < δ/4) :
     (R.decode pad B ⌈δ/2 * Fintype.card D⌉₊ z).ret = v := by
@@ -133,7 +153,9 @@ theorem decode_exact (h : R.Laws l δ) (B : ℕ) (v : Word (k+c))
     h.contraction h.nonneg h.gap (h.exact v) (control v) S (hs.trans_lt hz) _ ha
   exact (congrArg R.extract hr.1).trans (R.read_back h.systematic v)
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem distance (h : R.Laws l δ) {v w : Word (k+c)} (hne : v ≠ w) :
     δ/4 ≤ relDist (R.encode pad v) (R.encode pad w) := by
   by_contra! hi

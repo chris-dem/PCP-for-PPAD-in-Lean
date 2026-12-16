@@ -26,7 +26,9 @@ lemma twiddle {ζ : K} (hz : ζ^(2^(n+1)) = 1) (b c : Fin 2) (x y : Address n) :
     by ring]
   rw [pow_add,pow_add,pow_mul ζ (2^(n+1)),hz,one_pow,mul_one,pow_mul ζ 2]
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem stages_run (n : ℕ) (ζ : K) (hz : ζ^(2^n) = 1) (f : ArrayK n K) (x : Address n) :
     (stages n ζ).run f x = ∑ y, ζ^(revVal x * val y) * f y := by
   induction n generalizing ζ with
@@ -44,7 +46,9 @@ theorem stages_run (n : ℕ) (ζ : K) (hz : ζ^(2^n) = 1) (f : ArrayK n K) (x : 
     simp only [twiddle hz,Fin.val_zero,Fin.val_one,mul_zero,mul_one,pow_zero,one_mul,
       Function.comp_apply,mul_sum,mul_assoc]
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem fft_run (n : ℕ) (ζ : K) (hz : ζ^(2^n) = 1) (f : ArrayK n K) :
     (fft n ζ).run f = dft ζ f := by
   funext x
@@ -56,7 +60,9 @@ theorem fft_run (n : ℕ) (ζ : K) (hz : ζ^(2^n) = 1) (f : ArrayK n K) :
   rw [fft,run,permute_run,stages_run _ _ hz,he]
   rfl
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem fft_size (n : ℕ) (ζ : K) : (fft n ζ).size ≤ n^2 + 22*n := by
   have h (m : ℕ) (z : K) : (stages m z).size ≤ m^2+10*m := by
     induction m generalizing z with

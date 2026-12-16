@@ -10,7 +10,9 @@ variable {H I X Y : Type} [Group H] [Fintype I] [DecidableEq I]
   [AddCommGroup X] [Module K X] [AddCommGroup Y] [Module K Y]
   (f : Gamma ρ → X)
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem mode_move (T : X →ₗ[K] Y) (e : Equiv.Perm (Gamma ρ)) (b : H)
     (he : ∀ k z, e (k * translateBy ρ z) = e k * translateBy ρ (shift ρ b z))
     (ν : Bits I) (k : Gamma ρ) :
@@ -23,7 +25,9 @@ theorem mode_move (T : X →ₗ[K] Y) (e : Equiv.Perm (Gamma ρ)) (b : H)
 
 variable [Fintype H] (s : Finset (Bits I))
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem cutoff_move (T : X →ₗ[K] Y) (e : Equiv.Perm (Gamma ρ)) (b : H)
     (he : ∀ k z, e (k * translateBy ρ z) = e k * translateBy ρ (shift ρ b z)) (k : Gamma ρ) :
     cutoff ρ K (fun l => T (f (e l))) s k = T (cutoff ρ K f s (e k)) := by
@@ -62,7 +66,9 @@ lemma move_shift (i : D) : ∃ b : H, ∀ k z, moves a g i (k * translateBy ρ z
     rw [shift_one]
     exact (mul_assoc ..).symm
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem filter_line {T : D → (U → K) ≃ₗ[K] (U → K)} {C : Bool → LocalCode D K}
     {J : Set D} {x : Line (Gamma ρ) D U K} {y : Gamma ρ → U → K}
     (h : Certifies (moves a g) T C J x y) :
@@ -84,7 +90,7 @@ theorem filter_line {T : D → (U → K) ≃ₗ[K] (U → K)} {C : Bool → Loca
         apply (moves a g i).injective
         simp [hb,← shift_mul]) (moves a g i k)
     have ht (l) : (T i).toLinearMap (x true i ((moves a g i).symm l)) = x false i l := by
-      rw [LinearEquiv.coe_coe,← h.2.1,Equiv.apply_symm_apply]
+      rw [LinearEquiv.coe_toLinearMap,← h.2.1,Equiv.apply_symm_apply]
     simpa only [ht,Equiv.symm_apply_apply] using! hw
 
 end

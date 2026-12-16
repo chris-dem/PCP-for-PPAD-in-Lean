@@ -66,7 +66,9 @@ def repairCost (q : ℕ) (C δ : ℝ) := C+1 + 8*expand q (C+1)/δ
 
 /-- Preprocess the full word once. All subsequent edge and recurrence errors
 are bounded on the same cleaned word, even if the full payload is incorrect.
-Paper: `lem:valid-testing`. -/
+Paper: `lem:valid-testing`.
+
+[Final Version, Validity testing, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem repair {δ l C : ℝ}
     (hp : A.moves.Contracts l) (hl : 0 ≤ l) (hb : l ≤ δ/16) (hδ : 0 < δ)
     (hd : ∀ i b, Separated (A.check i b) δ) (hz : ∀ i b, A.check i b 0)
@@ -114,7 +116,9 @@ theorem repair {δ l C : ℝ}
 omit [Nonempty G] [Fintype D] [Nonempty D] [Zero U] in
 /-- Simultaneous testing after repair. A failed relation on the repaired
 word survives on the original input except at inverse images of changed sites.
-Paper: `lem:valid-testing`. -/
+Paper: `lem:valid-testing`.
+
+[Final Version, Validity testing, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem recognize {V : Type} (Valid : V → Prop) (raw : V → G → X × Cell D U n)
     (x : G → X) (w : Stack.Word G D U n) {C δ γ : ℝ}
     (gap : (∃ v, Valid v ∧ pair R y = raw v) ∨ γ ≤ density (rejects P test (pair R y)))
@@ -134,7 +138,9 @@ theorem recognize {V : Type} (Valid : V → Prop) (raw : V → G → X × Cell D
   exact add_le_add_right (mul_le_mul_of_nonneg_left close (by positivity)) _
 
 omit [Nonempty G] in
-/-- Paper: `lem:valid-testing`. -/
+/-- Paper: `lem:valid-testing`.
+
+[Final Version, Validity testing, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem first_error {m : ℕ} {Y : Fin m → Type} (x y : (i : Fin m) → Y i)
     (bad : Set G) (γ : ℝ)
     (stage : ∀ i, (∀ j, j < i → x j = y j) → x i ≠ y i → γ ≤ density bad) :

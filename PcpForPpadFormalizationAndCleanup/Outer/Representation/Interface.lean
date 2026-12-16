@@ -16,7 +16,9 @@ variable {n d s m a : ℕ} (I : EOLCircuitInstance n)
 
 /-- The assembly interface consumes only path laws, projection and recovery.
 The tester and local proposals have separate obligations.
-Paper: `lem:outer-install`. -/
+Paper: `lem:outer-install`.
+
+[Final Version, Decoder contracts, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem outer_of_build (h : R.Laws l δ) (B pad : ℕ) (u : UniformBounds) (x : InstanceData I)
     (hk : x.l.macroBits = Macro.bits I) (hd : x.l.labelBits = Macro.bits I+(d+1))
     (hs : x.l.lastSite = s) (hm : x.l.symbolBits = bitBound m+pad)

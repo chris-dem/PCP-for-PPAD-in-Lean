@@ -85,7 +85,6 @@ def star : LocalCode D K := ⟨List.ofFn fun i => M i⟩
 
 lemma star_valid (x : D → K) : (star M).valid x ↔ ∀ i, ∑ j, M i j * x j = 0 := by
   simp [LocalCode.valid,star]
-  exact ⟨fun h i => h _ i rfl, by rintro h _ i rfl; exact h i⟩
 
 /-- Paper: `lem:outer-local`.
 

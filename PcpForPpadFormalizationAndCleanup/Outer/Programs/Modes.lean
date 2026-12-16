@@ -16,15 +16,21 @@ local notation "M" => (Fintype.card (Bits I) : K)
 def coeff (u : H) : X :=
   M⁻¹ • ∑ z, walsh K ν z • f ((coords ρ).symm (z,u))
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 def mode (k : Gamma ρ) : X :=
   walsh K ν (coords ρ k).1 • coeff ρ K ν f k.right
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem bits_invertible (h : (2:K) ≠ 0) : (Fintype.card (Bits I) : K) ≠ 0 := by
   simp [Bits,ZMod.card,h]
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem mode_pull (k : Gamma ρ) :
     mode ρ K ν f k = M⁻¹ • ∑ z, walsh K ν z • f (k * translateBy ρ z) := by
   rw [mode,coeff,smul_comm,smul_sum]
@@ -38,7 +44,9 @@ theorem mode_pull (k : Gamma ρ) :
     simp [right_move,translateBy]
   rw [he,← mul_smul,Equiv.coe_addLeft,← walsh_add,← add_assoc,twice,zero_add]
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem mode_sum (h : (2:K) ≠ 0) : ∑ v, mode ρ K v f = f := by
   have cancel (x : Bits I) (hx : x ≠ 0) : (∑ v, walsh K v x) = 0 := by
     obtain ⟨i,hi⟩ := Function.ne_iff.mp hx
@@ -71,25 +79,35 @@ variable [Fintype H]
 local notation "B" => (Fintype.card H : K)
 
 /-- Each group element is counted, including stabilizers.
-Paper: `lem:outer-fill`. -/
+Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 def block : Gamma ρ → X := B⁻¹ • ∑ a, mode ρ K (shift ρ a ν) f
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem in_orbit : block ρ K ν f ∈ frequencySpace ρ K ν X := by
   apply Submodule.smul_mem
   refine ⟨fun a => coeff ρ K (shift ρ a ν) f,?_⟩
   funext k
   simp [synthesis,mode]
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 def cutoff (s : Finset (Bits I)) : Gamma ρ → X := ∑ v ∈ s, block ρ K v f
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem cutoff_step (s : Finset (Bits I)) (hn : ν ∉ s) :
     cutoff ρ K f (insert ν s) - cutoff ρ K f s ∈ frequencySpace ρ K ν X := by
   simpa [cutoff,sum_insert hn] using in_orbit ρ K ν f
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem cutoff_all (h : (2:K) ≠ 0) (hb : B ≠ 0) :
     cutoff ρ K f univ = f := by
   unfold cutoff block

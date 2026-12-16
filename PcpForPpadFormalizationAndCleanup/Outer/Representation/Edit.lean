@@ -16,7 +16,9 @@ variable {K A T Y : Type} [Field K] [DecidableEq A] [AddCommGroup Y]
 def oppositeEdit (σ : Macro.Alphabet) : Macro.Alphabet :=
   fun i => (σ i).map Bool.not
 
-/-- Paper: `lem:preparation`. -/
+/-- Paper: `lem:preparation`.
+
+[Final Version, Local evolution, p. 34](../../../paper/PCP-for-PPAD-final.pdf#page=34) -/
 theorem inverse_vector (σ : Macro.Alphabet) :
     r.vector (K := K) (oppositeEdit σ) = -r.vector σ := by
   funext i j
@@ -29,13 +31,17 @@ theorem inverse_vector (σ : Macro.Alphabet) :
 def routed (a : Macro.Axis) (π : Equiv.Perm (Address ℓ)) (b : Tape K) :=
   interpolate ℓ ω (fun x => b a (val (π x)))
 
-/-- Paper: `lem:preparation`. -/
+/-- Paper: `lem:preparation`.
+
+[Final Version, Local evolution, p. 34](../../../paper/PCP-for-PPAD-final.pdf#page=34) -/
 theorem routed_add (a : Macro.Axis) (π : Equiv.Perm (Address ℓ)) (b u : Tape K) :
     routed ω a π (b+u) = routed ω a π b + routed ω a π u := by
   simp [routed,interpolate,add_mul,sum_add_distrib]
 
 /-- Every routed variable occurrence changes by one specified Lagrange term.
-Paper: `lem:preparation`. -/
+Paper: `lem:preparation`.
+
+[Final Version, Local evolution, p. 34](../../../paper/PCP-for-PPAD-final.pdf#page=34) -/
 theorem singleton_change (a : Macro.Axis) (π : Equiv.Perm (Address ℓ))
     (σ : Macro.Alphabet) (b : Tape K) (hj : r.dest.2 < 2^ℓ) :
     let j := if a.1 = r.dest.1 then r.dest.2 else 0
@@ -62,7 +68,9 @@ def primary (a : T → A → Macro.Axis) (π : T → A → Equiv.Perm (Address �
 
 /-- All additive postprocessing, including the tuple of intermediate encodings,
 commutes with logical increments.
-Paper: `lem:preparation`. -/
+Paper: `lem:preparation`.
+
+[Final Version, Local evolution, p. 34](../../../paper/PCP-for-PPAD-final.pdf#page=34) -/
 theorem top (a : T → A → Macro.Axis) (π : T → A → Equiv.Perm (Address ℓ)) (S : T → Finset A)
     (hs : ∀ t, (S t).card ≤ d) (L : (T → K[X]) →+ Y) (b : Macro.Body) (w : Bool) :
     let p := L ∘ primary ω a π S

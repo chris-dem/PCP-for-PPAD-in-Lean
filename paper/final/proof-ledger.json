@@ -517,44 +517,6 @@
     ]
   },
   {
-    "label": "lem:outer-fill",
-    "title": "Reversible filling",
-    "status": "open",
-    "task": "6.2",
-    "original": [
-      "op:full-operation",
-      "op:scalar-programs",
-      "op:scratch-restoration",
-      "lem:outer-fill"
-    ],
-    "revised": [
-      "lem:outer-fill"
-    ],
-    "scope": "Construct local programs and restore scratch registers.",
-    "depends": [
-      "thm:outer-codes"
-    ],
-    "declarations": []
-  },
-  {
-    "label": "lem:outer-wiring",
-    "title": "Wiring certificates",
-    "status": "open",
-    "task": "6.3",
-    "original": [
-      "lem:outer-wiring"
-    ],
-    "revised": [
-      "lem:outer-wiring"
-    ],
-    "scope": "Encode the row system and prove a gap for false equations.",
-    "depends": [
-      "lem:remainder",
-      "lem:outer-fill"
-    ],
-    "declarations": []
-  },
-  {
     "label": "lem:diff-closure",
     "title": "Finite differences",
     "status": "partial",
@@ -565,66 +527,12 @@
     "revised": [
       "lem:diff-closure"
     ],
-    "scope": "Degree drop proved. Extend it to every certificate.",
+    "scope": "Degree drop for products of affine factors. The tuple argument continues in the local evolution section.",
     "depends": [],
     "declarations": [
       "prod_add_sub_prod",
       "totalDegree_increment_le"
     ]
-  },
-  {
-    "label": "lem:preparation",
-    "title": "Local evolution",
-    "status": "open",
-    "task": "6.4",
-    "original": [
-      "oe:preparation"
-    ],
-    "revised": [
-      "lem:preparation"
-    ],
-    "scope": "Implement reversible preparation and updates.",
-    "depends": [
-      "lem:diff-closure",
-      "lem:outer-wiring"
-    ],
-    "declarations": []
-  },
-  {
-    "label": "lem:valid-testing",
-    "title": "Validity testing",
-    "status": "open",
-    "task": "6.5",
-    "original": [
-      "oe:valid-testing"
-    ],
-    "revised": [
-      "lem:valid-testing"
-    ],
-    "scope": "Prove distance, completeness and proximity.",
-    "depends": [
-      "lem:preparation"
-    ],
-    "declarations": []
-  },
-  {
-    "label": "thm:outer-rep",
-    "title": "Outer representation",
-    "status": "open",
-    "task": "6.6",
-    "original": [
-      "thm:outer-representation"
-    ],
-    "revised": [
-      "thm:outer-rep"
-    ],
-    "scope": "Recover exact labels and prove uniform local costs.",
-    "depends": [
-      "lem:valid-testing",
-      "lem:outer-uncertainty",
-      "lem:full"
-    ],
-    "declarations": []
   },
   {
     "label": "lem:inner-path",
@@ -1363,7 +1271,7 @@
     "task": "6.6",
     "original": [],
     "revised": [],
-    "scope": "Prove path laws, source preservation, projection, raw recovery and costs.",
+    "scope": "The decoder contracts cover source and endpoint projection, exact raw recovery and uniform costs.",
     "depends": [
       "def:interfaces"
     ],
@@ -3103,6 +3011,494 @@
       "Outer.publicBits",
       "Outer.public_polylog",
       "Outer.public_storage"
+    ]
+  },
+  {
+    "label": "lem:program-lines",
+    "title": "Certified operations",
+    "status": "proved",
+    "task": "6.1",
+    "original": [
+      "op:full-operation"
+    ],
+    "revised": [],
+    "scope": "Shared lines are unique. Each certified comparison is exact or has a constant gap.",
+    "depends": [
+      "lem:outer-systematic",
+      "lem:outer-testing",
+      "lem:outer-twists"
+    ],
+    "declarations": [
+      "Outer.Program.Line",
+      "Outer.Program.Certifies",
+      "Outer.Program.Certifies.exact",
+      "Outer.Program.Certifies.combine",
+      "Outer.Program.Certifies.pull",
+      "Outer.Program.Certifies.map",
+      "Outer.Program.Certifies.gap",
+      "Outer.Program.extract_sign",
+      "Outer.Program.covariant",
+      "Outer.Program.untwisted",
+      "Outer.Program.lift_scalar",
+      "Outer.Program.contract_scalar",
+      "Outer.Program.bit_multiplier",
+      "Outer.Program.shared_check",
+      "Outer.Program.shared_unique",
+      "Outer.Program.encoded_line",
+      "Outer.Program.full_operation",
+      "Outer.Program.sign_compare"
+    ]
+  },
+  {
+    "label": "lem:program-queries",
+    "title": "Fixed queries",
+    "status": "proved",
+    "task": "6.1",
+    "original": [],
+    "revised": [],
+    "scope": "Fixed permutation ports, bit alignment and rejection stability.",
+    "depends": [
+      "lem:outer-group"
+    ],
+    "declarations": [
+      "Outer.Program.rotor_spec",
+      "Outer.Program.aligned",
+      "Outer.Program.conjugate",
+      "Outer.Program.shift_bit",
+      "Outer.Program.rotate_sign",
+      "Outer.Program.Port",
+      "Outer.Program.queries",
+      "Outer.Program.query_count",
+      "Outer.Program.touched_bound",
+      "Outer.Program.rejects",
+      "Outer.Program.change_bound",
+      "Outer.Program.perfect_bound"
+    ]
+  },
+  {
+    "label": "lem:scalar-programs",
+    "title": "Scalar programs",
+    "status": "proved",
+    "task": "6.1",
+    "original": [
+      "op:scalar-programs"
+    ],
+    "revised": [],
+    "scope": "Walsh, Fourier, inverse, shift, mask and interpolation identities with program size bounds.",
+    "depends": [
+      "lem:program-queries",
+      "lem:program-lines"
+    ],
+    "declarations": [
+      "Outer.Program.Code",
+      "Outer.Program.pull_port",
+      "Outer.Program.Code.align_flip",
+      "Outer.Program.Code.align_sign",
+      "Outer.Program.Op.stages_run",
+      "Outer.Program.Op.fft_run",
+      "Outer.Program.Op.fft_size",
+      "Outer.Program.Op.had_run",
+      "Outer.Program.Op.had_size",
+      "Outer.Program.had_twice",
+      "Outer.Program.had_inverse",
+      "Outer.Program.lagrange_value",
+      "Outer.Program.interpolate_value",
+      "Outer.Program.Op.window",
+      "Outer.Program.Op.window_run",
+      "Outer.Program.Op.multiply_run",
+      "Outer.Program.Op.multiply_size",
+      "Outer.Program.geometric",
+      "Outer.Program.root_orthogonal",
+      "Outer.Program.inverse_sum",
+      "Outer.Program.Op.inverse_run",
+      "Outer.Program.Op.diagonal_run",
+      "Outer.Program.locate_spec",
+      "Outer.Program.lower_size",
+      "Outer.Program.lower_run",
+      "Outer.Program.Op.equal_run",
+      "Outer.Program.Op.interval",
+      "Outer.Program.Op.interval_run",
+      "Outer.Program.Op.mask_sizes",
+      "Outer.Program.no_wrap",
+      "Outer.Program.lagrange_coeff",
+      "Outer.Program.Op.controlled_run",
+      "Outer.Program.Op.exchange_run",
+      "Outer.Program.Op.route_run",
+      "Outer.Program.Op.permute_run",
+      "Outer.Program.Op.permute_size",
+      "Outer.Program.val_join",
+      "Outer.Program.rev_join",
+      "Outer.Program.Op.raise_run",
+      "Outer.Program.Op.copyBit_run",
+      "Outer.Program.Op.phase_run",
+      "Outer.Program.Op.butterfly",
+      "Outer.Program.Op.butterfly_run",
+      "Outer.Program.Op",
+      "Outer.Program.Op.run",
+      "Outer.Program.Op.slice",
+      "Outer.Program.Op.linearity",
+      "Outer.Program.Op.diag_run",
+      "Outer.Program.Op.allBits_run",
+      "Outer.Program.dft_shift",
+      "Outer.Program.Op.shiftBy",
+      "Outer.Program.Op.shift_run",
+      "Outer.Program.Op.shift_size"
+    ]
+  },
+  {
+    "label": "lem:scratch",
+    "title": "Joint restoration",
+    "status": "proved",
+    "task": "6.2",
+    "original": [
+      "op:scratch-restoration"
+    ],
+    "revised": [],
+    "scope": "Simultaneous bounds on every prefix for triangular rules with an exact target.",
+    "depends": [
+      "lem:program-queries",
+      "lem:outer-repair"
+    ],
+    "declarations": [
+      "Outer.Program.Stack.advance_prefix",
+      "Outer.Program.Stack.erase_prefix",
+      "Outer.Program.Stack.boundaries",
+      "Outer.Program.Stack.active",
+      "Outer.Program.Stack.prefix_rules",
+      "Outer.Program.Stack",
+      "Outer.Program.Stack.separated",
+      "Outer.Program.Stack.violations_cut",
+      "Outer.Program.Stack.provisional",
+      "Outer.Program.Stack.restore"
+    ]
+  },
+  {
+    "label": "lem:outer-fill",
+    "title": "Reversible filling",
+    "status": "partial",
+    "task": "6.2",
+    "original": [
+      "lem:outer-fill"
+    ],
+    "revised": [
+      "lem:outer-fill"
+    ],
+    "scope": "Orbit filters, focus and both clock directions for exact buffers. Compile the buffer rules and restricted solves together.",
+    "depends": [
+      "lem:scratch",
+      "lem:scalar-programs",
+      "thm:outer-codes"
+    ],
+    "declarations": [
+      "Outer.Program.Clock.State",
+      "Outer.Program.Clock.tick",
+      "Outer.Program.Clock.ends",
+      "Outer.Program.Clock.safe",
+      "Outer.Program.Clock.Move",
+      "Outer.Program.Clock.transitions",
+      "Outer.Program.Clock.locate",
+      "Outer.Program.Clock.locate_tick",
+      "Outer.Program.Clock.locate_cleanup",
+      "Outer.Program.denominators",
+      "Outer.Program.mode_move",
+      "Outer.Program.cutoff_move",
+      "Outer.Program.filter_line",
+      "Outer.Program.mode",
+      "Outer.Program.bits_invertible",
+      "Outer.Program.mode_pull",
+      "Outer.Program.mode_sum",
+      "Outer.Program.block",
+      "Outer.Program.in_orbit",
+      "Outer.Program.cutoff",
+      "Outer.Program.cutoff_step",
+      "Outer.Program.cutoff_all",
+      "Outer.Program.escape",
+      "Outer.Program.short_path",
+      "Outer.Program.ends",
+      "Outer.Program.gather",
+      "Outer.Program.pivotMap",
+      "Outer.Program.reversible",
+      "Outer.Program.Clock.snapshot",
+      "Outer.Program.Clock.replay",
+      "Outer.Program.Clock.replay_move",
+      "Outer.Program.Clock.handoff",
+      "Outer.Program.Clock.orbit_tick",
+      "Outer.Program.mode_select",
+      "Outer.Program.below",
+      "Outer.Program.selectors",
+      "Outer.Program.single_mode",
+      "Outer.Program.initial_succ",
+      "Outer.Program.averaged",
+      "Outer.Program.focus"
+    ]
+  },
+  {
+    "label": "lem:outer-wiring",
+    "title": "Wiring certificates",
+    "status": "partial",
+    "task": "6.3",
+    "original": [
+      "lem:outer-wiring"
+    ],
+    "revised": [
+      "lem:outer-wiring"
+    ],
+    "scope": "Six remainder arrays characterize validity. The gap uses certified lines. Connect the routing and product witnesses to the full program.",
+    "depends": [
+      "lem:remainder",
+      "lem:tables",
+      "lem:program-lines",
+      "lem:scalar-programs"
+    ],
+    "declarations": [
+      "Outer.Program.Test",
+      "Outer.Program.Test.evaluate",
+      "Outer.Program.Test.batch_exact",
+      "Outer.Program.Test.frame_exact",
+      "Outer.Program.boolean",
+      "Outer.Program.gate_value",
+      "Outer.Program.residual",
+      "Outer.Program.residual_zero",
+      "Outer.Program.frame_flag",
+      "Outer.Program.Test.repack",
+      "Outer.Program.Test.valid",
+      "Outer.Program.Test.invalid_gap",
+      "Outer.Program.match_pairs",
+      "Outer.Program.factor",
+      "Outer.Program.Network",
+      "Outer.Program.Network.layers",
+      "Outer.Program.Network.route",
+      "Outer.Program.Network.switch_test",
+      "Outer.Program.samples_eval",
+      "Outer.Program.few_roots",
+      "Outer.Program.product_gap",
+      "Outer.Program.complete",
+      "Outer.Program.operands",
+      "Outer.Program.comparisons",
+      "Outer.Program.routed_edit",
+      "Outer.Program.rows",
+      "Outer.Program.remainder_degree",
+      "Outer.Program.row_gap",
+      "Outer.Program.passes",
+      "Outer.Program.selfBody",
+      "Outer.Program.passes_iff"
+    ]
+  },
+  {
+    "label": "lem:tuple-closure",
+    "title": "Tuple differences",
+    "status": "proved",
+    "task": "6.4",
+    "original": [],
+    "revised": [],
+    "scope": "Degree bounds for tuples of products and additive images, including repeated occurrences.",
+    "depends": [
+      "lem:diff-closure"
+    ],
+    "declarations": [
+      "Outer.Evolution.Degree",
+      "Outer.Evolution.Degree.map",
+      "Outer.Evolution.tuple",
+      "Outer.Evolution.sum_degree",
+      "Outer.Evolution.occurrence_degree",
+      "Outer.Evolution.Tower",
+      "Outer.Evolution.Tower.prepare",
+      "Outer.Evolution.Tower.update",
+      "Outer.Evolution.Tower.update_prepare",
+      "Outer.Evolution.Tower.reverse_prepare",
+      "Outer.Evolution.Tower.slot_bound"
+    ]
+  },
+  {
+    "label": "lem:preparation",
+    "title": "Local evolution",
+    "status": "partial",
+    "task": "6.4",
+    "original": [
+      "oe:preparation"
+    ],
+    "revised": [
+      "lem:preparation"
+    ],
+    "scope": "Reversible updates of difference trees under actual record edits. Schedule the persistent witnesses and their preparation.",
+    "depends": [
+      "lem:tuple-closure",
+      "lem:outer-wiring",
+      "lem:outer-fill",
+      "lem:edits"
+    ],
+    "declarations": [
+      "Outer.Evolution.inverse_vector",
+      "Outer.Evolution.routed_add",
+      "Outer.Evolution.singleton_change",
+      "Outer.Evolution.top",
+      "Outer.Evolution.table",
+      "Outer.Evolution.table_coeff",
+      "Outer.Evolution.critical_read"
+    ]
+  },
+  {
+    "label": "lem:extended-path",
+    "title": "Extended graph",
+    "status": "proved",
+    "task": "6.4",
+    "original": [],
+    "revised": [],
+    "scope": "Clock subdivision, path laws, source and endpoint projection.",
+    "depends": [
+      "lem:full"
+    ],
+    "declarations": [
+      "Outer.Evolution.split",
+      "Outer.Evolution.extend",
+      "Outer.Evolution.paths",
+      "Outer.Evolution.endpoint",
+      "Outer.Evolution.degrees",
+      "Outer.Evolution.solution"
+    ]
+  },
+  {
+    "label": "lem:valid-testing",
+    "title": "Validity testing",
+    "status": "partial",
+    "task": "6.5",
+    "original": [
+      "oe:valid-testing"
+    ],
+    "revised": [
+      "lem:valid-testing"
+    ],
+    "scope": "Full-word preprocessing and scratch repair. The final recognition bound requires an exact-word gap for the combined checks.",
+    "depends": [
+      "lem:scratch",
+      "lem:outer-wiring",
+      "thm:outer-codes"
+    ],
+    "declarations": [
+      "Outer.Evolution.preprocess",
+      "Outer.Evolution.repair",
+      "Outer.Evolution.recognize",
+      "Outer.Evolution.first_error"
+    ]
+  },
+  {
+    "label": "lem:raw-recovery",
+    "title": "Raw recovery",
+    "status": "proved",
+    "task": "6.5",
+    "original": [],
+    "revised": [],
+    "scope": "Systematic square data and repeated control give distance, local uncertainty contraction and exact recovery.",
+    "depends": [
+      "lem:outer-correction",
+      "lem:outer-systematic"
+    ],
+    "declarations": [
+      "Outer.Evolution.Raw.localStep",
+      "Outer.Evolution.Raw.local_sound",
+      "Outer.Evolution.Raw.local_rounds",
+      "Outer.Evolution.Raw",
+      "Outer.Evolution.Raw.letter_round",
+      "Outer.Evolution.Raw.encode",
+      "Outer.Evolution.Raw.noisy",
+      "Outer.Evolution.Raw.Systematic",
+      "Outer.Evolution.Raw.read_back",
+      "Outer.Evolution.Raw.decode",
+      "Outer.Evolution.Raw.decode_cost",
+      "Outer.Evolution.Raw.Laws",
+      "Outer.Evolution.Raw.decode_exact",
+      "Outer.Evolution.Raw.distance",
+      "Outer.Evolution.placed",
+      "Outer.Evolution.fromSquare",
+      "Outer.Evolution.square_laws"
+    ],
+    "providers": {
+      "Outer.Evolution.Raw.Laws.systematic": "6.5",
+      "Outer.Evolution.Raw.Laws.exact": "6.5",
+      "Outer.Evolution.Raw.Laws.contraction": "6.5",
+      "Outer.Evolution.Raw.Laws.separated": "6.5",
+      "Outer.Evolution.Raw.Laws.nonneg": "6.5",
+      "Outer.Evolution.Raw.Laws.gap": "6.5",
+      "Outer.Evolution.Raw.Laws.pos": "6.5",
+      "Outer.Evolution.Raw.Laws.upper": "6.5"
+    }
+  },
+  {
+    "label": "lem:outer-size",
+    "title": "Width and costs",
+    "status": "partial",
+    "task": "6.6",
+    "original": [],
+    "revised": [],
+    "scope": "Quasilinear volume, padding and a recovery polynomial. The common exponent bound assumes the local gate counts.",
+    "depends": [
+      "lem:outer-group",
+      "lem:outer-correction",
+      "lem:outer-construction"
+    ],
+    "declarations": [
+      "Outer.Evolution.padding",
+      "Outer.Evolution.total_size",
+      "Outer.Evolution.capacity",
+      "Outer.Evolution.descriptions",
+      "Outer.Evolution.work",
+      "Outer.Evolution.fixed_exponent",
+      "Outer.Evolution.recoveryPoly",
+      "Outer.Evolution.charges",
+      "Outer.Evolution.check_count",
+      "Outer.Evolution.pad_square"
+    ]
+  },
+  {
+    "label": "lem:outer-install",
+    "title": "Decoder contracts",
+    "status": "proved",
+    "task": "6.6",
+    "original": [],
+    "revised": [],
+    "scope": "Install the public square decoder and the macrograph into any compatible port and circuit data.",
+    "depends": [
+      "lem:extended-path",
+      "lem:raw-recovery",
+      "lem:outer-size",
+      "spec:outer",
+      "thm:outer-codes"
+    ],
+    "declarations": [
+      "Outer.Evolution.Backend",
+      "Outer.Evolution.Core",
+      "Outer.Evolution.Core.install",
+      "Outer.Evolution.Core.Certified",
+      "Outer.Evolution.makeCore",
+      "Outer.Evolution.certified",
+      "Outer.Evolution.outer_of_build",
+      "Outer.Evolution.public_core",
+      "Outer.Evolution.Core.Corrects",
+      "Outer.Evolution.Delivered",
+      "Outer.Evolution.square_core"
+    ]
+  },
+  {
+    "label": "thm:outer-rep",
+    "title": "Outer representation",
+    "status": "partial",
+    "task": "6.6",
+    "original": [
+      "thm:outer-representation"
+    ],
+    "revised": [
+      "thm:outer-rep"
+    ],
+    "scope": "Uniform decoder contracts under the four outer hypotheses. The full tester, proposals and their Boolean costs remain open.",
+    "depends": [
+      "lem:outer-install",
+      "lem:valid-testing",
+      "lem:preparation",
+      "lem:outer-uncertainty",
+      "lem:full"
+    ],
+    "declarations": [
+      "Outer.Evolution.uniform_core"
     ]
   }
 ]

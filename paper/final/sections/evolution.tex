@@ -1,0 +1,253 @@
+\chapterpage{Certified programs and local evolution}\label{sec:evolution}
+The outer representation has two clients. The decoder wants a path label
+from a noisy word. The geometric estimator needs to test and change a
+word using a constant number of neighboring symbols. We first give the
+operations for the second client. The last page of this section states
+exactly which guarantees we can already supply to the decoder.
+
+\result{lem:program-lines}{Certified operations.}
+A line has two sides. Each side satisfies its own local scalar checks.
+Along each labeled edge, the value at the far end is the transport of
+the near value. All systematic positions on the designated side agree
+with the same payload. For either square direction the parity equations
+have a unique solution, so there is at most one such line. Reading the
+other systematic coordinate of a packed encoding supplies it.
+
+Linear combinations with a common transport preserve the local checks.
+A linear map depending on the site works if it intertwines the edge
+transports. A pull along a commuting permutation also preserves the
+checks. Consequently a comparison to a systematic line of a full slot
+has the following alternative. Equal payloads agree everywhere. Unequal
+payloads disagree on a fraction at least $(\delta-\lambda)/4$ of sites
+by the one-axis bound. The sign operation uses this comparison three
+times. Lift a scalar into a matrix with a signed action, change to a
+common untwisted direction, then contract to a scalar. The union of the
+three error sets has the same lower bound if the claimed sign is wrong.
+
+\result{lem:program-queries}{A fixed list of permutations.}
+For square labels $D$ and small-group labels $B$, include both left and
+right moves and their inverses. Add the identity and, on each of the
+three blocks, a flip and the two rotation directions. The list has
+$4|D|+4|B|+10$ entries, counted with multiplicity. A rotation carries
+the first point to any prescribed point of its block in fewer steps
+than the block size. Conjugation therefore implements any bit flip.
+Changing a fraction $\eta$ of the sites affects at most $q\eta$ of the
+centers for any test on $q$ such ports. Each port pulls the changed set
+back by a permutation. This also gives the upper rejection estimate
+around any perfectly accepted word.
+
+\result{lem:scalar-programs}{Scalar transformations.}
+Number the bits from the least significant end. Compose linear commands
+by sequencing and by adding two outputs on a shared input. Rotating a
+specified bit into position and back gives a translation program of size
+at most $(2r+6)$ times the original command count. The Walsh butterflies
+take $10n$ commands on $n$ bits and squaring the transform scales by $2^n$.
+The radix-two Fourier recursion ends in bit reversal and costs at most
+$n^2+22n$. Orthogonality gives the inverse using the reciprocal root and
+the factor $2^{-n}$. A diagonal between transforms effects a cyclic shift
+in at most $2n^2+45n+1$ commands. Binary windows of shifts multiply by a
+Lagrange basis polynomial. If the output degree fits the padded range,
+cyclic and ordinary coefficients coincide.
+
+\clearpage
+\subsection{Reusing space during a fill}
+\result{lem:scratch}{Joint restoration.}
+Fix an ordered list of scratch slots. Rule $i$ reads the earlier slots
+at $q$ prescribed neighbors. Each slot can have its own transport.
+Assume a canonical stack satisfies the rules and is exact on the common
+axis. Write $a$ for the fraction of centers failing any recurrence,
+and $b$ for the joint axis violation rate of a locally valid stack.
+If $\lambda\le\delta/16$ and
+\[
+ a+(1+4q)\,2b/\delta\le\delta/16,
+\]
+the packed distance to the canonical stack is at most $8b/\delta$.
+
+Indeed, projection to a prefix preserves local checks and can only
+decrease the edge violation rate. An empty prefix has distance zero.
+If a prefix has axis distance $x$, the next prefix has provisional
+distance at most $a+(1+4q)x$. A new error needs a failed rule or a
+changed input, and packing the four parts costs at most a factor four.
+Thus $x\le 2b/\delta$ puts the next prefix within the near regime. The
+axis estimate restores the bound $2b/\delta$ at that prefix. One final
+packing gives the claim independently of the stack length. Inactive
+slots are checked against zero, so the argument includes partial fills.
+
+\result{lem:outer-fill}{A reversible frequency step.}
+Write $P_\nu$ for the Walsh projection in the translation coordinate.
+For a linear target map $E$, order the frequencies by bit rank and put
+\[
+ B_\nu f=|H|^{-1}\sum_{a\in H}P_{a\nu}f,\qquad
+ Y_j=E\left(\sum_{\operatorname{rank}(\nu)<j} B_\nu f\right).
+\]
+Repeated frequencies in the average are intentional. The group permutes
+all frequencies, so the end values are zero and $Ef$. The block lies in
+one orbit space. Bit selectors isolate a mode and a small-group move
+selects a fiber. Removing its Walsh sign gives the coefficient at that
+fiber. Synthesis of the resulting $H\times H$ array, followed by $E$,
+evaluation at the center and division by $|H|$, gives $Y_{j+1}-Y_j$.
+
+For two buffers of length $n$ and a focus buffer of length $m$, one
+iteration takes $2(n+m)+1$ steps. Fill the second buffer, gather the
+focus, add the increment, clear the focus, then erase the first buffer.
+Prefixes grow by one recurrence and shrink by zeroing the last entry.
+At the pivot all three buffers are full. Subtraction reads the same
+data. Lean proves both directions at every tick for exact recurrences
+and a focus reader returning the indicated coefficients. The end state
+is the next start after exchanging buffer names. Division and remainder
+locate the iteration and tick. The construction of those recurrences
+and the implementation cost of the orbit solve remain to be combined.
+
+\clearpage
+\subsection{Testing a transcript}
+\result{lem:outer-wiring}{Six batches of row equations.}
+Let $h=2^\ell$ be the padded height. Every stage bit string is in range
+because $4h$ is a power of two. Packing after unpacking preserves all
+bits. A stage therefore selects a phase and a prefix length without a
+separate test of the stage encoding.
+
+Read the two tapes in their respective logical orders. The anchor must
+be a complete forward transcript with its own start cells as inputs.
+For this test supply those cells at the external terminals of a forward
+template. Terminal addresses are injective. For the other tape use the
+record specified by the phase and row. It either copies the anchor or
+computes a gate from at most two operands. Let $w$ indicate membership
+in the required prefix, $f$ the two-input Boolean rule, $x,y$ its inputs
+and $z$ the bit saying that an occupied comparison is required. At each
+row the three equations are
+\[
+ \mathrm{occupied}=w,\qquad
+ \mathrm{content}=w\land f(x,y),\qquad
+ z\land\mathrm{comparison}=z\land f(x,y).
+\]
+Blank cells have both bits zero. At an occupied cell, equality with the
+proposed content lets the comparison check use either value. Outside
+the stored range the parser returns blanks. The three conditions are
+therefore equivalent to the prefix rules for computed cells and to
+the specified truncation for copies. Applying the frame characterization
+to both tapes proves equivalence to macrograph validity.
+
+For a Boolean row $f(x,y)=b$ set $L_1(x)=x$ and $L_0(x)=1-x$. Its field
+residual is
+\[
+ -b+\sum_{a,c\in\{0,1\}} f(a,c)L_a(x)L_c(y).
+\]
+Exactly one summand has both literals equal to one. Each of the five
+terms can be written with three factors including constants. Interpolate
+each factor separately on the $h$ powers of a primitive root. Form the
+sum of products and reduce modulo $X^h-1$. The six remainders vanish
+exactly on valid labels. A nonzero remainder has a nonzero coefficient
+at an index below $h$. If the coefficient arrays and the zero array have
+certified common lines, a surjective address map and the line gap force
+rejection on at least $(\delta-\lambda)/4$ of the sites.
+
+\textbf{Supplying the factors.} Splitting by operand, tape and eight
+colors gives partial injections. Each extends to a permutation. Recursive
+matching routes a permutation of $\ell$ bits through $2\ell$ switch
+layers. The switch equation is linear in the two values for a fixed
+switch bit. For a claimed product $p=uv$, testing on a larger root set
+of size $M$ catches a false identity on more than half the points when
+$2\deg(p-uv)<M$ and the three coefficient arrays fit. These are separate
+checks. A single certified program producing all routed factors and
+product witnesses is still required.
+
+\clearpage
+\subsection{Differences and extended paths}
+\result{lem:tuple-closure}{Degree of a tuple.}
+Write $\Delta_s F(b)=F(b+s)-F(b)$. Degree zero means every difference
+vanishes. Degree at most $d+1$ means every difference has degree at most
+$d$. A product of at most $d$ affine occurrences has degree at most $d$.
+Expand each shifted factor as the old factor plus its increment. The
+unchanged product cancels and each remaining term has at least one
+constant factor. The index set counts occurrences, so two equal factors
+still contribute separately. Differences commute with addition,
+forming tuples and applying additive maps. This includes any fixed
+additive postprocessing of the entire tuple of products.
+
+\result{lem:preparation}{Updating the prepared data.}
+For an edit alphabet of size $a$, store $F(b)$ at the root and recursively
+prepare $\Delta_s F$ for each edit $s$, stopping at degree zero.
+The number of entries is at most $(a+1)^d$. To apply an edit, every
+internal node adds the old value of the corresponding child. Leaves
+stay fixed. Induction on the depth identifies the result with preparation
+at the new input. The opposite edit restores the old tree.
+
+For a macrograph record, an edit changes one physical position. Under
+a routing permutation $\pi$, a change by $c$ at position $j$ adds
+$cL_{\pi^{-1}j}$ to the interpolant, with $L_i$ now the Lagrange basis
+polynomial. This gives reversible updates for additive images of products
+of routed interpolants. The frequency selector also recovers a designated
+table entry after removing the known sign. The full evolution argument
+must still exhibit the persistent witnesses in this form and schedule
+their preparation between successive records.
+
+\result{lem:extended-path}{Subdividing the path.}
+Split a label into a macrograph word and $d+1$ bits encoding a position
+in $[0,2^{d+1})$. Validity is inherited from the macrograph. Advance within
+this interval until the last position. There, take the macrograph
+successor at position zero if it exists. Reverse this rule for the
+predecessor. Internal steps are reciprocal by arithmetic, and crossing
+steps by macrograph reciprocity. The length is at least two even for
+$d=0$, so no vertex is isolated and no step is a loop. The source is
+the old source at zero, with the same macrograph word at position one
+as its successor.
+
+Only a missing crossing can give an endpoint. A missing predecessor at
+the old source would be the excluded new source. A missing successor
+at the old source contradicts the old outgoing edge. Dropping the clock
+therefore gives an old endpoint, and the transcript extractor gives
+the required solution.
+
+\clearpage
+\subsection{From noisy symbols to the decoder}
+\result{lem:valid-testing}{Repair before recognition.}
+The full square and repeated control accept canonical encodings everywhere.
+For rejection rate $\theta$ below the square threshold, preprocessing
+changes at most $(4(1+4|D|)+1+1/(1-\lambda))\theta$ of the sites to
+reach an encoded payload with constant control. This payload need not yet
+be valid. If full data cost $C\theta$ to repair, zeroing invalid scratch
+rows adds at most $\theta$. With $q$ ports, put
+$\beta=(1+q(C+1))\theta$. Joint restoration gives total distance at most
+$R\theta$, where $R=C+1+8(1+q(C+1))/\delta$, provided
+$\beta+(1+4q)2\beta/\delta\le\delta/16$ and the target satisfies the
+recurrences. If every repaired word is canonical or rejects at rate
+at least $\gamma$, then $(1+qR)\theta<\gamma$ forces the canonical
+case by rejection stability. Establishing this alternative for the
+combined program remains open.
+
+\result{lem:raw-recovery}{Systematic data and repeated control.}
+Put the macrograph bits in distinct systematic cells, store the four
+square parts in row order and repeat the clock at every site. Serialize
+by finite product orders with zero padding. Malformed letters are
+erasures. A change of site order preserves the error fraction. On a
+set of density at most $\delta/8$, the uncertainty set after $t$ rounds
+has density at most $2^{-t}$ times the original, independently of the
+values supplied there. Below $\delta/4$ global correction recovers every
+site after logarithmically many passes. Read each assigned cell and
+one control copy. This recovers every input label, including invalid
+ones, and implies distance at least $\delta/4$ between distinct words.
+
+\result{lem:outer-size}{Width and costs.}
+Write $b=\lceil\log_2(N+2)\rceil$ and $2^r\le MN$. Then $r\le(M+3)b$.
+For any fixed $J$ take $d=Jr$. Two scalar slots suffice since the
+macrograph uses at most $8h$ bits and $|\Gamma|\ge4h$. With field prime
+at most $A(2^r)^B$, the unpadded width is at most
+$8|D|^2\,4(A+rB)+Jr+3$. A fixed base $c$ permits padding to $L=(b+c)^e$
+for any $e\ge2$. The total is at most
+$M(M+3)^9(1+c)^eNb^{9+e}$ bits. Substitution of $MN$ for $r$ in table
+and solve costs gives one polynomial for all received words. For local
+circuits of size at most $CL^a$, composing a fixed number of rounds
+changes only the coefficient, by summing the costs in the query tree.
+
+\result{lem:outer-install}{Installing the contracts.}
+The public checks supply the exact rows and distance needed above.
+The graph, projection, extractor and decoder fill both assembly
+contracts for any remaining port and circuit fields. Projection costs
+at most $96N$.
+
+\result{thm:outer-rep}{Scope of the uniform theorem.}
+Under the four outer hypotheses, \lean{uniform\_core} fixes the radius,
+width parameters, number of correction ports and recovery polynomial
+before the input. This proves the decoder contracts. Revised Theorem 9.4
+also needs a single locally testable word with local proposals, public
+construction of its witnesses and uniform Boolean gate bounds.

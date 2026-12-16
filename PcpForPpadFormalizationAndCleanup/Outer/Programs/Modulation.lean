@@ -20,7 +20,9 @@ def collapse (K : Type) [Field K] (H : Type) [Group H] [Fintype H] :
   map_add' _ _ := by funext i; simp [sum_add_distrib]
   map_smul' _ _ := by funext i; simp [mul_sum]
 
-/-- Paper: `lem:program-lines`. -/
+/-- Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem extract_sign (k : Gamma ρ) (x : Unit → K) :
     collapse K H (inflate ρ K e k x) = walsh K e (coords ρ k).1 • x := by
   funext u
@@ -34,7 +36,9 @@ variable (freq : Fin 3 → Bits I) (g : V × D → Gamma ρ) (b : Fin 3)
 def matrixTwist (l r a : Bool) (i : V × D) : (H × H → K) ≃ₗ[K] (H × H → K) :=
   slotMap ρ K freq g a i (some (b,l,r))
 
-/-- Paper: `lem:program-lines`. -/
+/-- Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem covariant (i : V × D) (k : Gamma ρ) (z : Unit → K) :
     inflate ρ K (freq b) (g i*k) z =
       matrixTwist ρ K freq g b true false true i (inflate ρ K (freq b) k z) := by
@@ -44,7 +48,9 @@ theorem covariant (i : V × D) (k : Gamma ρ) (z : Unit → K) :
       (signed ρ K (freq b) (g i) * (z () • signed ρ K (freq b) k)))
   rw [LinearEquiv.apply_symm_apply,signed_mul,Matrix.mul_smul]
 
-/-- Paper: `lem:program-lines`. -/
+/-- Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem untwisted (a : Bool) (i : V × D) :
     matrixTwist ρ K freq g b false false a i = LinearEquiv.refl _ _ := by
   apply LinearEquiv.ext
@@ -60,7 +66,9 @@ variable [Fintype V] [Fintype D]
 
 /-- The first comparison uses the twisted left system. The intermediate
 and the untwisted matrix target have the same right system.
-Paper: `lem:program-lines`. -/
+Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem lift_scalar {x : Line (Gamma ρ) (V × D) Unit K} {f : Gamma ρ → Unit → K}
     (hx : Certifies (leftCayley g) (fun _ => LinearEquiv.refl _ _) L J x f) :
     Certifies (leftCayley g) (matrixTwist ρ K freq g b true false true) L J
@@ -68,7 +76,9 @@ theorem lift_scalar {x : Line (Gamma ρ) (V × D) Unit K} {f : Gamma ρ → Unit
     matrixTwist ρ K freq g b true false false = matrixTwist ρ K freq g b false false false :=
   ⟨hx.map _ _ (covariant ρ K freq g b),rfl⟩
 
-/-- Paper: `lem:program-lines`. -/
+/-- Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem contract_scalar {x : Line (Gamma ρ) (V × D) (H × H) K}
     (f : Gamma ρ → Unit → K)
     (hx : Certifies (leftCayley g) (matrixTwist ρ K freq g b false false true) L J x
@@ -79,7 +89,9 @@ theorem contract_scalar {x : Line (Gamma ρ) (V × D) (H × H) K}
   simp_rw [← extract_sign ρ K (freq b)]
   exact hx.map _ (fun _ => collapse K H) (by intro i k z; rw [untwisted]; rfl)
 
-/-- Paper: `lem:program-lines`. -/
+/-- Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem bit_multiplier (h : (2:K) ≠ 0) (a₀ a₁ : K) (x : Bits I) :
     (a₀+a₁)/2 + (a₀-a₁)/2 * walsh K e x = if dotBit e x = 0 then a₀ else a₁ := by
   have hc : dotBit e x = 0 ∨ dotBit e x = 1 :=

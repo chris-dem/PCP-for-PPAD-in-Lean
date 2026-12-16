@@ -6,7 +6,9 @@ variable {A : Type} [Fintype A]
 
 /-- Every subset of input pairs sends twice its size in distinct items
 into its neighboring output pairs. Hall's condition follows by counting.
-Paper: `lem:outer-wiring`. -/
+Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem match_pairs (p : Equiv.Perm (Fin 2 × A)) :
     ∃ (f : Equiv.Perm A) (a : A → Fin 2), ∀ i, (p (a i,i)).2 = f i := by
   classical
@@ -41,7 +43,9 @@ def switches (a : A → Fin 2) : Equiv.Perm (Fin 2 × A) where
 
 /-- Two layers of pair switches separate a permutation into two
 independent smaller permutations. This includes parallel edges.
-Paper: `lem:outer-wiring`. -/
+Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem factor (p : Equiv.Perm (Fin 2 × A)) :
     ∃ (a b : A → Fin 2) (q : Fin 2 → Equiv.Perm A), ∀ i j,
       p (i,j) = switches b (i+a j, q (i+a j) j) := by

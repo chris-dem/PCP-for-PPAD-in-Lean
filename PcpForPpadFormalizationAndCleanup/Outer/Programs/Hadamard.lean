@@ -37,7 +37,9 @@ lemma sign_join (K : Type) [Field K] (b c : Fin 2) (x y : Address n) :
     fin_cases b <;> fin_cases c <;> rfl
   rw [hv]
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem had_run (n : ℕ) (f : ArrayK n K) : (had n).run f = hadamard f := by
   induction n with
   | zero =>
@@ -53,7 +55,9 @@ theorem had_run (n : ℕ) (f : ArrayK n K) : (had n).run f = hadamard f := by
     conv_rhs => rw [hadamard,sum_bits]
     simp [hadamard,sign_join,mul_sum,mul_assoc]
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem had_size (n : ℕ) : (had (K := K) n).size = 10*n := by
   induction n with
   | zero => rfl
@@ -63,7 +67,9 @@ theorem had_size (n : ℕ) : (had (K := K) n).size = 10*n := by
 
 end Op
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem had_twice (f : ArrayK n K) : hadamard (hadamard f) = (2:K)^n • f := by
   induction n with
   | zero =>
@@ -86,7 +92,9 @@ theorem had_twice (f : ArrayK n K) : hadamard (hadamard f) = (2:K)^n • f := by
     rw [h,h,h,lin,lin,ih,ih]
     fin_cases b <;> simp [pow_succ] <;> ring
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem had_inverse (h : (2:K) ≠ 0) (f : ArrayK n K) :
     (Op.seq (Op.had n) (Op.scale ((2:K)^n)⁻¹)).run (hadamard f) = f := by
   rw [Op.run,Op.run,Op.had_run,had_twice,inv_smul_smul₀ (pow_ne_zero _ h)]

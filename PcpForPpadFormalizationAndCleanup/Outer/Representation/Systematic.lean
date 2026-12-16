@@ -13,7 +13,9 @@ def put (K : Type) [Field K] (v : Word (k+c)) (g : G) (u : U) : K :=
   ∑ i, if loc i = (g,u) ∧ v (Fin.castAdd c i) then 1 else 0
 
 omit [Group G] in
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem placed (v : Word (k+c)) (j : Fin k) :
     put loc K v (loc j).1 (loc j).2 = if v (Fin.castAdd c j) then 1 else 0 := by
   unfold put
@@ -31,7 +33,9 @@ variable [Fintype V] [Fintype D] [DecidableEq V] [DecidableEq D]
   (sites : G ≃ Fin (s+1)) (labels : Fin n ≃ (V × D))
   (letters : ((Part → (V × D) → (V × D) × U → K) × Word c) ≃ Fin m)
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 def fromSquare (laws : (encoder g T P par x).OuterCodeLaws) :
     Raw G E (E × U) K k c s m n where
   sites := sites
@@ -45,7 +49,9 @@ def fromSquare (laws : (encoder g T P par x).OuterCodeLaws) :
 
 /-- All four parts are stored. Decoding uses one systematic cell at each
 of the assigned addresses and reads the corrected repeated clock.
-Paper: `lem:raw-recovery`. -/
+Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem square_laws [Fintype G] [Nonempty V] [Nonempty D] {l u : ℝ}
     (ht : ∀ i j, Function.Commute (T true i) (T false j))
     (h : Guarantees P u l g T ht par x)

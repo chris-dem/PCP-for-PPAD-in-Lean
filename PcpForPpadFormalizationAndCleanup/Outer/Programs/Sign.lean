@@ -24,7 +24,9 @@ def signErrors (x y : Line G E Unit K) (u v w z : Line G E M K) :=
 /-- The two pairs of matrix lines stand for the two axes of their
 respective full words. Each pair has one payload. The comparison of the
 middle lines changes the left twist without using a left-axis distance claim.
-Paper: `lem:program-lines`. -/
+Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem sign_compare [Fintype V] [Fintype D] [Nonempty V] [Nonempty D] [DecidableEq I]
     (C : Bool → Bool → LocalCode E K) (J : Set E) (hj : J.Nonempty)
     {l δ : ℝ} (hp : (cayley g).Contracts l) (hl : 0 ≤ l)

@@ -7,7 +7,9 @@ noncomputable section
 
 /-- The only spatial instructions are right pulls from the fixed list.
 A modulation is realized by the three shared-line comparisons.
-Paper: `lem:scalar-programs`. -/
+Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 inductive Code (K : Type) where
   | keep
   | scale (a : K)
@@ -26,7 +28,9 @@ def movesAt (b i : Fin 3) : Gamma L.perm :=
   ![translateBy L.perm (firstBits L b),pureH L.perm (rotations L b),
     pureH L.perm (rotations L b)⁻¹] i
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem pull_port {D B : Type} (a : D → Gamma L.perm) (h : B → L.H) (b i : Fin 3) :
     queries L.perm a h (firstBits L) (rotations L) (.some (.inr (.inr (b,i)))) =
       Equiv.mulRight (movesAt L b i) := rfl
@@ -74,7 +78,9 @@ omit [DecidableEq L.Bit] in
 lemma pure_pow (u : L.H) (t : ℕ) : (pureH L.perm u)^t = pureH L.perm (u^t) := by
   exact (map_pow (SemidirectProduct.inr (φ := onBits L.perm)) u t).symm
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem align_flip (b : Fin 3) (t : ℕ) (x : G → K) (k : G) :
     eval L (align b t (pull b 0)) x k =
     x (k * translateBy L.perm (shift L.perm ((rotations L b)^t) (firstBits L b))) := by
@@ -83,7 +89,9 @@ theorem align_flip (b : Fin 3) (t : ℕ) (x : G → K) (k : G) :
     (pureH L.perm (rotations L b)⁻¹)^t) = _
   rw [pure_pow,pure_pow,inv_pow,← conjugate,mul_assoc k,mul_assoc k,mul_assoc]
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem align_sign (b : Fin 3) (t : ℕ) (x : G → K) (k : G) :
     eval L (align b t (sign b)) x k =
     walsh K (shift L.perm ((rotations L b)^t) (firstBits L b)) (coords L.perm k).1 * x k := by

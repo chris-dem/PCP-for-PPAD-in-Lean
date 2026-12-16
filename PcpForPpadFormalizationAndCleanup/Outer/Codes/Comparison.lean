@@ -141,7 +141,7 @@ theorem duplicate_proximity (hc : 0 < C) (hl : 0 ≤ l) (hb : l ≤ 1/(8*C))
     change density T ≤ _ at hd
     linarith
   by_contra hn
-  obtain ⟨v,hv⟩ := Set.nonempty_iff_ne_empty.mpr hn
+  obtain ⟨v,hv⟩ := Set.ne_empty_iff_nonempty.mp hn
   obtain ⟨ha',hb''⟩ := S.directions hy
   rcases hv with a|b
   · exact small.not_ge ((S.A.line_gap ha hl da J ha' ⟨v,a⟩).trans

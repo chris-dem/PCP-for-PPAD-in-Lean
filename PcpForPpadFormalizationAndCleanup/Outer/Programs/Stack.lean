@@ -7,7 +7,9 @@ noncomputable section
 
 /-- Each layer may use its own twist. The check is simultaneous on
 the whole row of each layer.
-Paper: `lem:scratch`. -/
+Paper: `lem:scratch`.
+
+[Final Version, Joint restoration, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 structure Stack (G D U : Type) (n : ℕ) where
   moves : Walk G D
   twist : Fin n → D → Equiv.Perm U
@@ -40,7 +42,9 @@ def axis (t : ℕ) : Axis G D (Early n t → U) where
 
 variable [Fintype D]
 
-/-- Paper: `lem:scratch`. -/
+/-- Paper: `lem:scratch`.
+
+[Final Version, Joint restoration, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem separated {δ : ℝ} (hd : ∀ i b, Separated (A.check i b) δ) (t : ℕ) (b : Bool) :
     Separated ((A.axis t).checks b) δ := by
   intro x y hx hy he
@@ -71,7 +75,9 @@ lemma exact_cut (x : Word G D U n) (h : (A.axis n).Exact (cut n x)) (t : ℕ) :
 
 variable [Fintype G]
 
-/-- Paper: `lem:scratch`. -/
+/-- Paper: `lem:scratch`.
+
+[Final Version, Joint restoration, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem violations_cut (x : Word G D U n) (t : ℕ) :
     (A.axis t).violations (cut t x) ≤ (A.axis n).violations (cut n x) := by
   apply expect_le_expect
@@ -96,7 +102,9 @@ def faults (x : Word G D U n) : Set G :=
   {k | ∃ i s d, x k s d i ≠ R i k (view P (cut i.val x) k) s d}
 
 omit [Fintype D] in
-/-- Paper: `lem:scratch`. -/
+/-- Paper: `lem:scratch`.
+
+[Final Version, Joint restoration, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem provisional [Fintype Q] (x y : Word G D U n) (hy : faults P R y = ∅)
     (t : ℕ) :
     Axis.distance (cut (t+1) x) (cut (t+1) y) ≤ density (faults P R x) +
@@ -136,7 +144,9 @@ theorem provisional [Fintype Q] (x y : Word G D U n) (hy : faults P R y = ∅)
 
 
 /-- All prefix comparisons use the same word and the same edge error budget.
-Paper: `lem:scratch`. -/
+Paper: `lem:scratch`.
+
+[Final Version, Joint restoration, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem restore [Fintype Q] [Nonempty G] [Nonempty D] {l δ : ℝ}
     (hp : A.moves.Contracts l) (hl : 0 ≤ l) (hb : l ≤ δ/16) (hδ : 0 < δ)
     (hd : ∀ i b, Separated (A.check i b) δ) (x y : Word G D U n)

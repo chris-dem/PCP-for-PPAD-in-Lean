@@ -157,7 +157,7 @@ theorem compatibility (h : ∀ i j, Function.Commute (t true i) (t false j)) :
   intro p i q j f
   simp only [encoder,system]
   split_ifs
-  · simp only [LinearMap.smul_apply,LinearEquiv.coe_coe,map_smul]
+  · simp only [LinearMap.smul_apply,LinearEquiv.coe_toLinearMap,map_smul]
     rw [smul_comm,transport_commutes a t h]
   all_goals simp
 

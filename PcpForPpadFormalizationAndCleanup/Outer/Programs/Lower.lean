@@ -13,7 +13,9 @@ def locate (i : L.Bit) : Fin 3 × Fin r :=
     decide (L.perm ((rotations L u.1)^u.2.val) (starts L u.1) = i)
   ((List.finRange 3 ×ˢ List.finRange r).find? test).getD (0,⟨0,by have := L.size; omega⟩)
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem locate_spec (i : L.Bit) :
     shift L.perm ((rotations L (locate L i).1)^(locate L i).2.val)
       (firstBits L (locate L i).1) = Pi.single i 1 := by
@@ -64,7 +66,9 @@ def lower : Op n K → Code K
   | .add p q => .add (lower p) (lower q)
   | .seq p q => .seq (lower p) (lower q)
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem lower_size (p : Op n K) : (lower L e p).size ≤ (2*r+6)*p.size := by
   induction p with
   | keep | scale => simp [lower,Code.size,Op.size]
@@ -76,7 +80,9 @@ theorem lower_size (p : Op n K) : (lower L e p).size ≤ (2*r+6)*p.size := by
     simp only [lower,Op.size,Code.size,mul_add,mul_one]
     omega
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem lower_run (h2 : (2:K) ≠ 0) (p : Op n K) (f : ArrayK n K) :
     Code.eval L (lower L e p) (f ∘ address L e) = p.run f ∘ address L e := by
   induction p generalizing f with

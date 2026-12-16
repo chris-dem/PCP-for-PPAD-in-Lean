@@ -23,7 +23,9 @@ variable [Fintype V] [Fintype D] [DecidableEq V] [DecidableEq D]
 def Shared (z : Line G E U K) (f : G → U → K) :=
   Certifies (moves a g) (T a) (localChecks P x a) (information par) z f
 
-/-- Paper: `lem:program-lines`. -/
+/-- Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem shared_check {z : Line G E U K} {f : G → U → K}
     (h : Shared a g T P par x z f) :
     (system a (origin P) (transportEntry a g T) par x).Fits (fun _ => f)
@@ -42,7 +44,9 @@ theorem shared_check {z : Line G E U K} {f : G → U → K}
 variable (laws : (encoder g T P par x).OuterCodeLaws)
 
 include laws in
-/-- Paper: `lem:program-lines`. -/
+/-- Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem shared_unique {z w : Line G E U K} {f : G → U → K}
     (hz : Shared a g T P par x z f) (hw : Shared a g T P par x w f) : z = w := by
   have hp : Function.Bijective (system a (origin P) (transportEntry a g T) par x).parity := by
@@ -62,7 +66,9 @@ theorem shared_unique {z w : Line G E U K} {f : G → U → K}
 variable (ht : ∀ i j, Function.Commute (T true i) (T false j))
 
 include ht in
-/-- Paper: `lem:program-lines`. -/
+/-- Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem encoded_line (f : G → U → K) (j : Info (V := V) par) :
     Shared a g T P par x (readLine a (position par (.inl j))
       (packedEncode g T P par x laws f)) f := by
@@ -96,7 +102,9 @@ theorem encoded_line (f : G → U → K) (j : Info (V := V) par) :
 include ht in
 /-- Compare all entries of a shared systematic line at each center.
 The same result covers the row test and the column test.
-Paper: `lem:program-lines`. -/
+Paper: `lem:program-lines`.
+
+[Final Version, Certified operations, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem full_operation [Fintype G] [Nonempty V] [Nonempty D]
     {l δ : ℝ} (hp : (cayley g).Contracts l) (hl : 0 ≤ l)
     (hd : ∀ b, Separated (localChecks P x a b).valid δ)

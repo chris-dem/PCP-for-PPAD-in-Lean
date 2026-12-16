@@ -24,7 +24,7 @@ All section and theorem numbers below refer to the two reference papers. The [st
 
 ## Starting point before Phase 0
 
-Baseline on 2026-12-13, including the working tree on `paper-top-down`. Lean, Mathlib and cslib are pinned to v4.36.0. The build and paper index check pass. The [generated status table](paper/latex/lean-status-table.tex) classifies the 43 revised entries as 8 proved, 5 definitions, 10 partial or conditional, and 20 unformalized. The index's 23 linked entries include definitions and conditional results. These counts do not measure proof completion.
+Baseline on 2026-12-13, including the working tree on `paper-top-down`. Lean, Mathlib and cslib are pinned to v4.36.0. The build and paper index check pass. The [generated status table](paper/latex/lean-status-table.tex) classifies the 43 revised entries as 8 proved, 5 definitions, 10 partial or conditional, and 20 unformalized. The index's 23 linked entries include definitions and conditional results. These counts do not measure proof completion. On 2026-12-16 Lean, Mathlib and cslib moved to v4.37.0 (pins in [CLAUDE.md](CLAUDE.md)). Two proofs lost tactic lines that `simp` now makes redundant, and six uses of three deprecated lemmas were renamed. No statement changed.
 
 | Existing work | What remains |
 |---|---|

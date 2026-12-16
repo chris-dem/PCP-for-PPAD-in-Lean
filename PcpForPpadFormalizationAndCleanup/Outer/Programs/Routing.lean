@@ -3,7 +3,9 @@ import PcpForPpadFormalizationAndCleanup.Macrograph.Local
 namespace PcpForPpad.Outer.Program
 open Macro
 
-/-- Paper: `lem:outer-wiring`. -/
+/-- Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem complete {A : Type} [Finite A] (R : A → A → Prop)
     (fn : ∀ i j k, R i j → R i k → j = k) (inj : ∀ i j k, R i k → R j k → i = j) :
     ∃ π : Equiv.Perm A, ∀ i j, R i j → π i = j := by
@@ -35,7 +37,9 @@ local notation "Row" => Fin (height I)
 abbrev Colour := Bool × Bool × Bool
 
 /-- Separate channels for each argument and source tape.
-Paper: `lem:outer-wiring`. -/
+Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem operands (t tape : Bool) (c : Colour) :
     ∃ π : Equiv.Perm Row, ∀ i : Row, ∀ j, channel I p i = c →
       (record I p i).arg t = some (tape,j) → (π i).val = j := by
@@ -51,7 +55,9 @@ theorem operands (t tape : Bool) (c : Colour) :
   have hb : j < height I := (record_fits I p i.isLt).2.1 t _ hj
   exact congrArg Fin.val (hπ i ⟨j,hb⟩ ⟨hc,hj⟩)
 
-/-- Paper: `lem:outer-wiring`. -/
+/-- Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem comparisons (tape : Bool) :
     ∃ π : Equiv.Perm Row, ∀ i : Row, ∀ j,
       (record I p i).cmp = some (tape,j) → (π i).val = j := by
@@ -67,7 +73,9 @@ theorem comparisons (tape : Bool) :
   have hb : j < height I := (record_fits I p i.isLt).2.2 _ hj
   exact congrArg Fin.val (hπ i ⟨j,hb⟩ hj)
 
-/-- Paper: `lem:outer-wiring`. -/
+/-- Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem routed_edit {A K : Type} [DecidableEq A] [AddCommGroup K]
     (π : Equiv.Perm A) (f : A → K) (j : A) (d : K) :
     (f + Pi.single j d) ∘ π = f ∘ π + Pi.single (π.symm j) d := by

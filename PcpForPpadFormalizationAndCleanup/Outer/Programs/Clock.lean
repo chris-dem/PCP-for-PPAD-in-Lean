@@ -6,7 +6,9 @@ namespace Clock
 
 /-- Buffer lengths in the order fixed at the start of one iteration.
 At zero cutoff the old buffer already stands for the zero identity.
-Paper: `lem:outer-fill`. -/
+Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 structure State where
   old : ℕ
   new : ℕ
@@ -19,17 +21,23 @@ variable (n m : ℕ)
 /-- Auxiliary. -/
 def period := 2*(n+m)+1
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 def tick (t : ℕ) : State :=
   ⟨min n (period n m - t), min n t, min m (min (t-n) (period n m-t-n)), decide (n+m < t)⟩
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem ends :
     tick n m 0 = ⟨n,0,0,false⟩ ∧ tick n m (period n m) = ⟨0,n,0,true⟩ := by
   simp [tick,period,State.mk.injEq]
   omega
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem safe (t : ℕ) :
     let s := tick n m t
     s.old ≤ n ∧ s.new ≤ n ∧ s.focus ≤ m ∧
@@ -39,7 +47,9 @@ theorem safe (t : ℕ) :
 
 /-- Each case has a unique reverse on canonical data. The middle transition
 retains all buffers, and its inverse subtracts the same increment.
-Paper: `lem:outer-fill`. -/
+Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 inductive Move : State → State → Prop where
   | fill {i : ℕ} (h : i < n) :
       Move ⟨n,i,0,false⟩ ⟨n,i+1,0,false⟩
@@ -51,7 +61,9 @@ inductive Move : State → State → Prop where
   | erase {i : ℕ} (h : i < n) :
       Move ⟨i+1,n,0,true⟩ ⟨i,n,0,true⟩
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem transitions (t : ℕ) (ht : t < period n m) :
     Move n m (tick n m t) (tick n m (t+1)) := by
   unfold period at ht
@@ -70,14 +82,18 @@ theorem transitions (t : ℕ) (ht : t < period n m) :
 
 /-- The selected buffer alternates by parity. The final length-n erasure
 uses the direct comparison to the parent expression.
-Paper: `lem:outer-fill`. -/
+Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 def locate (M t : ℕ) :=
   if t < M * period n m then
     let j := t / period n m
     (j,decide (j%2 = 1),some (tick n m (t%period n m)),0)
   else (M,decide (M%2 = 1),none,n-(t-M*period n m))
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem locate_tick {M j t : ℕ} (h : j < M) (ht : t < period n m) :
     locate n m M (j * period n m + t) = (j,decide (j%2 = 1),some (tick n m t),0) := by
   have hp : 0 < period n m := by unfold period; omega
@@ -89,7 +105,9 @@ theorem locate_tick {M j t : ℕ} (h : j < M) (ht : t < period n m) :
     rw [Nat.mul_comm,Nat.mul_add_div hp,Nat.div_eq_of_lt ht,add_zero]
   simp [locate,he,hd,Nat.mod_eq_of_lt ht]
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem locate_cleanup (M t : ℕ) :
     locate n m M (M * period n m + t) = (M,decide (M%2 = 1),none,n-t) := by
   simp [locate]

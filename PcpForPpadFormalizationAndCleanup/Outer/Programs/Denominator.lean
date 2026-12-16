@@ -5,7 +5,9 @@ variable {r q : ℕ} (L : IndexGroup r) (K : Type) [Field K] [CharP K q]
 
 /-- Every prime divisor of a projective factor comes from p, p-1 or p+1.
 No comparison of the whole group order with the characteristic is needed.
-Paper: `lem:outer-fill`. -/
+Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem denominators (hq : 2^r < q) :
     (2:K) ≠ 0 ∧ (Fintype.card L.H : K) ≠ 0 := by
   have hr := Nat.lt_two_pow_self (n := r)

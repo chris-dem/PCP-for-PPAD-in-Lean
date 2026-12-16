@@ -9,14 +9,18 @@ variable {G D U K : Type} {k c s m n : ℕ} [Field K] [DecidableEq K]
 
 /-- Deserialize every input port, using the correcting rule's erasure branch
 for noncanonical padding. Always output a canonically padded word.
-Paper: `lem:raw-recovery`. -/
+Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 def localStep (t : ℕ) (u : Bool × D → Word (bitBound m+pad)) :=
   letter R.letters pad (parse (correct R.twist R.checks R.labels B t
     (fun i => Outer.unpack R.letters pad (List.ofFn (u i)))))
 
 variable [Nonempty D] [Fintype G] {δ l : ℝ}
 
-/-- Paper: `lem:raw-recovery`. -/
+/-- Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem local_sound (h : R.Laws l δ) (v : Word (k+c)) :
     confines R.moves (R.localStep pad B ⌈δ/2 * Fintype.card D⌉₊) δ
       (R.encode pad v ∘ R.sites) := by
@@ -32,7 +36,9 @@ theorem local_sound (h : R.Laws l δ) (v : Word (k+c)) :
     parse,Option.getD_some] using! hw
 
 /-- The output bad set is chosen before any of the values on the input bad set.
-Paper: `lem:raw-recovery`. -/
+Paper: `lem:raw-recovery`.
+
+[Final Version, Raw recovery, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem local_rounds [Nonempty G] (h : R.Laws l δ) (S : Set G) (hs : density S ≤ δ/8)
     (t : ℕ) :
     ∃ T : Set G, density T ≤ density S/2^t ∧

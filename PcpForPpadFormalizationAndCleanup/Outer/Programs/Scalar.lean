@@ -17,7 +17,9 @@ def toggle (i : Fin n) (x : Address n) : Address n :=
 
 /-- Straight-line syntax. Composition stores the earlier output once
 even when the next expression uses its input repeatedly.
-Paper: `lem:scalar-programs`. -/
+Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 inductive Op (n : ℕ) (K : Type) where
   | keep
   | scale (a : K)
@@ -28,7 +30,9 @@ inductive Op (n : ℕ) (K : Type) where
 
 namespace Op
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 def run : Op n K → ArrayK n K → ArrayK n K
   | keep, x => x
   | scale a, x => a • x
@@ -57,7 +61,9 @@ omit [Field K] in
 @[simp] lemma size_rename (e : Fin n → Fin m) (p : Op n K) :
     (p.rename e).size = p.size := by induction p <;> simp_all [rename,size]
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem slice (e : Fin n → Fin m) (u : Address n → Address m)
     (hu : ∀ x i, u x (e i) = x i) (ht : ∀ x i, toggle (e i) (u x) = u (toggle i x))
     (p : Op n K) (f : ArrayK m K) :
@@ -71,7 +77,9 @@ theorem slice (e : Fin n → Fin m) (u : Address n → Address m)
     exact congrArg₂ (· + ·) (congrFun (hp f) x) (congrFun (hq f) x)
   | seq p q hp hq => rw [rename,run,run,hq,hp]
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem linearity (p : Op n K) (a : K) (x y : ArrayK n K) :
     p.run (a • x + y) = a • p.run x + p.run y := by
   induction p generalizing x y with
@@ -94,7 +102,9 @@ def linear (p : Op n K) : ArrayK n K →ₗ[K] ArrayK n K where
 def diag (a : Fin n → Fin 2 → K) (l : List (Fin n)) : Op n K :=
   l.foldr (fun i p => seq (weight i (a i)) p) keep
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem diag_run (a : Fin n → Fin 2 → K) (l : List (Fin n)) (f : ArrayK n K) (x : Address n) :
     (diag a l).run f x = (l.map (fun i => a i (x i))).prod * f x := by
   induction l generalizing f with
@@ -116,7 +126,9 @@ omit [Field K] in
 /-- Auxiliary. -/
 def allBits (a : Fin n → Fin 2 → K) := diag a (List.finRange n)
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem allBits_run (a : Fin n → Fin 2 → K) (f : ArrayK n K) (x : Address n) :
     (allBits a).run f x = (∏ i, a i (x i)) * f x := by
   rw [allBits,diag_run,← List.prod_ofFn, List.ofFn_eq_map]

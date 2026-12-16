@@ -5,7 +5,9 @@ open Walk Finset
 variable {G D : Type} [Fintype G] [Nonempty G] [Fintype D] [Nonempty D]
   (P : Walk G D) {l : ℝ}
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem escape (h : P.Contracts l) (hl : 0 ≤ l) (hu : l < 1)
     (S : Set G) (hp : 0 < density S) (hs : density S < 1) :
     ∃ k ∈ S, ∃ d, P d k ∉ S := by
@@ -24,7 +26,9 @@ theorem escape (h : P.Contracts l) (hl : 0 ≤ l) (hu : l < 1)
 def follow (k : G) (w : List D) := w.foldl (fun u d => P d u) k
 
 /-- All pulls along the small-group Cayley walk have short stored paths.
-Paper: `lem:outer-fill`. -/
+Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem short_path (h : P.Contracts l) (hl : 0 ≤ l) (hu : l < 1) (k y : G) :
     ∃ w : List D, w.length < Fintype.card G ∧ follow P k w = y := by
   classical

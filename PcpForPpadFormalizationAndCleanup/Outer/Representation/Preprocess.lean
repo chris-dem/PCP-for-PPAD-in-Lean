@@ -19,7 +19,9 @@ local notation "bad" => wireReject e pad (leftCayley g) S J
 
 /-- Completeness and preprocessing of the full-slot and repeated-control
 components on the same set of centers.
-Paper: `lem:valid-testing`. -/
+Paper: `lem:valid-testing`.
+
+[Final Version, Validity testing, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem preprocess (h : Guarantees P u l g T ht par x) (hl : 0 ≤ l) (hu : l < 1) :
     ∃ laws : (encoder g T P par x).OuterCodeLaws,
     let encode := packedEncode g T P par x laws

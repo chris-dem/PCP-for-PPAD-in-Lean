@@ -14,7 +14,9 @@ def controlled (i j : Fin n) : Op n K := add (mask i 0) (seq (flip j) (mask i 1)
 def xor (i j : Fin n) (x : Address n) : Address n := fun t =>
   if t = j then x t + x i else x t
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem controlled_run (i j : Fin n) (f : ArrayK n K) (x : Address n) :
     (controlled i j).run f x = f (xor i j x) := by
   have hc : x i = 0 ∨ x i = 1 := by omega
@@ -28,7 +30,9 @@ theorem controlled_run (i j : Fin n) (f : ArrayK n K) (x : Address n) :
 def exchange (i j : Fin n) : Op n K :=
   if i = j then keep else seq (controlled i j) (seq (controlled j i) (controlled i j))
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem exchange_run (i j : Fin n) (f : ArrayK n K) (x : Address n) :
     (exchange i j).run f x = f (x ∘ Equiv.swap i j) := by
   unfold exchange
@@ -51,7 +55,9 @@ def route : List (Fin n) → Equiv.Perm (Fin n) → Op n K
   | [], _ => keep
   | i :: l, p => seq (route l (Equiv.swap i (p i) * p)) (exchange i (p i))
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem route_run (l : List (Fin n)) (p : Equiv.Perm (Fin n)) (h : ∀ j ∉ l, p j = j)
     (f : ArrayK n K) (x : Address n) : (route l p).run f x = f (x ∘ p) := by
   induction l generalizing p x with
@@ -73,11 +79,15 @@ theorem route_run (l : List (Fin n)) (p : Equiv.Perm (Fin n)) (h : ∀ j ∉ l, 
 /-- Auxiliary. -/
 def permute (p : Equiv.Perm (Fin n)) : Op n K := route (List.finRange n) p
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem permute_run (p : Equiv.Perm (Fin n)) (f : ArrayK n K) (x : Address n) :
     (permute p).run f x = f (x ∘ p) := route_run _ p (by simp) f x
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem permute_size (p : Equiv.Perm (Fin n)) : (permute (K := K) p).size ≤ 12*n := by
   suffices ∀ l : List (Fin n), ∀ q : Equiv.Perm (Fin n), (route (K := K) l q).size ≤ 12*l.length by
     simpa [permute] using this (List.finRange n) p

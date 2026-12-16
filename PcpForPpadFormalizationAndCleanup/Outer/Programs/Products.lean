@@ -9,7 +9,9 @@ variable {K H G : Type} [Field K] {n : ℕ} {ζ : K}
 def samples (n : ℕ) (ζ : K) (p : K[X]) :=
   (Op.fft n ζ).run (fun i => p.coeff (val i))
 
-/-- Paper: `lem:outer-wiring`. -/
+/-- Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem samples_eval (h : IsPrimitiveRoot ζ (2^n)) (p : K[X])
     (hp : p.natDegree < 2^n) (x : Address n) :
     samples n ζ p x = p.eval (ζ^val x) := by
@@ -19,7 +21,9 @@ theorem samples_eval (h : IsPrimitiveRoot ζ (2^n)) (p : K[X])
   rw [mul_comm,pow_mul]
   rfl
 
-/-- Paper: `lem:outer-wiring`. -/
+/-- Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem few_roots (h : IsPrimitiveRoot ζ (2^n)) (p : K[X]) (hp : p ≠ 0) :
     let S := {x : Address n | p.eval (ζ^val x) = 0}
     (univ.filter (· ∈ S)).card ≤ p.natDegree := by
@@ -37,7 +41,9 @@ theorem few_roots (h : IsPrimitiveRoot ζ (2^n)) (p : K[X]) (hp : p ≠ 0) :
   exact mem_filter.mpr ⟨mem_image_of_mem z (mem_univ _),(mem_filter.mp hy).2⟩
 
 /-- Count centers, including all copies over the small group.
-Paper: `lem:outer-wiring`. -/
+Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem product_gap [Fintype G] [Fintype H] [Nonempty H] (e : G ≃ Address n × H)
     (h : IsPrimitiveRoot ζ (2^n)) (p q r : K[X])
     (hp : p.natDegree < 2^n) (hq : q.natDegree < 2^n) (hr : r.natDegree < 2^n)

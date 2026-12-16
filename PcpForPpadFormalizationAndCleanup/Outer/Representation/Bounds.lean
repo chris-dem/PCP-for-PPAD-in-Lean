@@ -7,7 +7,9 @@ namespace PcpForPpad.Outer.Evolution
 def width (N base L : ℕ) := (bitBound N + base)^L
 
 /-- Separate the base from the exponent. Enlarging the base only changes padding.
-Paper: `lem:outer-size`. -/
+Paper: `lem:outer-size`.
+
+[Final Version, Width and costs, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem padding {N A B r m E L base : ℕ} (hr : r ≤ B*bitBound N)
     (hm : m ≤ A*r^E) (hb : A*B^E ≤ base) (hl : E < L) :
     ∃ pad : ℕ, m+pad = width N base L := by
@@ -23,7 +25,9 @@ theorem padding {N A B r m E L base : ℕ} (hr : r ≤ B*bitBound N)
       have hh : 0 < bitBound N := Nat.clog_pos (by decide) (by omega)
       omega
 
-/-- Paper: `lem:outer-size`. -/
+/-- Paper: `lem:outer-size`.
+
+[Final Version, Width and costs, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem total_size {N C r : ℕ} (L : IndexGroup r) (base d : ℕ) (hN : 2 ≤ N)
     (hr : 2^r ≤ C*N) :
     Nat.card (Gamma L.perm) * width N base d ≤
@@ -37,7 +41,9 @@ theorem total_size {N C r : ℕ} (L : IndexGroup r) (base d : ℕ) (hN : 2 ≤ N
   ring
 
 /-- All macro bits fit in distinct sites, leaving the clock in repeated control.
-Paper: `lem:outer-size`. -/
+Paper: `lem:outer-size`.
+
+[Final Version, Width and costs, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem capacity {n r : ℕ} (I : EOLCircuitInstance n) (L : IndexGroup r)
     (hr : 8 * Macro.height I ≤ 2^r) :
     Macro.bits I ≤ Nat.card (Gamma L.perm) := by
@@ -57,7 +63,9 @@ def constant (C : ℕ) : ℕ → ℕ
   | 0 => C
   | a+1 => C * (constant C a + 1)^6
 
-/-- Paper: `lem:outer-size`. -/
+/-- Paper: `lem:outer-size`.
+
+[Final Version, Width and costs, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem descriptions (T : ℕ → ℕ) (C r : ℕ) (hr : 1 ≤ r)
     (h₀ : T 0 ≤ C*r^20) (hs : ∀ i, T (i+1) ≤ C*r^20*(T i + 1)^6) (i : ℕ) :
     T i ≤ constant C i * r^exponent i := by
@@ -72,12 +80,16 @@ theorem descriptions (T : ℕ → ℕ) (C r : ℕ) (hr : 1 ≤ r)
     ring
 
 /-- Correction trees charge one copy of the one-round circuit at each internal node.
-Paper: `lem:outer-size`. -/
+Paper: `lem:outer-size`.
+
+[Final Version, Width and costs, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 def work (q gates : ℕ) : ℕ → ℕ
   | 0 => 0
   | t+1 => gates + q*work q gates t
 
-/-- Paper: `lem:outer-size`. -/
+/-- Paper: `lem:outer-size`.
+
+[Final Version, Width and costs, p. 35](../../../paper/PCP-for-PPAD-final.pdf#page=35) -/
 theorem fixed_exponent {L C d localGates finalGates : ℕ} (q ports t : ℕ)
     (ha : localGates ≤ C*L^d) (hb : finalGates ≤ C*L^d) :
     finalGates + ports * work q localGates t ≤

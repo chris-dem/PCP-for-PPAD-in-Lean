@@ -22,7 +22,9 @@ def select (i : I) (p : ZMod 2 → Prop) [DecidablePred p] : EndK where
 
 variable (ν : Bits I) (f : Gamma ρ → X)
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem mode_select (h : (2:K) ≠ 0) (i : I) (p : ZMod 2 → Prop) [DecidablePred p] :
     select ρ K i p (mode ρ K ν f) = if p (ν i) then mode ρ K ν f else 0 := by
   have he (k : G) : mode ρ K ν f (k * translateBy ρ (Pi.single i 1)) =
@@ -48,7 +50,9 @@ def pinpoint : {n : ℕ} → (Fin n → I) → ℕ → EndK
   | n+1, e, t => (select ρ K (e 0) (fun b => b.val = t%2)).comp
       (pinpoint (n := n) (e ∘ Fin.succ) (t/2))
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 def below : {n : ℕ} → (Fin n → I) → ℕ → EndK
   | 0, _, t => (if 0 < t then (1:K) else 0) • LinearMap.id
   | n+1, e, t => below (n := n) (e ∘ Fin.succ) (t/2) +
@@ -71,7 +75,9 @@ lemma rank_succ {n : ℕ} (e : Fin (n+1) → I) :
   rw [hj,val_join]
   rfl
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem selectors (h : (2:K) ≠ 0) {n : ℕ} (e : Fin n → I) (t : ℕ) :
     pinpoint ρ K e t (mode ρ K ν f) = (if rankAt e ν = t then mode ρ K ν f else 0) ∧
     below ρ K e t (mode ρ K ν f) = (if rankAt e ν < t then mode ρ K ν f else 0) := by
@@ -99,7 +105,9 @@ def number : Bits I ≃ Fin (2^n) where
     simp
     rfl
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem single_mode (h : (2:K) ≠ 0) :
     pinpoint ρ K e (rankAt e ν) f = mode ρ K ν f := by
   have hr (w : Bits I) : rankAt e w = rankAt e ν ↔ w = ν :=
@@ -112,7 +120,9 @@ theorem single_mode (h : (2:K) ≠ 0) :
 /-- Auxiliary. -/
 def initial (t : ℕ) := univ.filter (fun v => rankAt e v < t)
 
-/-- Paper: `lem:outer-fill`. -/
+/-- Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem initial_succ (j : Fin (2^n)) :
     initial e (j.val+1) = insert ((number e).symm j) (initial e j.val) ∧
     (number e).symm j ∉ initial e j.val := by
@@ -127,7 +137,9 @@ theorem initial_succ (j : Fin (2^n)) :
 variable [Fintype H]
 
 /-- The subprogram for each group element differs only in the ordering of its bits.
-Paper: `lem:outer-fill`. -/
+Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem averaged (h : (2:K) ≠ 0) (t : ℕ) :
     (Fintype.card H : K)⁻¹ • ∑ a : H, below ρ K (ρ a ∘ e) t f =
       cutoff ρ K f (initial e t) := by
@@ -146,7 +158,9 @@ theorem averaged (h : (2:K) ≠ 0) (t : ℕ) :
 
 omit [Fintype H] in
 /-- A single right pull of a selected frequency reads its coefficient at any H-index.
-Paper: `lem:outer-fill`. -/
+Paper: `lem:outer-fill`.
+
+[Final Version, Reversible filling, p. 32](../../../paper/PCP-for-PPAD-final.pdf#page=32) -/
 theorem focus (k : Gamma ρ) (u : H) :
     let l := k * pureH ρ (k.right⁻¹*u)
     walsh K ν (coords ρ l).1 • mode ρ K ν f l = coeff ρ K ν f u := by

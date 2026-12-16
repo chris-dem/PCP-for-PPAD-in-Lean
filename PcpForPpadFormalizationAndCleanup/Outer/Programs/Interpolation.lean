@@ -10,7 +10,9 @@ variable {n ℓ : ℕ} {K : Type} [Field K] {ζ ω : K}
 def lagrange (ℓ : ℕ) (ω : K) (j : ℕ) : K[X] :=
   C ((2:K)^ℓ)⁻¹ * ∑ a ∈ range (2^ℓ), C (((ω^j)⁻¹)^a) * X^a
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem lagrange_value (h : IsPrimitiveRoot ω (2^ℓ)) (h2 : (2:K) ≠ 0)
     {i j : ℕ} (hi : i < 2^ℓ) (hj : j < 2^ℓ) :
     (lagrange ℓ ω j).eval (ω^i) = if i = j then 1 else 0 := by
@@ -24,7 +26,9 @@ theorem lagrange_value (h : IsPrimitiveRoot ω (2^ℓ)) (h2 : (2:K) ≠ 0)
 def interpolate (ℓ : ℕ) (ω : K) (f : ArrayK ℓ K) :=
   ∑ x, C (f x) * lagrange ℓ ω (val x)
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem interpolate_value (h : IsPrimitiveRoot ω (2^ℓ)) (h2 : (2:K) ≠ 0)
     (f : ArrayK ℓ K) (x : Address ℓ) :
     (interpolate ℓ ω f).eval (ω^val x) = f x := by
@@ -45,12 +49,16 @@ namespace Op
 
 /-- At each doubling, retain the previous sum and add one weighted
 translate of it. This shares the entire smaller window.
-Paper: `lem:scalar-programs`. -/
+Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 def window (n : ℕ) (ζ w : K) : ℕ → Op n K
   | 0 => keep
   | b+1 => seq (window n ζ w b) (add keep (seq (shiftBy n ζ (2^b)) (scale (w^(2^b)))))
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem window_run (h : IsPrimitiveRoot ζ (2^n)) (h2 : (2:K) ≠ 0)
     (w : K) (ℓ : ℕ) (f : ArrayK n K) (x : Address n) :
     (window n ζ w ℓ).run f x = ∑ a ∈ range (2^ℓ), w^a * cyclic a f x := by
@@ -65,14 +73,18 @@ theorem window_run (h : IsPrimitiveRoot ζ (2^n)) (h2 : (2:K) ≠ 0)
 def timesLagrange (n ℓ : ℕ) (ζ ω : K) (j : ℕ) :=
   seq (window n ζ (ω^j)⁻¹ ℓ) (scale ((2:K)^ℓ)⁻¹)
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem multiply_run (h : IsPrimitiveRoot ζ (2^n)) (h2 : (2:K) ≠ 0)
     (ℓ : ℕ) (ω : K) (j : ℕ) (f : ArrayK n K) (x : Address n) :
     (timesLagrange n ℓ ζ ω j).run f x =
       ((2:K)^ℓ)⁻¹ * ∑ a ∈ range (2^ℓ), ((ω^j)⁻¹)^a * cyclic a f x := by
   rw [timesLagrange,run,run,Pi.smul_apply,smul_eq_mul,window_run h h2]
 
-/-- Paper: `lem:scalar-programs`. -/
+/-- Paper: `lem:scalar-programs`.
+
+[Final Version, Scalar programs, p. 31](../../../paper/PCP-for-PPAD-final.pdf#page=31) -/
 theorem multiply_size (n ℓ : ℕ) (ζ ω : K) (j : ℕ) :
     (timesLagrange n ℓ ζ ω j).size ≤ ℓ*(2*n^2+45*n+3)+1 := by
   apply Nat.add_le_add_right

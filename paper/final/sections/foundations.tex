@@ -135,16 +135,16 @@ Let $\zeta$ have order $h>0$ in a field. A polynomial $R$ has zero remainder
 modulo $X^h-1$ exactly when it vanishes at all $\zeta^j$ for $0\le j<h$.
 The $h$ distinct linear factors account for the full monic divisor.
 A nonzero polynomial has at most its degree many roots in any finite test
-set. Task 6.3 must encode the wiring equations as such evaluations and keep
-the tested degree small compared with the test set. This is how one false
-constraint can cause a positive fraction of failed tests.
+set. The \hyperref[lem:outer-wiring]{transcript check} uses this equivalence
+on six batches of equations. One false equation forces a nonzero
+remainder in at least one batch.
 
 \result{lem:diff-closure}{Finite differences.}
 For affine factors $\ell_i$ over a commutative ring, expand
 $\prod_{i\in S}(\ell_i+c_i)-\prod_{i\in S}\ell_i$. The term choosing no
 constants cancels. Every surviving term has total degree at most $|S|-1$
-with truncated subtraction at zero. Task 6.4 must show that all persistent
-auxiliaries admit the required representation through the updates.
+with truncated subtraction at zero. The \hyperref[lem:tuple-closure]{tuple argument} extends this
+calculation to additive images of products.
 
 \result{lem:outer-uncertainty}{A numerical contraction.}
 For $\Delta>0$, $0\le u<\Delta/4$ and $0\le\lambda\le\Delta/16$,

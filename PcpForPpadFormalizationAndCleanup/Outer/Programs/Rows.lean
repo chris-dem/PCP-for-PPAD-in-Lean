@@ -19,7 +19,9 @@ def rowPoly := ∑ t, C (d t) * ∏ a ∈ S t, interpolate ℓ ω (f t a)
 def remainder := rowPoly ω d S f %ₘ (X^(2^ℓ) - 1)
 
 /-- Occurrences within each monomial are separate, even when the arrays agree.
-Paper: `lem:outer-wiring`. -/
+Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem rows (h : IsPrimitiveRoot ω (2^ℓ)) (h2 : (2:K) ≠ 0) :
     remainder ω d S f = 0 ↔ ∀ x, equation d S f x = 0 := by
   have he (x : Address ℓ) : (rowPoly ω d S f).eval (ω^val x) = equation d S f x := by
@@ -33,7 +35,9 @@ theorem rows (h : IsPrimitiveRoot ω (2^ℓ)) (h2 : (2:K) ≠ 0) :
     have hu := he (digit.symm ⟨j,hj⟩)
     simpa [val,hx] using hu
 
-/-- Paper: `lem:outer-wiring`. -/
+/-- Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem remainder_degree : (remainder ω d S f).natDegree < 2^ℓ := by
   have he : (X^(2^ℓ) - 1 : K[X]).natDegree = 2^ℓ := by
     rw [← C_1,natDegree_X_pow_sub_C]
@@ -50,7 +54,9 @@ variable {G D : Type} [Fintype G] [Fintype D] [Nonempty G] [Nonempty D]
   {W : D → (Unit → K) ≃ₗ[K] (Unit → K)} {l δ : ℝ}
 
 /-- One false row forces a full shared-line gap, irrespective of the row count.
-Paper: `lem:outer-wiring`. -/
+Paper: `lem:outer-wiring`.
+
+[Final Version, Wiring certificates, p. 33](../../../paper/PCP-for-PPAD-final.pdf#page=33) -/
 theorem row_gap (h : IsPrimitiveRoot ω (2^ℓ)) (h2 : (2:K) ≠ 0)
     (idx : G → Fin (2^n)) (hs : Function.Surjective idx) (hm : ℓ ≤ n)
     (hp : P.Contracts l) (hl : 0 ≤ l) (hd : ∀ b, Separated (B b).valid δ)
